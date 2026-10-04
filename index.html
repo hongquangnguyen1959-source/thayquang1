@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Ứng dụng Bát Quái Linh Phương - Luận giải lịch cát hung, xem quẻ Mai Hoa Dịch Số, Bát Quái và Thái Ất Thần Kinh diễn toán cơ trời chuẩn xác." />
+    <meta name="google" content="notranslate" />
+    <meta name="theme-color" content="#d97706" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Thái Ất" />
+    <title>Bát Quái Linh Phương</title>
+    <script>
+      window.deferredPWAInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        window.deferredPWAInstallPrompt = e;
+        window.dispatchEvent(new CustomEvent('pwa-prompt-ready', { detail: e }));
+      });
+      window.addEventListener('appinstalled', function() {
+        window.deferredPWAInstallPrompt = null;
+        window.dispatchEvent(new CustomEvent('pwa-installed'));
+      });
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function(registrations) {
+          for (var i = 0; i < registrations.length; i++) {
+            registrations[i].unregister();
+          }
+        });
+      }
+      if ('caches' in window) {
+        caches.keys().then(function(keys) {
+          for (var i = 0; i < keys.length; i++) {
+            caches.delete(keys[i]);
+          }
+        });
+      }
+
+      function setViewport() {
+        var vp = document.querySelector('meta[name="viewport"]');
+        if (!vp) return;
+        var width = window.screen.width;
+        if (width < 600) {
+          vp.setAttribute('content', 'width=430, user-scalable=no');
+        } else {
+          vp.setAttribute('content', 'width=device-width, initial-scale=1.0');
+        }
+      }
+      setViewport();
+      window.addEventListener('resize', setViewport);
+
+      document.addEventListener('contextmenu', function(event) {
+        if (event && event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) {
+          return;
+        }
+        if (event && event.preventDefault) {
+          event.preventDefault();
+        }
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (!e) return;
+        if (
+          e.key === 'F12' || 
+          (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) || 
+          (e.metaKey && e.altKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) ||
+          (e.ctrlKey && (e.key === 'U' || e.key === 'u' || e.key === 'S' || e.key === 's' || e.key === 'P' || e.key === 'p' || e.key === 'C' || e.key === 'c')) ||
+          (e.metaKey && (e.key === 'U' || e.key === 'u' || e.key === 'S' || e.key === 's' || e.key === 'P' || e.key === 'p' || e.key === 'C' || e.key === 'c'))
+        ) {
+          e.preventDefault();
+          return false;
+        }
+      });
+      
+      document.addEventListener('copy', function(e) {
+        if (e && e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e && e.preventDefault) {
+          e.preventDefault();
+        }
+        return false; 
+      });
+      document.addEventListener('cut', function(e) { 
+        if (e && e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e && e.preventDefault) {
+          e.preventDefault();
+        }
+        return false; 
+      });
+      document.addEventListener('dragstart', function(e) {
+        if (e && e.preventDefault) {
+          e.preventDefault();
+        }
+        return false;
+      });
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+

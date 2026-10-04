@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "access_code": {
+      "title": "Access Code",
+      "description": "Codes that grant users access to use the system AI key",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "The actual access code" },
+        "active": { "type": "boolean", "description": "Whether the code is still valid" },
+        "owner": { "type": "string", "description": "Identifier of who this code was given to" },
+        "uses": { "type": "number", "description": "Number of times this code has been used" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the code was created" },
+        "max_uses": { "type": "number", "description": "Optional limit on uses" },
+        "lastUsed": { "type": "string", "format": "date-time", "description": "Last time this code was used" }
+      },
+      "required": ["code", "active", "uses", "createdAt"]
+    },
+    "user_profile": {
+      "title": "User Profile",
+      "description": "User profile with subscription entitlements and synced client charts",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "User email address" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "subscriptions": { "type": "object", "description": "Map of subscription records by module" },
+        "bazi_profiles": { "type": "array", "description": "List of saved BaZi / Tu Tru client profiles" },
+        "tuvi_charts": { "type": "array", "description": "List of saved Tu Vi client charts" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Profile creation time" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last profile update time" }
+      },
+      "required": ["email"]
+    },
+    "admin": {
+      "title": "Admin Record",
+      "description": "Identifies users with administrative privileges",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "super-admin"] }
+      },
+      "required": ["email", "role"]
+    },
+    "chat_message": {
+      "title": "Chat Message",
+      "description": "Individual message in a chat history",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The user ID" },
+        "role": { "type": "string", "enum": ["user", "assistant"], "description": "Who sent the message" },
+        "text": { "type": "string", "description": "The message text" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the message was sent" }
+      },
+      "required": ["userId", "role", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "access_codes/{codeId}": {
+      "schema": "access_code",
+      "description": "Collection of access codes"
+    },
+    "admins/{userId}": {
+      "schema": "admin",
+      "description": "Collection of admin users"
+    },
+    "chat_history/{messageId}": {
+      "schema": "chat_message",
+      "description": "Collection of chat messages"
+    },
+    "users/{userId}": {
+      "schema": "user_profile",
+      "description": "User profiles and subscription entitlements"
+    }
+  }
+}

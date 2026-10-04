@@ -1,0 +1,10 @@
+{
+  "name": "Remix PTThaiatthankinh",
+  "description": "Ung dung tra cuu Bat Quai, Tu Vi, Tu Tru, Gieo Que, Xem Ngay va Ky Mon Don Giap.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
