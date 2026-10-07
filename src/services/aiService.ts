@@ -140,16 +140,25 @@ export const getAI = (): any => {
 			},
 			generateContentStream: async (params: any) => {
 				return callWithRetry(async () => {
-					const response = await fetch(getApiUrl('/api/ai/stream'), {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({
-							apiKey,
-							model: params.model,
-							contents: params.contents,
-							config: params.config
-						})
-					});
+					const controller = new AbortController();
+					const connectTimeout = setTimeout(() => controller.abort(), 60000);
+
+					let response: Response;
+					try {
+						response = await fetch(getApiUrl('/api/ai/stream'), {
+							method: 'POST',
+							headers: { 'Content-Type': 'application/json' },
+							signal: controller.signal,
+							body: JSON.stringify({
+								apiKey,
+								model: params.model,
+								contents: params.contents,
+								config: params.config
+							})
+						});
+					} finally {
+						clearTimeout(connectTimeout);
+					}
 
 					if (!response.ok) {
 						let errInfo: any = {};
@@ -186,54 +195,75 @@ export const getAI = (): any => {
 					let buffer = "";
 
 					async function* streamGenerator() {
-						while (true) {
-							const { done, value } = await reader.read();
-							if (done) break;
-							
-							buffer += decoder.decode(value, { stream: true });
-							const lines = buffer.split('\n');
-							buffer = lines.pop() || "";
-							
-							for (const line of lines) {
-								if (line.startsWith('data: ')) {
-									const data = line.slice(6).trim();
-									if (data === '[DONE]') {
-										return;
-									}
-									if (data) {
-										let parsed: any = null;
-										try {
-											parsed = JSON.parse(data);
-										} catch (e) {
-											// ignore chunk parse error
+						let hasYieldedAnyText = false;
+						try {
+							while (true) {
+								const readPromise = reader.read();
+								const timeoutPromise = new Promise<ReadableStreamReadResult<Uint8Array>>((_, reject) => {
+									const timer = setTimeout(() => {
+										reject(new Error("Kết nối tới AI bị quá hạn (timeout). Vui lòng thử lại."));
+									}, 45000);
+									readPromise.finally(() => clearTimeout(timer));
+								});
+
+								const { done, value } = await Promise.race([readPromise, timeoutPromise]);
+								if (done) break;
+								
+								buffer += decoder.decode(value, { stream: true });
+								const lines = buffer.split('\n');
+								buffer = lines.pop() || "";
+								
+								for (const line of lines) {
+									if (line.startsWith('data: ')) {
+										const data = line.slice(6).trim();
+										if (data === '[DONE]') {
+											return;
 										}
-										if (parsed) {
-											if (parsed.error) {
-												let streamErrMsg = parsed.error;
-												const lowerStreamErr = String(streamErrMsg).toLowerCase();
-												if (
-													lowerStreamErr.includes('api key not valid') ||
-													lowerStreamErr.includes('api key not found') ||
-													lowerStreamErr.includes('api_key_invalid') ||
-													lowerStreamErr.includes('api_key_missing') ||
-													lowerStreamErr.includes('invalid authentication credentials') ||
-													lowerStreamErr.includes('expected oauth 2') ||
-													lowerStreamErr.includes('access_token_type_unsupported') ||
-													lowerStreamErr.includes('unauthenticated') ||
-													lowerStreamErr.includes('unauthorized') ||
-													parsed.status === 401
-												) {
-													streamErrMsg = "API_KEY_MISSING";
-												}
-												const err: any = new Error(streamErrMsg);
-												err.status = (parsed.status === 401 || streamErrMsg === "API_KEY_MISSING") ? 401 : (parsed.status || 500);
-												throw err;
+										if (data) {
+											let parsed: any = null;
+											try {
+												parsed = JSON.parse(data);
+											} catch (e) {
+												// ignore chunk parse error
 											}
-											yield parsed;
+											if (parsed) {
+												if (parsed.error) {
+													let streamErrMsg = parsed.error;
+													const lowerStreamErr = String(streamErrMsg).toLowerCase();
+													if (
+														lowerStreamErr.includes('api key not valid') ||
+														lowerStreamErr.includes('api key not found') ||
+														lowerStreamErr.includes('api_key_invalid') ||
+														lowerStreamErr.includes('api_key_missing') ||
+														lowerStreamErr.includes('invalid authentication credentials') ||
+														lowerStreamErr.includes('expected oauth 2') ||
+														lowerStreamErr.includes('access_token_type_unsupported') ||
+														lowerStreamErr.includes('unauthenticated') ||
+														lowerStreamErr.includes('unauthorized') ||
+														parsed.status === 401
+													) {
+														streamErrMsg = "API_KEY_MISSING";
+													}
+													const err: any = new Error(streamErrMsg);
+													err.status = (parsed.status === 401 || streamErrMsg === "API_KEY_MISSING") ? 401 : (parsed.status || 500);
+													throw err;
+												}
+												if (parsed.text) {
+													hasYieldedAnyText = true;
+												}
+												yield parsed;
+											}
 										}
 									}
 								}
 							}
+							if (!hasYieldedAnyText) {
+								throw new Error("Không nhận được nội dung luận đoán từ AI. Vui lòng bấm thử lại.");
+							}
+						} finally {
+							try {
+								reader.cancel();
+							} catch (_) {}
 						}
 					}
 					

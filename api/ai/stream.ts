@@ -219,6 +219,14 @@ export default async function handler(req: any, res: any) {
     let wroteAnyChunks = false;
     const modelAttempts = getFallbackModels(model);
 
+    const defaultSafetySettings = [
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' },
+    ];
+
     for (const currentModel of modelAttempts) {
       try {
         console.log(`[Vercel Serverless AI Stream] Trying model: ${currentModel}`);
@@ -226,14 +234,24 @@ export default async function handler(req: any, res: any) {
           model: currentModel,
           contents,
           config: {
+            safetySettings: defaultSafetySettings,
             ...config,
-            maxOutputTokens: config?.maxOutputTokens || 8192
+            maxOutputTokens: config?.maxOutputTokens || 16384
           }
         });
         
         for await (const chunk of tempStream) {
-          if (chunk && chunk.text) {
-            res.write(`data: ${JSON.stringify({ text: chunk.text })}\n\n`);
+          let chunkText = '';
+          try {
+            chunkText = chunk.text || '';
+          } catch (_e) {
+            if (chunk.candidates?.[0]?.content?.parts) {
+              chunkText = chunk.candidates[0].content.parts.map((p: any) => p.text || '').join('');
+            }
+          }
+
+          if (chunkText) {
+            res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
             if (typeof (res as any).flush === 'function') {
               (res as any).flush();
             }

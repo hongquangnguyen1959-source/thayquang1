@@ -1281,7 +1281,10 @@ Bạn BẮT BUỘC phải luận giải ĐẦY ĐỦ mặt tốt và xấu của
         setTuviChat(prev => {
           if (prev.length === 0) return prev;
           const newChat = [...prev];
-          newChat[newChat.length - 1] = { ...newChat[newChat.length - 1], text: fullResp };
+          newChat[newChat.length - 1] = {
+            ...newChat[newChat.length - 1],
+            text: fullResp ? ensureAiDisclaimer(fullResp) : "Hệ thống AI không phản hồi được nội dung. Vui lòng bấm thử lại hoặc chọn model khác."
+          };
           return newChat;
         });
 
@@ -1291,18 +1294,25 @@ Bạn BẮT BUỘC phải luận giải ĐẦY ĐỦ mặt tốt và xấu của
       if (error?.message !== "API_KEY_MISSING") {
         console.error(error);
       }
+      setPhaseText('');
       const errorMsg = handleAIError(error);
       if (errorMsg.toLowerCase().includes("api key") || errorMsg.toLowerCase().includes("quota") || error?.message === 'API_KEY_MISSING') {
         if (onRequireApiKey) onRequireApiKey();
       }
-        setTuviChat(prev => {
-          if (prev.length === 0) return prev;
-          const newChat = [...prev];
-          newChat[newChat.length - 1] = { ...newChat[newChat.length - 1], text: errorMsg };
-          return newChat;
-        });
+      setTuviChat(prev => {
+        if (prev.length === 0) return prev;
+        const newChat = [...prev];
+        const existingPartial = newChat[newChat.length - 1]?.text;
+        const hasGoodPartial = existingPartial && existingPartial.length > 150 && existingPartial !== AI_DISCLAIMER_HEADER;
+        newChat[newChat.length - 1] = {
+          ...newChat[newChat.length - 1],
+          text: hasGoodPartial ? `${existingPartial}\n\n*(Quá trình truyền tải bị gián đoạn: ${errorMsg})*` : errorMsg
+        };
+        return newChat;
+      });
     } finally {
       setIsAnalyzing(false);
+      setPhaseText('');
     }
   };
 
@@ -2092,15 +2102,30 @@ Bạn BẮT BUỘC phải luận giải ĐẦY ĐỦ mặt tốt và xấu của
                               </div>
                             </>
                           ) : (
-                            <div className="flex flex-row items-center h-8 gap-3 w-max">
-                              <div className="flex gap-1.5 shrink-0 pl-1">
-                                <div className="w-2.5 h-2.5 bg-rose-500 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
-                                <div className="w-2.5 h-2.5 bg-rose-500 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
-                                <div className="w-2.5 h-2.5 bg-rose-500 rounded-full animate-bounce"></div>
-                              </div>
-                              <span className="text-xs font-black uppercase text-rose-500 tracking-wider whitespace-nowrap shrink-0 my-0 leading-none">
-                                {phaseText || 'Đang thỉnh Thiên Cơ...'}
-                              </span>
+                            <div className="flex flex-row items-center min-h-[32px] gap-3">
+                              {isAnalyzing ? (
+                                <>
+                                  <div className="flex gap-1.5 shrink-0 pl-1">
+                                    <div className="w-2.5 h-2.5 bg-rose-500 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                                    <div className="w-2.5 h-2.5 bg-rose-500 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                                    <div className="w-2.5 h-2.5 bg-rose-500 rounded-full animate-bounce"></div>
+                                  </div>
+                                  <span className="text-xs font-black uppercase text-rose-500 tracking-wider whitespace-nowrap shrink-0 my-0 leading-none">
+                                    {phaseText || 'Đang thỉnh Thiên Cơ...'}
+                                  </span>
+                                </>
+                              ) : (
+                                <div className="flex items-center gap-2.5 text-xs text-slate-700 py-1">
+                                  <span>Không nhận được phản hồi.</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => analyzeTuVi()}
+                                    className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-xs shadow-xs cursor-pointer transition-colors"
+                                  >
+                                    Thử lại
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>

@@ -124,17 +124,36 @@ export const ThaiAtTab: React.FC<ThaiAtTabProps> = ({ date, lunarInfo, onRequire
     if (!text) return false;
     const trimmed = text.trim();
     if (trimmed.length < 60) return false;
-    // Check if the text ends abruptly mid-word or with an incomplete conjunction/preposition
+
     const lastChar = trimmed.slice(-1);
-    const endsWithIncompleteWord = /(,|-|—|–|…|và|là|hoặc|như|nhưng|bởi|vì|mà|nên|tại|với|của|trong|ngoài|khi|được|cho|có|phải|gồm|bao\s+gồm)\s*$/i.test(trimmed);
-    if (endsWithIncompleteWord) return true;
-    
-    // Clean endings with punctuation or closing tags are completed
-    if (/[.!?:"*`\]}\n\)>]/.test(lastChar) || trimmed.endsWith("</div>") || trimmed.endsWith("</p>")) {
-      return false;
+    // Check if ends with standard terminal punctuation or closed markdown/tags
+    if (/[.!?`\]}\n\)>~_]/.test(lastChar) || trimmed.endsWith("</div>") || trimmed.endsWith("</p>") || trimmed.endsWith("…") || trimmed.endsWith("...")) {
+      const boldMatches = trimmed.match(/\*\*/g);
+      if (!boldMatches || boldMatches.length % 2 === 0) {
+        return false;
+      }
     }
-    // If it doesn't end with standard punctuation and might be cut off mid-sentence
-    return true;
+
+    // Check unclosed markdown bold (odd number of **)
+    const boldMatches = trimmed.match(/\*\*/g);
+    if (boldMatches && boldMatches.length % 2 !== 0) return true;
+
+    // Ends with dangling bullet/numbering marker (e.g. dangling "\n- " or "\n1. ")
+    if (/(?:^|\n)\s*(?:[•\-\*]|\d+[\.\)])\s*$/.test(trimmed)) return true;
+
+    // Ends with incomplete conjunction, preposition, or colon
+    const endsWithIncompleteWord = /(,|-|—|–|:|\*|và|là|hoặc|như|nhưng|bởi|vì|mà|nên|tại|với|của|trong|ngoài|khi|được|cho|có|phải|gồm|bao\s+gồm|về|ở|theo|các|những|một|do)\s*$/i.test(trimmed);
+    if (endsWithIncompleteWord) return true;
+
+    // Normal sentence end with letter or number without terminal punctuation
+    if (/[a-zA-Z0-9\u00C0-\u024F\u1EA0-\u1EF9]$/.test(trimmed)) {
+      const lastWord = trimmed.split(/\s+/).pop() || '';
+      if (lastWord.length > 1) {
+        return false;
+      }
+    }
+
+    return false;
   };
 
   const generateAIInterpretation = async (customQuestion?: string, imageToAnalyze?: ProcessedImage | null) => {
@@ -531,40 +550,46 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
           const continuationPrompt = `[YÊU CẦU TỰ ĐỘNG NỐI TIẾP]: Đoạn trả lời của bạn vừa bị ngắt dở ở: "...${snippet}". Hãy BẮT ĐẦU VIẾT NỐI TIẾP NGAY LẬP TỨC từ vị trí dừng dở dang này để hoàn thành câu trả lời, tuyệt đối không lặp lại bất kỳ câu chữ nào đã xuất hiện trước đó, không chào hỏi lại.`;
 
           const chatWithPartial = [
-            ...thaiAtChat,
-            { role: "user" as const, text: userPrompt, imageInfo: imageInfo || undefined },
+            ...thaiAtChat.slice(0, -1),
+            { role: "user" as const, text: displayPrompt, imageInfo: imageInfo || undefined },
             { role: "model" as const, text: fullResp },
           ];
           const continuationApiContents = sanitizeApiContents(chatWithPartial, continuationPrompt);
-          const continuationStream = await aiInstance.models.generateContentStream({
-            model: getGeminiModel(),
-            contents: continuationApiContents,
-            config: {
-              systemInstruction: systemInstruction,
-              maxOutputTokens: 8192,
-            },
-          });
-
-          const needsSpaceOrNewline = /[.?!:]\s*$/.test(fullResp) ? "\n\n" : (/\s$/.test(fullResp) ? "" : " ");
-          let addedPart = "";
-
-          for await (const chunk of continuationStream) {
-            addedPart += chunk.text || "";
-            const mergedText = fullResp + (addedPart ? needsSpaceOrNewline + addedPart : "");
-            setThaiAtChat((prev) => {
-              if (prev.length === 0) return prev;
-              const newChat = [...prev];
-              newChat[newChat.length - 1] = {
-                ...newChat[newChat.length - 1],
-                text: mergedText,
-              };
-              return newChat;
+          
+          try {
+            const continuationStream = await aiInstance.models.generateContentStream({
+              model: getGeminiModel(),
+              contents: continuationApiContents,
+              config: {
+                systemInstruction: systemInstruction,
+                maxOutputTokens: 16384,
+              },
             });
-          }
 
-          if (addedPart.trim().length > 0) {
-            fullResp += (addedPart ? needsSpaceOrNewline + addedPart : "");
-          } else {
+            const needsSpaceOrNewline = /[.?!:]\s*$/.test(fullResp) ? "\n\n" : (/\s$/.test(fullResp) ? "" : " ");
+            let addedPart = "";
+
+            for await (const chunk of continuationStream) {
+              addedPart += chunk.text || "";
+              const mergedText = fullResp + (addedPart ? needsSpaceOrNewline + addedPart : "");
+              setThaiAtChat((prev) => {
+                if (prev.length === 0) return prev;
+                const newChat = [...prev];
+                newChat[newChat.length - 1] = {
+                  ...newChat[newChat.length - 1],
+                  text: ensureAiDisclaimer(mergedText),
+                };
+                return newChat;
+              });
+            }
+
+            if (addedPart.trim().length > 0) {
+              fullResp += (addedPart ? needsSpaceOrNewline + addedPart : "");
+            } else {
+              break;
+            }
+          } catch (contErr) {
+            console.warn("Lỗi tự động viết tiếp:", contErr);
             break;
           }
         }
@@ -574,7 +599,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
           const newChat = [...prev];
           newChat[newChat.length - 1] = {
             ...newChat[newChat.length - 1],
-            text: fullResp,
+            text: fullResp ? ensureAiDisclaimer(fullResp) : "Hệ thống AI không phản hồi được nội dung. Vui lòng bấm thử lại hoặc chọn model khác.",
           };
           return newChat;
         });
@@ -584,6 +609,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
       if (err?.message !== "API_KEY_MISSING") {
         console.error("AI Error:", err);
       }
+      setPhaseText("");
       const errorMsg = handleAIError(err);
       if (
         errorMsg.toLowerCase().includes("api key") ||
@@ -595,14 +621,17 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
       setThaiAtChat((prev) => {
         if (prev.length === 0) return prev;
         const newChat = [...prev];
+        const existingPartial = newChat[newChat.length - 1]?.text;
+        const hasGoodPartial = existingPartial && existingPartial.length > 150 && existingPartial !== AI_DISCLAIMER_HEADER;
         newChat[newChat.length - 1] = {
           ...newChat[newChat.length - 1],
-          text: errorMsg,
+          text: hasGoodPartial ? `${existingPartial}\n\n*(Quá trình truyền tải bị gián đoạn: ${errorMsg})*` : errorMsg,
         };
         return newChat;
       });
     } finally {
       setIsAiLoading(false);
+      setPhaseText("");
     }
   };
 
@@ -1323,11 +1352,42 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
                                           </div>
                                         </div>
                                       )}
+
+                                      {isTruncatedText(msg.text) && !isAiLoading && (
+                                        <div className="mt-3 p-2.5 sm:p-3 bg-amber-50 border border-amber-200/80 rounded-xl flex items-center justify-between gap-2.5 text-xs text-amber-950 shadow-xs animate-in fade-in">
+                                          <div className="flex items-center gap-2">
+                                            <span className="text-base">⚠️</span>
+                                            <span className="font-medium text-[11.5px] sm:text-xs">Luận giải dừng dở dang (chưa hết ý).</span>
+                                          </div>
+                                          <button
+                                            type="button"
+                                            onClick={() => generateAIInterpretation("Viết tiếp nối tiếp ngay đoạn trước")}
+                                            className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg shadow-xs transition-all shrink-0 flex items-center gap-1 active:scale-95 cursor-pointer text-xs"
+                                          >
+                                            <Sparkles className="w-3.5 h-3.5" />
+                                            <span>Viết tiếp ngay</span>
+                                          </button>
+                                        </div>
+                                      )}
                                     </>
                                   ) : (
                                     <div className="flex items-center gap-3 text-amber-800/60 italic py-6 justify-center w-full font-sans">
-                                      <Loader2 className="w-5 h-5 animate-spin text-amber-700" />
-                                      <span className="text-xs sm:text-sm font-medium">{phaseText || "Đang thỉnh giáo Đại Tông Sư..."}</span>
+                                      {isAiLoading ? (
+                                        <>
+                                          <Loader2 className="w-5 h-5 animate-spin text-amber-700" />
+                                          <span className="text-xs sm:text-sm font-medium">{phaseText || "Đang thỉnh giáo Đại Tông Sư..."}</span>
+                                        </>
+                                      ) : (
+                                        <div className="flex flex-col items-center gap-2 text-center text-amber-900 not-italic text-xs py-2">
+                                          <span>Không có phản hồi từ hệ thống AI.</span>
+                                          <button
+                                            onClick={() => generateAIInterpretation()}
+                                            className="px-3.5 py-1.5 bg-amber-600 text-white rounded-lg text-xs font-semibold hover:bg-amber-700 shadow-xs cursor-pointer not-italic"
+                                          >
+                                            Bấm để thử lại
+                                          </button>
+                                        </div>
+                                      )}
                                     </div>
                                   )}
                                 </div>
