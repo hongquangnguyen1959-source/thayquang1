@@ -179,6 +179,8 @@ function isAuthError(err: any): boolean {
   );
 }
 
+export const maxDuration = 60;
+
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
@@ -191,6 +193,7 @@ export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no');
+  res.setHeader('Content-Encoding', 'none');
   if (typeof res.flushHeaders === 'function') {
     res.flushHeaders();
   }
