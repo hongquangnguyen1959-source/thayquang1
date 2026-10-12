@@ -5,6 +5,24 @@ export const STEMS = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh"
 
 const mod12 = (n: number) => ((n % 12) + 12) % 12;
 
+// Ngũ Hổ Độn: Tìm Thiên Can của tháng 1 (Tháng Dần) dựa trên Year Can (0: Giáp, 1: Ất, 2: Bính, 3: Đinh, 4: Mậu, 5: Kỷ, 6: Canh, 7: Tân, 8: Nhâm, 9: Quý)
+export function getCanOfMonthDan(yearCan: number): number {
+  return [2, 4, 6, 8, 0, 2, 4, 6, 8, 0][((yearCan % 10) + 10) % 10];
+}
+
+// Lấy Can Chi Âm Lịch chuẩn Ngũ Hổ Độn của một Tháng Âm Lịch (1 đến 12)
+export function getCanChiThangAm(yearCan: number, lunarMonth: number): { can: string; chi: string; canChi: string } {
+  const m = Math.abs(lunarMonth) || 1;
+  const chiIndex = (2 + (m - 1)) % 12; // Tháng 1 = Dần (index 2)
+  const firstCanIndex = getCanOfMonthDan(yearCan);
+  const canIndex = (firstCanIndex + (m - 1)) % 10;
+  return {
+    can: STEMS[canIndex],
+    chi: ZODIACS[chiIndex],
+    canChi: `${STEMS[canIndex]} ${ZODIACS[chiIndex]}`
+  };
+}
+
 export function getHourIndex(hour: number) {
   if (hour === 23 || hour === 0) return 0;
   return Math.floor((hour + 1) / 2);
@@ -536,6 +554,18 @@ export function calculateTuVi(
   const thanCuCung = cells[thanPos].cung;
   const thanCuStr = thanPos === menhPos ? 'Thân Mệnh đồng cung' : `Thân cư ${thanCuCung}`;
 
+  const birthNguyetKienInfo = getCanChiThangAm(yearCan, lunarMonth);
+  const luuNguyetList = Array.from({ length: 12 }, (_, i) => {
+    const mNum = i + 1;
+    const info = getCanChiThangAm(viewingYearCan, mNum);
+    return {
+      monthNum: mNum,
+      can: info.can,
+      chi: info.chi,
+      canChi: info.canChi
+    };
+  });
+
   return {
     solarDate: `${birthSolarDay.toString().padStart(2, '0')}/${birthSolarMonth.toString().padStart(2, '0')}/${birthSolarYear}`,
     solarStr: `${birthSolarDay.toString().padStart(2, '0')}/${birthSolarMonth.toString().padStart(2, '0')}/${birthSolarYear}`,
@@ -552,6 +582,8 @@ export function calculateTuVi(
     hourIndex,
     gioSinh: birthHourStr,
     lunarYearName: `${STEMS[yearCan]} ${ZODIACS[yearChi]}`,
+    birthNguyetKien: birthNguyetKienInfo.canChi,
+    luuNguyetList,
     cuc: cuc.name,
     cucVal: cuc.val,
     banMenh,

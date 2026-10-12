@@ -663,7 +663,20 @@ Trong Tử Vi Đẩu Số, Cung Điền Trạch và các cung tam hợp (Tật �
 
 Nếu có dấu hiệu rõ ràng trên bề mặt các cung và sao theo các bộ cách cục trên, bạn phải nhắc đến CỤ THỂ nguy cơ mất sớm hoặc có sự biệt ly âm dương từ sớm và liên kết sự kiện một cách chân thực, logic và nhân văn nhất để giải thích thấu đáo cho đương số.
 
+[QUY TẮC AN NGUYỆT KIẾN & CAN CHI THÁNG ÂM LỊCH BẮT BUỘC (NGŨ HỔ ĐỘN)]:
+1. ĐỊA CHI 12 THÁNG ÂM LỊCH CỐ ĐỊNH: Tháng 1 = Dần, Tháng 2 = Mão, Tháng 3 = Thìn, Tháng 4 = Tỵ, Tháng 5 = Ngọ, Tháng 6 = Mùi, Tháng 7 = Thân, Tháng 8 = Dậu, THÁNG 9 ÂM LỊCH = TUẤT, Tháng 10 = Hợi, Tháng 11 = Tý, Tháng 12 = Sửu.
+2. THIÊN CAN THÁNG ÂM LỊCH TÍNH THEO KHẨU QUYẾT NGŨ HỔ ĐỘN (DỰA TRÊN THIÊN CAN NĂM XEM HẠN LƯU NIÊN / NĂM SINH):
+   - Năm Bính / Tân (như năm 2026 Bính Ngọ hoặc các năm Bính/Tân): Tháng 1 = Canh Dần, Tháng 2 = Tân Mão, Tháng 3 = Nhâm Thìn, Tháng 4 = Quý Tị, Tháng 5 = Giáp Ngọ, Tháng 6 = Ất Mùi, Tháng 7 = Bính Thân, Tháng 8 = Đinh Dậu, THÁNG 9 ÂM LỊCH BẮT BUỘC LÀ MẬU TUẤT, Tháng 10 = Kỷ Hợi, Tháng 11 = Canh Tý, Tháng 12 = Tân Sửu.
+   - Năm Giáp / Kỷ: Tháng 1 Bính Dần ... Tháng 9 Giáp Tuất.
+   - Năm Ất / Canh: Tháng 1 Mậu Dần ... Tháng 9 Bính Tuất.
+   - Năm Đinh / Nhâm: Tháng 1 Nhâm Dần ... Tháng 9 Canh Tuất.
+   - Năm Mậu / Quý: Tháng 1 Giáp Dần ... Tháng 9 Nhâm Tuất.
+3. BẮT BUỘC DÙNG DỮ LIỆU CAN CHI THÁNG ÂM LỊCH CHUẨN NÀY CHO MỌI PHẦN LUẬN LƯU NGUYỆT / NGUYỆT KIẾN TỬ VI. THÁNG 9 ÂM LỊCH NĂM BÍNH BẮT BUỘC PHẢI LUẬN LÀ MẬU TUẤT!
+
 Dùng trường phái Tứ Hóa để định đoạt nhân duyên, sự cản phá hay may mắn của mỗi cung.
+
+DANH SÁCH CAN CHI LƯU NGUYỆT 12 THÁNG ÂM LỊCH NĂM XEM HẠN ${effectiveViewingYear} (${effectiveViewingYearName}) CHUẨN THEO NGŨ HỔ ĐỘN (AN NGUYỆT KIẾN):
+${chartData?.luuNguyetList && chartData.luuNguyetList.length === 12 ? chartData.luuNguyetList.map((m: any) => `Tháng ${m.monthNum} Âm Lịch: ${m.canChi}`).join(', ') : ''}
 
 Dữ liệu an sao chi tiết 12 cung được tính toán trực tiếp từ ngày giờ năm sinh của đương số như sau (để phục vụ cho việc đối chiếu chính xác 100%):
 ${cungsInfos}
