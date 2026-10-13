@@ -103,6 +103,7 @@ export const TuViCompareTab: React.FC<TuViCompareTabProps> = ({ savedCharts = []
   const [fullscreenScale, setFullscreenScale] = useState(0.5);
   const [fullscreenAutoFit, setFullscreenAutoFit] = useState(true);
   const chartContainerRef = useRef<HTMLDivElement>(null);
+  const aiSectionRef = useRef<HTMLDivElement>(null);
 
   // Auto-calculate optimal gridScale based on container width so charts never clip on mobile or desktop
   useEffect(() => {
@@ -293,6 +294,14 @@ export const TuViCompareTab: React.FC<TuViCompareTabProps> = ({ savedCharts = []
     if (!comparison || !chart1 || !chart2) return;
     setIsAnalyzing(true);
     setAiAnalysis('');
+    setActiveResultTab('ai');
+
+    // Smooth scroll to AI Section if needed
+    setTimeout(() => {
+      if (aiSectionRef.current) {
+        aiSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
 
     const purposeTitle = 
       purpose === 'marriage' ? 'HÔN NHÂN & TÌNH DUYÊN (HỢP HÔN PHU THÊ)' :
@@ -1848,7 +1857,7 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
 
           {/* AI Analysis Section */}
           {(activeResultTab === 'all' || activeResultTab === 'ai') && (
-            <div className="w-full bg-white rounded-2xl p-3.5 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col relative overflow-hidden">
+            <div ref={aiSectionRef} className="w-full bg-white rounded-2xl p-3.5 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600" />
               
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -1858,7 +1867,7 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
                   </div>
                   <div>
                     <h3 className="text-sm sm:text-base font-black text-slate-800 uppercase tracking-tight font-serif">
-                      Luận Giải Chi Tiết AI (Gemini 2.5)
+                      Luận Giải Chi Tiết AI (Gemini)
                     </h3>
                     <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1 mt-0.5">
                       <Sparkles className="w-3 h-3 text-amber-500" />
@@ -1897,7 +1906,22 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
               </div>
 
               {/* AI Content Area */}
-              {aiAnalysis ? (
+              {isAnalyzing ? (
+                <div className="p-6 sm:p-8 bg-amber-50/40 rounded-xl border border-amber-200/80 text-center flex flex-col items-center justify-center gap-3 animate-in fade-in duration-200">
+                  <div className="relative flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-full border-4 border-amber-200 border-t-amber-600 animate-spin" />
+                    <Sparkles className="w-5 h-5 text-amber-600 absolute animate-pulse" />
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <h4 className="font-black text-amber-950 text-sm sm:text-base font-serif">
+                      Đang Khởi Tạo Luận Giải AI Chuyên Sâu...
+                    </h4>
+                    <p className="text-xs text-amber-800/80 max-w-md font-medium">
+                      Hệ thống đang tổng hợp 12 cung diệu, can chi ngũ hành và Bát Trạch của 2 lá số ({comparison.person1.name} & {comparison.person2.name}). Quá trình phân tích có thể mất vài giây.
+                    </p>
+                  </div>
+                </div>
+              ) : aiAnalysis ? (
                 <div className="w-full flex flex-col gap-4">
                   <div className="p-3.5 sm:p-5 bg-amber-50/30 rounded-xl border border-amber-100/80 leading-relaxed text-slate-800 text-xs sm:text-sm font-serif">
                     <CopyableMarkdown content={aiAnalysis} />
