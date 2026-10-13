@@ -1,4 +1,4 @@
-export const handleAIError = (error: unknown): string => {
+export const handleAIError = (error: unknown, onRequireApiKey?: () => void): string => {
     // If it's already a string, check for common patterns
     let errorStr = "";
     if (typeof error === 'string') {
@@ -45,6 +45,9 @@ export const handleAIError = (error: unknown): string => {
         message.toLowerCase().includes("ai_quota_exhausted") ||
         message.toLowerCase().includes("limit exceeded")
     ) {
+        if (onRequireApiKey) {
+            try { onRequireApiKey(); } catch (e) {}
+        }
         return "### ⚠️ HẾT LƯỢT SỬ DỤNG AI PHÂN TÍCH (AI_QUOTA_EXHAUSTED/429)\n\n" +
                "Hệ thống đã đạt giới hạn lượt sử dụng khóa API (AI API Key) miễn phí mặc định từ máy chủ Google trong thời điểm này. " +
                "Để bảo đảm trải nghiệm không bị gián đoạn và tiếp tục luận đoán lá số hoặc quẻ dịch mượt mà, **bạn hoàn toàn có thể tự thêm khóa API cá nhân của riêng mình (Miễn phí 100%)** chỉ với vài bước đơn giản:\n\n" +
@@ -125,6 +128,9 @@ export const handleAIError = (error: unknown): string => {
         lowerErr.includes("api key not valid") ||
         lowerErr.includes("api key not found")
     ) {
+        if (onRequireApiKey) {
+            try { onRequireApiKey(); } catch (e) {}
+        }
         return "⚠️ BẠN CHƯA CÀI ĐẶT HOẶC MÃ API KEY KHÔNG HỢP LỆ.\n\nỨng dụng yêu cầu sử dụng khóa AI API Key để trải nghiệm tính năng luận giải thông minh (Hoàn toàn MIỄN PHÍ):\n\n1. Nhấp vào liên kết [Google AI Studio (aistudio.google.com/app/apikey)](https://aistudio.google.com/app/apikey) để tạo khóa API cá nhân của bạn.\n2. Sao chép mã API Key vừa tạo (có định dạng `AIzaSy...`).\n3. Nhấn vào biểu tượng **Cài Đặt** ⚙️ ở góc trên ứng dụng, dán khóa vào ô **\"AI API Key của bạn\"** và bấm **Lưu Cài Đặt**.\n4. Thực hiện bấm luận giải lại!";
     }
 

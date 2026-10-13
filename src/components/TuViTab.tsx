@@ -3,7 +3,8 @@ import { sanitizeApiContents } from '../utils/aiHelpers';
 import React, { useState, useEffect, useRef } from 'react';
 import { calculateTuVi, ZODIACS, getStarBrightness } from '../lib/tuviLogic';
 import { TuViCell } from './TuViCell';
-import { Compass, Calendar, Save, List, Trash2, X, Maximize, Settings, Sparkles, BrainCircuit, UserCircle, Send, MessageSquareShare, Copy, Check, RefreshCw, Volume2, Square, Zap, BookOpen, RotateCcw, FileDown, Download, Loader2, ZoomIn, Upload, Cloud, HardDrive } from 'lucide-react';
+import { Compass, Calendar, Save, List, Trash2, X, Maximize, Settings, Sparkles, BrainCircuit, UserCircle, Send, MessageSquareShare, Copy, Check, RefreshCw, Volume2, Square, Zap, BookOpen, RotateCcw, FileDown, Download, Loader2, ZoomIn, Upload, Cloud, HardDrive, Users } from 'lucide-react';
+import { TuViCompareTab } from './TuViCompareTab';
 import { TransformWrapper, TransformComponent } from "./common/ZoomPanView";
 import { ImageLightboxModal } from './common/ImageLightboxModal';
 import { VoiceInput } from './VoiceInput';
@@ -119,6 +120,7 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
   const [lYear, setLYear] = useState('');
   const [lIsLeap, setLIsLeap] = useState(false);
   const [activeInput, setActiveInput] = useState<'solar' | 'lunar'>('solar');
+  const [tuviSubTab, setTuviSubTab] = useState<'single' | 'compare'>('single');
 
   const [viewingYear, setViewingYear] = useState(new Date().getFullYear().toString());
   const [hourStr, setHourStr] = useState('');
@@ -1612,8 +1614,48 @@ Bạn BẮT BUỘC phải luận giải ĐẦY ĐỦ mặt tốt và xấu của
   return (
     <div className="w-full flex flex-col items-center justify-start gap-4">
 
-      <div className="w-full max-w-6xl flex flex-col gap-4 z-10 px-2 lg:px-0">
-        <div className="bg-white p-2 md:p-3 rounded-xl shadow-md border border-slate-200/60 flex flex-col gap-1.5 transition-all">
+      {/* Sub-tab Navigation */}
+      <div className="w-full max-w-6xl flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2 px-1">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTuviSubTab('single')}
+            className={`px-3 md:px-4 py-2 rounded-xl font-black text-xs md:text-sm uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
+              tuviSubTab === 'single'
+                ? 'bg-amber-600 text-white shadow-md shadow-amber-200'
+                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+            }`}
+          >
+            <Compass className="w-4 h-4" />
+            <span>Lá Số Đơn</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTuviSubTab('compare')}
+            className={`px-3 md:px-4 py-2 rounded-xl font-black text-xs md:text-sm uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
+              tuviSubTab === 'compare'
+                ? 'bg-amber-600 text-white shadow-md shadow-amber-200'
+                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>So 2 Lá Số</span>
+          </button>
+        </div>
+        {tuviSubTab === 'compare' && (
+          <span className="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-full hidden sm:inline-flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5 text-amber-600" />
+            Đối chiếu số mệnh & Hợp hôn / Đối tác
+          </span>
+        )}
+      </div>
+
+      {tuviSubTab === 'compare' ? (
+        <TuViCompareTab savedCharts={savedCharts} onRequireApiKey={onRequireApiKey} />
+      ) : (
+        <>
+          <div className="w-full max-w-6xl flex flex-col gap-4 z-10 px-2 lg:px-0">
+            <div className="bg-white p-2 md:p-3 rounded-xl shadow-md border border-slate-200/60 flex flex-col gap-1.5 transition-all">
           
            <div className="flex flex-col gap-1 w-full">
              <div className="flex flex-wrap items-center justify-between gap-1 px-1">
@@ -2202,6 +2244,8 @@ Bạn BẮT BUỘC phải luận giải ĐẦY ĐỦ mặt tốt và xấu của
             </div>
           </div>
         </div>
+        </>
+      )}
 
       {/* FULLSCREEN LAYER */}
       {isFullscreen && chartData && (

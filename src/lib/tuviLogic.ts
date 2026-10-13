@@ -588,6 +588,7 @@ export function calculateTuVi(
     cucVal: cuc.val,
     banMenh,
     amDuongNamNu,
+    gender,
     menh: banMenh,
     menhCanChi: menhCanChiName,
     cungMenh: `Cung ${ZODIACS[menhPos]} (${menhCanChiName})`,
