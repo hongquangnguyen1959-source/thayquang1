@@ -573,6 +573,16 @@ export function compareTwoCharts(
     advices.push('Cùng nhau làm việc thiện, nuôi dưỡng lòng vị tha, lấy sự chân thành làm gốc của mọi sự hòa hợp.');
   }
 
+  const getPalaceZodiac = (cell: any, fallback: string = ''): string => {
+    if (cell?.zodiac) return cell.zodiac;
+    if (cell?.canChi) {
+      const parts = cell.canChi.trim().split(' ');
+      if (parts.length >= 2) return parts[1];
+      if (parts.length === 1) return parts[0];
+    }
+    return fallback;
+  };
+
   return {
     totalScore,
     grade,
@@ -591,13 +601,13 @@ export function compareTwoCharts(
       hanh: hanh1,
       cuc: chart1.cuc || '',
       cungPhi: cungPhi1,
-      menhZodiac: menhCell1.zodiac || ZODIACS[chart1.cungMenhIndex || 0] || 'Tí',
+      menhZodiac: getPalaceZodiac(menhCell1, chart1.cungMenhIndex !== undefined ? ZODIACS[chart1.cungMenhIndex] : 'Mão'),
       menhChinhTinh: starsM1,
-      phuTheZodiac: phuTheCell1.zodiac || '',
+      phuTheZodiac: getPalaceZodiac(phuTheCell1),
       phuTheChinhTinh: starsPT1,
-      quanLocZodiac: quanLocCell1.zodiac || '',
+      quanLocZodiac: getPalaceZodiac(quanLocCell1),
       quanLocChinhTinh: starsQL1,
-      noBocZodiac: noBocCell1.zodiac || '',
+      noBocZodiac: getPalaceZodiac(noBocCell1),
       noBocChinhTinh: starsNB1,
     },
     person2: {
@@ -612,13 +622,13 @@ export function compareTwoCharts(
       hanh: hanh2,
       cuc: chart2.cuc || '',
       cungPhi: cungPhi2,
-      menhZodiac: menhCell2.zodiac || ZODIACS[chart2.cungMenhIndex || 0] || 'Sửu',
+      menhZodiac: getPalaceZodiac(menhCell2, chart2.cungMenhIndex !== undefined ? ZODIACS[chart2.cungMenhIndex] : 'Tị'),
       menhChinhTinh: starsM2,
-      phuTheZodiac: phuTheCell2.zodiac || '',
+      phuTheZodiac: getPalaceZodiac(phuTheCell2),
       phuTheChinhTinh: starsPT2,
-      quanLocZodiac: quanLocCell2.zodiac || '',
+      quanLocZodiac: getPalaceZodiac(quanLocCell2),
       quanLocChinhTinh: starsQL2,
-      noBocZodiac: noBocCell2.zodiac || '',
+      noBocZodiac: getPalaceZodiac(noBocCell2),
       noBocChinhTinh: starsNB2,
     },
     criteria,

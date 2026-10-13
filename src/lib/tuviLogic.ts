@@ -235,6 +235,7 @@ export function calculateTuVi(
     const hanhs = ["Thủy", "Thổ", "Mộc", "Mộc", "Thổ", "Hỏa", "Hỏa", "Thổ", "Kim", "Kim", "Thổ", "Thủy"];
     return {
       cung: '',
+      zodiac: ZODIACS[i],
       canChi: '',
       daiHan: 0,
       trangSinh: '',
@@ -591,6 +592,8 @@ export function calculateTuVi(
     gender,
     menh: banMenh,
     menhCanChi: menhCanChiName,
+    cungMenhIndex: menhPos,
+    cungThanIndex: thanPos,
     cungMenh: `Cung ${ZODIACS[menhPos]} (${menhCanChiName})`,
     cungThan: `Cung ${ZODIACS[thanPos]} (${thanCuStr})`,
     thanCuStr,

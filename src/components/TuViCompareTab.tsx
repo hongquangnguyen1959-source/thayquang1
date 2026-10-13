@@ -317,7 +317,7 @@ THÔNG TIN ĐƯƠNG SỐ 1:
 - Bản Mệnh Ngũ Hành: ${comparison.person1.menh} (${comparison.person1.hanh})
 - Cục Khí: ${comparison.person1.cuc}
 - Bát Trạch Cung Phi: ${comparison.person1.cungPhi}
-- Cung Mệnh (Tọa tại ${comparison.person1.menhZodiac}): Chính tinh [${comparison.person1.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}]
+- Cung Mệnh (ĐÚNG TỌA TẠI ${comparison.person1.menhZodiac}): Chính tinh [${comparison.person1.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}]
 - Cung Phu Thê (Tọa tại ${comparison.person1.phuTheZodiac}): Chính tinh [${comparison.person1.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}]
 - Cung Quan Lộc - Xung chiếu Phu Thê (Tọa tại ${comparison.person1.quanLocZodiac}): Chính tinh [${comparison.person1.quanLocChinhTinh?.join(', ') || 'Vô Chính Diệu'}]
 - Cung Nô Bộc - Nhân duyên xã hội (Tọa tại ${comparison.person1.noBocZodiac}): Chính tinh [${comparison.person1.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}]
@@ -329,10 +329,15 @@ THÔNG TIN ĐƯƠNG SỐ 2:
 - Bản Mệnh Ngũ Hành: ${comparison.person2.menh} (${comparison.person2.hanh})
 - Cục Khí: ${comparison.person2.cuc}
 - Bát Trạch Cung Phi: ${comparison.person2.cungPhi}
-- Cung Mệnh (Tọa tại ${comparison.person2.menhZodiac}): Chính tinh [${comparison.person2.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}]
+- Cung Mệnh (ĐÚNG TỌA TẠI ${comparison.person2.menhZodiac}): Chính tinh [${comparison.person2.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}]
 - Cung Phu Thê (Tọa tại ${comparison.person2.phuTheZodiac}): Chính tinh [${comparison.person2.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}]
 - Cung Quan Lộc - Xung chiếu Phu Thê (Tọa tại ${comparison.person2.quanLocZodiac}): Chính tinh [${comparison.person2.quanLocChinhTinh?.join(', ') || 'Vô Chính Diệu'}]
 - Cung Nô Bộc - Nhân duyên xã hội (Tọa tại ${comparison.person2.noBocZodiac}): Chính tinh [${comparison.person2.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}]
+
+LƯU Ý NGHIÊM NGẶT VỀ VỊ TRÍ CUNG MỆNH:
+- Cung Mệnh của ${comparison.person1.name} nằm ĐÚNG tại cung **${comparison.person1.menhZodiac}** (${comparison.person1.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}).
+- Cung Mệnh của ${comparison.person2.name} nằm ĐÚNG tại cung **${comparison.person2.menhZodiac}** (${comparison.person2.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}).
+Khi luận giải, BẮT BUỘC ghi đúng Cung Mệnh của ${comparison.person1.name} tại ${comparison.person1.menhZodiac} và ${comparison.person2.name} tại ${comparison.person2.menhZodiac}, tuyệt đối không được ghi sai sang Tí hay các cung địa chi khác.
 
 KẾT QUẢ ĐỐI SÁNH CỔ HỌC BAN ĐẦU:
 - Điểm tương hợp tổng quan: ${comparison.totalScore}/100 (${comparison.grade})
