@@ -35,6 +35,8 @@ export interface CompatibilityAnalysis {
     menhChinhTinh: string[];
     phuTheZodiac: string;
     phuTheChinhTinh: string[];
+    quanLocZodiac: string;
+    quanLocChinhTinh: string[];
     noBocZodiac: string;
     noBocChinhTinh: string[];
   };
@@ -54,6 +56,8 @@ export interface CompatibilityAnalysis {
     menhChinhTinh: string[];
     phuTheZodiac: string;
     phuTheChinhTinh: string[];
+    quanLocZodiac: string;
+    quanLocChinhTinh: string[];
     noBocZodiac: string;
     noBocChinhTinh: string[];
   };
@@ -312,8 +316,11 @@ export function compareTwoCharts(
   const phuTheCell1 = chart1.cells?.find((c: any) => c.cung === 'Phu Thê') || {};
   const phuTheCell2 = chart2.cells?.find((c: any) => c.cung === 'Phu Thê') || {};
 
-  const noBocCell1 = chart1.cells?.find((c: any) => c.cung === 'Nô Bộc') || {};
-  const noBocCell2 = chart2.cells?.find((c: any) => c.cung === 'Nô Bộc') || {};
+  const quanLocCell1 = chart1.cells?.find((c: any) => c.cung === 'Quan Lộc' || c.cung === 'Quan') || {};
+  const quanLocCell2 = chart2.cells?.find((c: any) => c.cung === 'Quan Lộc' || c.cung === 'Quan') || {};
+
+  const noBocCell1 = chart1.cells?.find((c: any) => c.cung === 'Nô Bộc' || c.cung === 'Nô') || {};
+  const noBocCell2 = chart2.cells?.find((c: any) => c.cung === 'Nô Bộc' || c.cung === 'Nô') || {};
 
   // 1. So sánh Bản Mệnh Ngũ Hành (Tối đa 25 điểm)
   let elementScore = 15;
@@ -492,6 +499,8 @@ export function compareTwoCharts(
   const starsM2 = menhCell2.chinhTinh || [];
   const starsPT1 = phuTheCell1.chinhTinh || [];
   const starsPT2 = phuTheCell2.chinhTinh || [];
+  const starsQL1 = quanLocCell1.chinhTinh || [];
+  const starsQL2 = quanLocCell2.chinhTinh || [];
   const starsNB1 = noBocCell1.chinhTinh || [];
   const starsNB2 = noBocCell2.chinhTinh || [];
 
@@ -586,6 +595,8 @@ export function compareTwoCharts(
       menhChinhTinh: starsM1,
       phuTheZodiac: phuTheCell1.zodiac || '',
       phuTheChinhTinh: starsPT1,
+      quanLocZodiac: quanLocCell1.zodiac || '',
+      quanLocChinhTinh: starsQL1,
       noBocZodiac: noBocCell1.zodiac || '',
       noBocChinhTinh: starsNB1,
     },
@@ -605,6 +616,8 @@ export function compareTwoCharts(
       menhChinhTinh: starsM2,
       phuTheZodiac: phuTheCell2.zodiac || '',
       phuTheChinhTinh: starsPT2,
+      quanLocZodiac: quanLocCell2.zodiac || '',
+      quanLocChinhTinh: starsQL2,
       noBocZodiac: noBocCell2.zodiac || '',
       noBocChinhTinh: starsNB2,
     },

@@ -319,7 +319,8 @@ THÔNG TIN ĐƯƠNG SỐ 1:
 - Bát Trạch Cung Phi: ${comparison.person1.cungPhi}
 - Cung Mệnh (Tọa tại ${comparison.person1.menhZodiac}): Chính tinh [${comparison.person1.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}]
 - Cung Phu Thê (Tọa tại ${comparison.person1.phuTheZodiac}): Chính tinh [${comparison.person1.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}]
-- Cung Nô Bộc (Tọa tại ${comparison.person1.noBocZodiac}): Chính tinh [${comparison.person1.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}]
+- Cung Quan Lộc - Xung chiếu Phu Thê (Tọa tại ${comparison.person1.quanLocZodiac}): Chính tinh [${comparison.person1.quanLocChinhTinh?.join(', ') || 'Vô Chính Diệu'}]
+- Cung Nô Bộc - Nhân duyên xã hội (Tọa tại ${comparison.person1.noBocZodiac}): Chính tinh [${comparison.person1.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}]
 
 THÔNG TIN ĐƯƠNG SỐ 2:
 - Họ tên/Vai trò: ${comparison.person2.name} (${comparison.person2.gender === 'M' ? 'Nam Mệnh' : 'Nữ Mệnh'})
@@ -330,7 +331,8 @@ THÔNG TIN ĐƯƠNG SỐ 2:
 - Bát Trạch Cung Phi: ${comparison.person2.cungPhi}
 - Cung Mệnh (Tọa tại ${comparison.person2.menhZodiac}): Chính tinh [${comparison.person2.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}]
 - Cung Phu Thê (Tọa tại ${comparison.person2.phuTheZodiac}): Chính tinh [${comparison.person2.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}]
-- Cung Nô Bộc (Tọa tại ${comparison.person2.noBocZodiac}): Chính tinh [${comparison.person2.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}]
+- Cung Quan Lộc - Xung chiếu Phu Thê (Tọa tại ${comparison.person2.quanLocZodiac}): Chính tinh [${comparison.person2.quanLocChinhTinh?.join(', ') || 'Vô Chính Diệu'}]
+- Cung Nô Bộc - Nhân duyên xã hội (Tọa tại ${comparison.person2.noBocZodiac}): Chính tinh [${comparison.person2.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}]
 
 KẾT QUẢ ĐỐI SÁNH CỔ HỌC BAN ĐẦU:
 - Điểm tương hợp tổng quan: ${comparison.totalScore}/100 (${comparison.grade})
@@ -342,13 +344,21 @@ KẾT QUẢ ĐỐI SÁNH CỔ HỌC BAN ĐẦU:
 YÊU CẦU BÀI LUẬN GIẢI CHUYÊN SÂU:
 1. Đánh giá duyên nợ & tổng quan tương hợp (Tương sinh, tương khắc bản mệnh nạp âm, can chi).
 2. So sánh tính cách & nhân sinh quan (Đối chiếu Cung Mệnh và Cung Thân của cả hai: điểm đồng điệu, điểm bù khuyết, điểm dễ gây xung đột).
-3. Khảo sát Cung Phu Thê (hoặc Nô Bộc/Quan Lộc) đối ứng: Hình bóng người bạn đời / đối tác trong lá số người này có tương đồng với bản mệnh người kia không.
-4. Tài lộc & Sự nghiệp chung: Khi kết hợp cùng nhau, tài vận và gia đạo phát triển theo xu hướng nào? Ai là người vượng phu/vượng thê hoặc nắm vai trò quản lý tài chính tốt hơn?
+3. KHẢO SÁT BỘ BA CUNG HÔN NHÂN / PHU THÊ (PHU THÊ - QUAN LỘC - NÔ BỘC) & ĐỐI CHIẾU CUNG ỨNG HỢP:
+   - Trong lý thuyết Tử Vi Đẩu Số so sánh 2 lá số, người bạn đời / duyên nợ của mỗi đương số được phản chiếu qua bộ 3 cung liên quan: Cung Phu Thê (bạn đời trực tiếp), Cung Quan Lộc (xung chiếu Phu Thê - phản chiếu hình bóng sự nghiệp/người bạn đời cùng gánh vác), và Cung Nô Bộc (mối quan hệ bạn bè, tri kỷ & xã hội).
+   - ĐẶC BIỆT chú trọng: Hãy xem xét kỹ 3 cung này của người NAM (hoặc Đương số 1). Phân tích xem trong 3 cung (Phu Thê, Quan Lộc, Nô Bộc) đó, cung nào mang tinh diệu, hành khí hoặc phong thái ỨNG VỚI LÁ SỐ CỦA NGƯỜI NỮ (hoặc Đương số 2) nhất?
+   - Luận giải rõ ý nghĩa của việc ứng cung:
+     * Nếu ứng **Cung Phu Thê**: Mối nhân duyên trực chính, đúng hình mẫu bạn đời tiền định.
+     * Nếu ứng **Cung Quan Lộc**: Người nữ là đối tác đắc lực, "vượng phu ích tử", hỗ trợ sự nghiệp và danh vị cho nam mệnh.
+     * Nếu ứng **Cung Nô Bộc**: Nhân duyên thấu hiểu khởi đầu từ tình bạn, sự gắn kết của hai người đồng hành như tri kỷ.
+   - Tương tự, đối chiếu 3 cung hôn nhân (Thê - Quan - Nô) của người NỮ ứng với lá số người NAM.
+4. Tài lộc & Sự nghiệp chung: Khi kết hợp cùng nhau, tài vận và gia đạo phát triển theo xu hướng nào? Ai là người nắm vai trò quản lý tài chính tốt hơn?
 5. Các thử thách tiềm ẩn & Phương pháp hóa giải triệt để: Nêu rõ các góc xung đột (nếu có) và hướng dẫn cách cư xử, dung hòa tâm lý, đạo đức và phong thủy nhà cửa/con cái để chuyển hung thành cát.
 6. Lời kết & Lời khuyên định hướng vàng.`;
 
     const systemInstruction = `Bạn là một Bậc Thầy Tử Vi Đẩu Số và Dịch Học Cổ Truyền uyên thâm, thấu tỏ ngũ hành sinh khắc, tinh diệu 12 cung, vòng Tràng Sinh và nhân duyên nghiệp báo.
-Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang tính xây dựng và hướng thiện cao. Phân tích rõ ràng từng luận điểm với định dạng Markdown chuyên nghiệp (sử dụng tiêu đề ###, bullet points, in đậm các từ khóa quan trọng). Tránh phán xét tiêu cực cực đoan; luôn đưa ra hướng hóa giải và bài học hoàn thiện bản thân cho đương số.`;
+Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang tính xây dựng và hướng thiện cao. Phân tích rõ ràng từng luận điểm với định dạng Markdown chuyên nghiệp (sử dụng tiêu đề ###, bullet points, in đậm các từ khóa quan trọng).
+BẮT BUỘC có mục riêng: "### 3. Phân Tích Bộ Ba Cung Hôn Nhân (Phu Thê - Quan Lộc - Nô Bộc) & Xác Định Cung Ứng Hợp" để luận giải chi tiết 3 cung thê đó, chỉ rõ cung nào của nam mệnh ứng với lá số nữ mệnh còn lại và ngược lại. Tránh phán xét tiêu cực cực đoan; luôn đưa ra hướng hóa giải và bài học hoàn thiện bản thân cho đương số.`;
 
     try {
       const aiInstance = getAI();
@@ -1271,16 +1281,28 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
                 },
                 {
                   id: 'cung-phu-the',
-                  label: purpose === 'marriage' ? 'Cung Phu Thê' : 'Cung Nô Bộc',
-                  badge: palaceCrit?.highlight || 'Cung Tương Ứng',
+                  label: 'Cung Phu Thê (Bạn Đời Direct)',
+                  badge: palaceCrit?.highlight || 'Phu Thê',
                   badgeStatus: palaceCrit?.status || 'neutral',
-                  v1: purpose === 'marriage'
-                    ? `${comparison.person1.phuTheZodiac ? `Tọa ${comparison.person1.phuTheZodiac}: ` : ''}${comparison.person1.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}`
-                    : `${comparison.person1.noBocZodiac ? `Tọa ${comparison.person1.noBocZodiac}: ` : ''}${comparison.person1.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}`,
-                  v2: purpose === 'marriage'
-                    ? `${comparison.person2.phuTheZodiac ? `Tọa ${comparison.person2.phuTheZodiac}: ` : ''}${comparison.person2.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}`
-                    : `${comparison.person2.noBocZodiac ? `Tọa ${comparison.person2.noBocZodiac}: ` : ''}${comparison.person2.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}`,
+                  v1: `${comparison.person1.phuTheZodiac ? `Tọa ${comparison.person1.phuTheZodiac}: ` : ''}${comparison.person1.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}`,
+                  v2: `${comparison.person2.phuTheZodiac ? `Tọa ${comparison.person2.phuTheZodiac}: ` : ''}${comparison.person2.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}`,
                   note: palaceCrit?.detail,
+                },
+                {
+                  id: 'cung-quan-loc',
+                  label: 'Cung Quan Lộc (Xung Chiếu Phu Thê)',
+                  badge: 'Bộ Ba Cung Thê',
+                  badgeStatus: 'neutral',
+                  v1: `${comparison.person1.quanLocZodiac ? `Tọa ${comparison.person1.quanLocZodiac}: ` : ''}${comparison.person1.quanLocChinhTinh?.join(', ') || 'Vô Chính Diệu'}`,
+                  v2: `${comparison.person2.quanLocZodiac ? `Tọa ${comparison.person2.quanLocZodiac}: ` : ''}${comparison.person2.quanLocChinhTinh?.join(', ') || 'Vô Chính Diệu'}`,
+                },
+                {
+                  id: 'cung-no-boc',
+                  label: 'Cung Nô Bộc (Tri Kỷ & Nhân Duyên)',
+                  badge: 'Bộ Ba Cung Thê',
+                  badgeStatus: 'neutral',
+                  v1: `${comparison.person1.noBocZodiac ? `Tọa ${comparison.person1.noBocZodiac}: ` : ''}${comparison.person1.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}`,
+                  v2: `${comparison.person2.noBocZodiac ? `Tọa ${comparison.person2.noBocZodiac}: ` : ''}${comparison.person2.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}`,
                 },
               ];
 
