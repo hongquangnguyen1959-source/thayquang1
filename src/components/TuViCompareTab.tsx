@@ -4,7 +4,7 @@ import {
   RefreshCw, RotateCcw, FileDown, Copy, Check, Calendar, ChevronDown, ChevronUp,
   Award, ShieldAlert, Compass, Lightbulb, MessageSquareShare, Send, 
   Loader2, Maximize, Maximize2, X, ZoomIn, ZoomOut, CheckCircle2, AlertTriangle, Info,
-  List, UserCheck, TableProperties, Settings
+  List, UserCheck, TableProperties, Settings, LayoutGrid
 } from 'lucide-react';
 import { calculateTuVi, ZODIACS } from '../lib/tuviLogic';
 import { compareTwoCharts, CompatibilityAnalysis, ComparisonPurpose } from '../lib/tuviCompareLogic';
@@ -93,6 +93,7 @@ export const TuViCompareTab: React.FC<TuViCompareTabProps> = ({ savedCharts = []
   const [isInputExpanded, setIsInputExpanded] = useState(false);
   const [activeResultTab, setActiveResultTab] = useState<'all' | 'table' | 'charts' | 'ai'>('all');
   const [activeInsightTab, setActiveInsightTab] = useState<'strengths' | 'challenges' | 'advices'>('strengths');
+  const [compareViewMode, setCompareViewMode] = useState<'cards' | 'table'>('cards');
 
   // Chart view mode
   const [viewMode, setViewMode] = useState<'sideBySide' | 'chart1' | 'chart2'>('sideBySide');
@@ -532,106 +533,109 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
   return (
     <div className="w-full max-w-6xl flex flex-col items-center gap-3.5 px-2 md:px-0 animate-in fade-in duration-300">
       
-      {/* Header Banner - Compact & Elegant */}
-      <div className="w-full bg-gradient-to-r from-slate-900 via-slate-800 to-amber-950 text-white rounded-xl p-3 sm:p-4 shadow-md border border-amber-900/30 relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="absolute -top-12 -right-12 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="flex items-center gap-2.5 z-10 w-full sm:w-auto">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-amber-950/40 shrink-0">
-            <Users className="w-5 h-5" />
+      {/* Header Banner - Ultra-Compact & Elegant */}
+      <div className="w-full bg-gradient-to-r from-slate-900 via-slate-800 to-amber-950 text-white rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-xs border border-amber-900/30 relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2 z-10 w-full sm:w-auto">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-br from-amber-500 to-amber-600 rounded-lg flex items-center justify-center text-white shadow-xs shrink-0">
+            <Users className="w-4 h-4" />
           </div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm sm:text-base md:text-lg font-black uppercase tracking-wider font-serif">So Sánh 2 Lá Số Tử Vi</h2>
-              <span className="px-2 py-0.5 text-[9px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30 rounded-full">Hợp Hôn & Đối Tác</span>
-            </div>
-            <p className="text-[11px] sm:text-xs text-amber-200/80 font-medium line-clamp-1">
-              Khảo cứu can chi, ngũ hành nạp âm, cung phi bát trạch & tương phối Mệnh - Phu Thê.
-            </p>
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
+            <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider font-serif text-white">So Sánh 2 Lá Số</h2>
+            <span className="text-[10px] text-amber-200/70 hidden md:inline">• Hợp hôn, đối tác & tương phối Mệnh - Phu Thê</span>
           </div>
         </div>
 
-        {/* Purpose Selector - Compact */}
-        <div className="flex items-center gap-1 bg-black/40 backdrop-blur-md p-1 rounded-xl border border-white/10 z-10 w-full sm:w-auto justify-center">
+        {/* Purpose Selector - Compact Pill Group */}
+        <div className="flex items-center gap-1 bg-black/40 backdrop-blur-md p-0.5 rounded-lg border border-white/10 z-10 w-full sm:w-auto justify-center">
           <button
             onClick={() => setPurpose('marriage')}
-            className={`flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+            className={`flex-1 sm:flex-none px-2.5 py-1 rounded-md text-[11px] font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
               purpose === 'marriage' 
-                ? 'bg-amber-600 text-white shadow-sm' 
+                ? 'bg-amber-600 text-white shadow-xs' 
                 : 'text-slate-300 hover:text-white hover:bg-white/10'
             }`}
           >
-            <Heart className="w-3.5 h-3.5" />
+            <Heart className="w-3 h-3" />
             <span>Hôn Nhân</span>
           </button>
           <button
             onClick={() => setPurpose('business')}
-            className={`flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+            className={`flex-1 sm:flex-none px-2.5 py-1 rounded-md text-[11px] font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
               purpose === 'business' 
-                ? 'bg-amber-600 text-white shadow-sm' 
+                ? 'bg-amber-600 text-white shadow-xs' 
                 : 'text-slate-300 hover:text-white hover:bg-white/10'
             }`}
           >
-            <Briefcase className="w-3.5 h-3.5" />
+            <Briefcase className="w-3 h-3" />
             <span>Đối Tác</span>
           </button>
           <button
             onClick={() => setPurpose('friendship')}
-            className={`flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+            className={`flex-1 sm:flex-none px-2.5 py-1 rounded-md text-[11px] font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
               purpose === 'friendship' 
-                ? 'bg-amber-600 text-white shadow-sm' 
+                ? 'bg-amber-600 text-white shadow-xs' 
                 : 'text-slate-300 hover:text-white hover:bg-white/10'
             }`}
           >
-            <Users className="w-3.5 h-3.5" />
+            <Users className="w-3 h-3" />
             <span>Bạn Bè</span>
           </button>
         </div>
       </div>
 
-      {/* Input Summary Strip (Compact View) */}
-      <div className="w-full bg-white rounded-xl px-3 py-2 shadow-xs border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-lg text-xs font-bold text-amber-900">
-            <span className="w-4 h-4 rounded-full bg-amber-600 text-white text-[10px] flex items-center justify-center font-black">1</span>
-            <span className="max-w-[120px] sm:max-w-none truncate">{person1.name || 'Lá số 1'}</span>
-            <span className="text-[10px] px-1 py-0.2 rounded bg-amber-200/70 text-amber-900 font-bold">{person1.gender === 'M' ? 'Nam' : 'Nữ'}</span>
-            <span className="text-[10px] text-amber-700/80">
+      {/* Input Summary Strip (Compact & High Information Density) */}
+      <div className="w-full bg-white rounded-xl p-2 sm:px-3 sm:py-2 shadow-xs border border-slate-200/80 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 flex-wrap sm:flex-nowrap">
+          {/* Person 1 Tag */}
+          <div className="flex-1 min-w-[140px] flex items-center gap-1.5 bg-amber-50/90 border border-amber-200/80 px-2.5 py-1 rounded-lg text-xs font-bold text-amber-950">
+            <span className="w-4 h-4 rounded-full bg-amber-600 text-white text-[10px] flex items-center justify-center font-black shrink-0">1</span>
+            <span className="truncate max-w-[110px] sm:max-w-[140px]">{person1.name || 'Lá số 1'}</span>
+            <span className="text-[10px] px-1 py-0.2 rounded bg-amber-200/70 text-amber-900 font-bold shrink-0">{person1.gender === 'M' ? 'Nam' : 'Nữ'}</span>
+            <span className="text-[10px] text-amber-800/80 font-mono shrink-0 hidden sm:inline">
               ({person1.calendarType === 'lunar' ? `${person1.lDay}/${person1.lMonth}/${person1.lYear} AL` : `${person1.day}/${person1.month}/${person1.year}`} • {person1.hourStr}h)
             </span>
             {comparison?.person1?.cungPhi && (
-              <span className="text-[10px] text-amber-900 font-bold">• Cung {comparison.person1.cungPhi}</span>
+              <span className="text-[10px] text-amber-900 font-black ml-auto shrink-0 bg-amber-200/50 px-1 rounded">
+                {comparison.person1.cungPhi}
+              </span>
             )}
           </div>
 
+          {/* Swap Button */}
           <button
             type="button"
             onClick={handleSwap}
-            className="p-1 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-amber-700 transition-colors cursor-pointer"
+            className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-amber-700 transition-colors cursor-pointer shrink-0 border border-transparent hover:border-slate-200"
             title="Đổi vị trí 2 lá số"
           >
             <ArrowLeftRight className="w-3.5 h-3.5" />
           </button>
 
-          <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-lg text-xs font-bold text-slate-800">
-            <span className="w-4 h-4 rounded-full bg-slate-700 text-white text-[10px] flex items-center justify-center font-black">2</span>
-            <span className="max-w-[120px] sm:max-w-none truncate">{person2.name || 'Lá số 2'}</span>
-            <span className="text-[10px] px-1 py-0.2 rounded bg-slate-200 text-slate-800 font-bold">{person2.gender === 'M' ? 'Nam' : 'Nữ'}</span>
-            <span className="text-[10px] text-slate-500">
+          {/* Person 2 Tag */}
+          <div className="flex-1 min-w-[140px] flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-bold text-slate-900">
+            <span className="w-4 h-4 rounded-full bg-slate-700 text-white text-[10px] flex items-center justify-center font-black shrink-0">2</span>
+            <span className="truncate max-w-[110px] sm:max-w-[140px]">{person2.name || 'Lá số 2'}</span>
+            <span className="text-[10px] px-1 py-0.2 rounded bg-slate-200 text-slate-800 font-bold shrink-0">{person2.gender === 'M' ? 'Nam' : 'Nữ'}</span>
+            <span className="text-[10px] text-slate-600 font-mono shrink-0 hidden sm:inline">
               ({person2.calendarType === 'lunar' ? `${person2.lDay}/${person2.lMonth}/${person2.lYear} AL` : `${person2.day}/${person2.month}/${person2.year}`} • {person2.hourStr}h)
             </span>
             {comparison?.person2?.cungPhi && (
-              <span className="text-[10px] text-slate-700 font-bold">• Cung {comparison.person2.cungPhi}</span>
+              <span className="text-[10px] text-slate-800 font-black ml-auto shrink-0 bg-slate-200/60 px-1 rounded">
+                {comparison.person2.cungPhi}
+              </span>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 ml-auto">
+        {/* Action Controls */}
+        <div className="flex items-center gap-1.5 shrink-0 justify-end">
           <button
             type="button"
             onClick={() => {
               handlePerformComparison();
             }}
-            className="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg shadow-2xs transition-all flex items-center gap-1 cursor-pointer active:scale-95"
+            title="Tính toán lại đối sánh"
           >
             <Compass className="w-3 h-3" />
             <span>So Sánh Lại</span>
@@ -1049,15 +1053,15 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
       {comparison && (
         <div className="w-full flex flex-col gap-3.5">
           
-          {/* Main Score Hero Card - Compact */}
-          <div className="w-full bg-white rounded-2xl p-3.5 sm:p-4 md:p-5 shadow-sm border border-slate-200/80 relative overflow-hidden">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-5">
+          {/* Main Score Hero Card - Ultra Compact & Balanced */}
+          <div className="w-full bg-white rounded-xl p-3 sm:p-4 shadow-xs border border-slate-200/80 relative overflow-hidden">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
               
               {/* Score Dial & Titles */}
-              <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto">
-                <div className="relative w-18 h-18 sm:w-20 sm:h-20 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-3 w-full sm:w-auto">
+                <div className="relative w-16 h-16 sm:w-18 sm:h-18 flex items-center justify-center shrink-0">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="42" className="text-slate-100" strokeWidth="10" stroke="currentColor" fill="transparent" />
+                    <circle cx="50" cy="50" r="42" className="text-slate-100" strokeWidth="9" stroke="currentColor" fill="transparent" />
                     <circle 
                       cx="50" 
                       cy="50" 
@@ -1067,7 +1071,7 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
                         comparison.totalScore >= 65 ? "text-blue-500" :
                         comparison.totalScore >= 50 ? "text-amber-500" : "text-rose-500"
                       }
-                      strokeWidth="10" 
+                      strokeWidth="9" 
                       strokeDasharray={264} 
                       strokeDashoffset={264 - (264 * comparison.totalScore) / 100} 
                       strokeLinecap="round" 
@@ -1076,26 +1080,26 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-lg sm:text-xl font-black text-slate-800 tabular-nums tracking-tighter">
+                    <span className="text-base sm:text-lg font-black text-slate-800 tabular-nums tracking-tighter">
                       {comparison.totalScore}%
                     </span>
-                    <span className="text-[8px] font-black uppercase text-slate-400 tracking-wider">Hòa Hợp</span>
+                    <span className="text-[7.5px] font-black uppercase text-slate-400 tracking-wider">Hòa Hợp</span>
                   </div>
                 </div>
 
                 <div className="flex flex-col flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider border ${comparison.gradeBadgeColor}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${comparison.gradeBadgeColor}`}>
                       {comparison.grade}
                     </span>
-                    <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
-                      {purpose === 'marriage' ? 'Hôn nhân' : purpose === 'business' ? 'Đối tác làm ăn' : 'Bạn bè'}
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                      {purpose === 'marriage' ? 'Hôn nhân' : purpose === 'business' ? 'Đối tác' : 'Bằng hữu'}
                     </span>
                   </div>
-                  <h3 className="text-sm sm:text-base md:text-lg font-bold text-slate-800 mt-0.5 font-serif truncate">
-                    Tương Hợp Giữa {comparison.person1.name} & {comparison.person2.name}
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 mt-0.5 font-serif truncate">
+                    Tương Hợp: {comparison.person1.name} & {comparison.person2.name}
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5 leading-snug line-clamp-2">
+                  <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug line-clamp-2">
                     {comparison.summary}
                   </p>
                 </div>
@@ -1106,10 +1110,10 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
                 <button
                   onClick={handleStartAiAnalysis}
                   disabled={isAnalyzing}
-                  className={`w-full sm:w-auto px-3.5 py-2 rounded-xl font-black text-xs uppercase tracking-wider shadow-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
+                  className={`w-full sm:w-auto px-3.5 py-2 rounded-xl font-black text-xs uppercase tracking-wider shadow-2xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
                     isAnalyzing
                       ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                      : 'bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-700 shadow-slate-900/10'
+                      : 'bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 shadow-slate-900/10'
                   }`}
                 >
                   {isAnalyzing ? <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-400" /> : <Sparkles className="w-3.5 h-3.5 text-amber-300" />}
@@ -1118,16 +1122,16 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
               </div>
             </div>
 
-            {/* Criteria Progress Bars - Compact Grid */}
-            <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            {/* Criteria Progress Bars - Streamlined Grid */}
+            <div className="mt-2.5 pt-2.5 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
               {comparison.criteria.map((c, i) => (
-                <div key={i} className="bg-slate-50/80 p-2 rounded-xl border border-slate-100 flex flex-col justify-between">
+                <div key={i} className="bg-slate-50/70 p-2 rounded-lg border border-slate-100 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between text-[11px] mb-1">
                       <span className="font-bold text-slate-700 truncate">{c.name}</span>
-                      <span className="font-mono font-bold text-amber-700 shrink-0">{c.score}/{c.maxScore}</span>
+                      <span className="font-mono font-bold text-amber-700 shrink-0 text-[10px]">{c.score}/{c.maxScore}</span>
                     </div>
-                    <div className="w-full bg-slate-200 h-1 rounded-full overflow-hidden mb-1">
+                    <div className="w-full bg-slate-200/80 h-1 rounded-full overflow-hidden mb-1">
                       <div 
                         className={`h-full rounded-full ${
                           c.status === 'good' ? 'bg-emerald-500' : c.status === 'neutral' ? 'bg-amber-500' : 'bg-rose-500'
@@ -1135,13 +1139,13 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
                         style={{ width: `${(c.score / c.maxScore) * 100}%` }}
                       />
                     </div>
-                    <p className="text-[10px] font-medium text-slate-500 truncate" title={c.title}>
+                    <p className="text-[9.5px] font-medium text-slate-500 truncate" title={c.title}>
                       {c.title}
                     </p>
                   </div>
-                  <span className={`mt-1 inline-block text-[9px] font-bold px-1.5 py-0.5 rounded text-center truncate ${
-                    c.status === 'good' ? 'bg-emerald-100 text-emerald-700' :
-                    c.status === 'neutral' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'
+                  <span className={`mt-1 inline-block text-[8.5px] font-bold px-1.5 py-0.5 rounded text-center truncate ${
+                    c.status === 'good' ? 'bg-emerald-100/80 text-emerald-700' :
+                    c.status === 'neutral' ? 'bg-amber-100/80 text-amber-800' : 'bg-rose-100/80 text-rose-700'
                   }`}>
                     {c.highlight}
                   </span>
@@ -1150,240 +1154,430 @@ Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang
             </div>
           </div>
 
-          {/* Section Navigation Tabs - Streamlined & Compact */}
-          <div className="w-full bg-slate-100/90 p-1 rounded-xl border border-slate-200 flex items-center gap-1 overflow-x-auto">
+          {/* Section Navigation Tabs - Streamlined & Compact (4 equal columns, no clipping) */}
+          <div className="w-full bg-slate-100/90 p-1 rounded-xl border border-slate-200 grid grid-cols-4 gap-1">
             <button
               type="button"
               onClick={() => setActiveResultTab('all')}
-              className={`flex-1 min-w-[70px] py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer whitespace-nowrap ${
+              className={`py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-center cursor-pointer truncate ${
                 activeResultTab === 'all'
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white'
               }`}
             >
-              Xem Tất Cả
+              Tất Cả
             </button>
             <button
               type="button"
               onClick={() => setActiveResultTab('table')}
-              className={`flex-1 min-w-[100px] py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-center cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 ${
+              className={`py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-center cursor-pointer truncate flex items-center justify-center gap-1 ${
                 activeResultTab === 'table'
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white'
               }`}
             >
-              <TableProperties className="w-3.5 h-3.5" />
-              <span>Bảng Đối Chiếu</span>
+              <TableProperties className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+              <span>Đối Chiếu</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveResultTab('charts')}
-              className={`flex-1 min-w-[100px] py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-center cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 ${
+              className={`py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-center cursor-pointer truncate flex items-center justify-center gap-1 ${
                 activeResultTab === 'charts'
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white'
               }`}
             >
-              <Compass className="w-3.5 h-3.5" />
-              <span>Bàn Cờ 2 Lá Số</span>
+              <Compass className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+              <span>Bàn Cờ (2)</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveResultTab('ai')}
-              className={`flex-1 min-w-[100px] py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-center cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 ${
+              className={`py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-center cursor-pointer truncate flex items-center justify-center gap-1 ${
                 activeResultTab === 'ai'
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-300 hidden sm:inline" />
               <span>Luận Giải AI</span>
             </button>
           </div>
 
-          {/* Head-to-Head Comparison Table */}
+          {/* Head-to-Head Comparison Section */}
           {(activeResultTab === 'all' || activeResultTab === 'table') && (
-            <div className="w-full bg-white rounded-2xl p-3 sm:p-4 md:p-5 shadow-xs border border-slate-200/80">
-              <h3 className="text-xs sm:text-sm font-black text-slate-800 uppercase tracking-wider font-serif mb-2.5 flex items-center gap-1.5">
-                <Award className="w-4 h-4 text-amber-600" />
-                <span>Bảng Đối Chiếu Song Song</span>
-              </h3>
+            (() => {
+              const elementCrit = comparison.criteria.find(c => c.category === 'element');
+              const stemCrit = comparison.criteria.find(c => c.category === 'stem');
+              const branchCrit = comparison.criteria.find(c => c.category === 'branch');
+              const battrachCrit = comparison.criteria.find(c => c.category === 'battrach');
+              const palaceCrit = comparison.criteria.find(c => c.category === 'palace');
 
-              <div className="overflow-x-auto rounded-xl border border-slate-200/60">
-                <table className="w-full text-xs text-left">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
-                      <th className="py-2 px-2.5">Hạng Mục</th>
-                      <th className="py-2 px-2.5 text-amber-800 font-black w-5/12">{comparison.person1.name}</th>
-                      <th className="py-2 px-2.5 text-slate-800 font-black w-5/12">{comparison.person2.name}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
-                    <tr>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-500">Năm Sinh Can Chi</td>
-                      <td className="py-1.5 px-2.5 font-bold">{comparison.person1.lunarYearName} ({comparison.person1.lunarDate})</td>
-                      <td className="py-1.5 px-2.5 font-bold">{comparison.person2.lunarYearName} ({comparison.person2.lunarDate})</td>
-                    </tr>
-                    <tr>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-500">Bản Mệnh & Ngũ Hành</td>
-                      <td className="py-1.5 px-2.5 font-bold text-amber-900">{comparison.person1.menh} ({comparison.person1.hanh})</td>
-                      <td className="py-1.5 px-2.5 font-bold text-amber-900">{comparison.person2.menh} ({comparison.person2.hanh})</td>
-                    </tr>
-                    <tr>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-500">Cục Khí</td>
-                      <td className="py-1.5 px-2.5 font-bold text-amber-800">{comparison.person1.cuc}</td>
-                      <td className="py-1.5 px-2.5 font-bold text-amber-800">{comparison.person2.cuc}</td>
-                    </tr>
-                    <tr>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-500">Cung Phi Bát Trạch</td>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-800">
-                        Cung {comparison.person1.cungPhi} <span className="text-[11px] font-normal text-slate-500">({comparison.person1.gender === 'M' ? 'Nam Mạng' : 'Nữ Mạng'})</span>
-                      </td>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-800">
-                        Cung {comparison.person2.cungPhi} <span className="text-[11px] font-normal text-slate-500">({comparison.person2.gender === 'M' ? 'Nam Mạng' : 'Nữ Mạng'})</span>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-500">Cung Mệnh (Chính Tinh)</td>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-900">
-                        Tọa {comparison.person1.menhZodiac}: {comparison.person1.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}
-                      </td>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-900">
-                        Tọa {comparison.person2.menhZodiac}: {comparison.person2.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-500">
-                        {purpose === 'marriage' ? 'Cung Phu Thê' : 'Cung Nô Bộc'}
-                      </td>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-800">
-                        {purpose === 'marriage' 
-                          ? `${comparison.person1.phuTheZodiac ? `Tọa ${comparison.person1.phuTheZodiac}: ` : ''}${comparison.person1.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}`
-                          : `${comparison.person1.noBocZodiac ? `Tọa ${comparison.person1.noBocZodiac}: ` : ''}${comparison.person1.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}`}
-                      </td>
-                      <td className="py-1.5 px-2.5 font-bold text-slate-800">
-                        {purpose === 'marriage' 
-                          ? `${comparison.person2.phuTheZodiac ? `Tọa ${comparison.person2.phuTheZodiac}: ` : ''}${comparison.person2.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}`
-                          : `${comparison.person2.noBocZodiac ? `Tọa ${comparison.person2.noBocZodiac}: ` : ''}${comparison.person2.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}`}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              const compareRows = [
+                {
+                  id: 'can-chi',
+                  label: 'Năm Sinh Can Chi',
+                  badge: branchCrit?.highlight || stemCrit?.highlight || 'Bình Hòa',
+                  badgeStatus: (branchCrit?.status === 'bad' || stemCrit?.status === 'bad') ? 'bad' : (branchCrit?.status === 'good' || stemCrit?.status === 'good') ? 'good' : 'neutral',
+                  v1: `${comparison.person1.lunarYearName} (${comparison.person1.lunarDate})`,
+                  v2: `${comparison.person2.lunarYearName} (${comparison.person2.lunarDate})`,
+                  sub1: `Dương lịch: ${comparison.person1.solarDate}`,
+                  sub2: `Dương lịch: ${comparison.person2.solarDate}`,
+                  note: stemCrit && branchCrit ? `${stemCrit.title} • ${branchCrit.title}` : undefined,
+                },
+                {
+                  id: 'menh-element',
+                  label: 'Bản Mệnh & Ngũ Hành',
+                  badge: elementCrit?.highlight || 'Ngũ Hành',
+                  badgeStatus: elementCrit?.status || 'neutral',
+                  v1: `${comparison.person1.menh} (${comparison.person1.hanh})`,
+                  v2: `${comparison.person2.menh} (${comparison.person2.hanh})`,
+                  note: elementCrit?.detail,
+                },
+                {
+                  id: 'cung-phi',
+                  label: 'Cung Phi Bát Trạch',
+                  badge: battrachCrit?.highlight || 'Bát Trạch',
+                  badgeStatus: battrachCrit?.status || 'neutral',
+                  v1: `Cung ${comparison.person1.cungPhi} (${comparison.person1.gender === 'M' ? 'Nam Mạng' : 'Nữ Mạng'})`,
+                  v2: `Cung ${comparison.person2.cungPhi} (${comparison.person2.gender === 'M' ? 'Nam Mạng' : 'Nữ Mạng'})`,
+                  note: battrachCrit?.detail,
+                },
+                {
+                  id: 'cuc-khi',
+                  label: 'Cục Khí Mệnh Bàn',
+                  badge: `${comparison.person1.cuc} • ${comparison.person2.cuc}`,
+                  badgeStatus: 'neutral',
+                  v1: comparison.person1.cuc,
+                  v2: comparison.person2.cuc,
+                },
+                {
+                  id: 'cung-menh',
+                  label: 'Cung Mệnh (Chính Tinh)',
+                  badge: `Tọa ${comparison.person1.menhZodiac} & ${comparison.person2.menhZodiac}`,
+                  badgeStatus: 'neutral',
+                  v1: `Tọa ${comparison.person1.menhZodiac}: ${comparison.person1.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}`,
+                  v2: `Tọa ${comparison.person2.menhZodiac}: ${comparison.person2.menhChinhTinh.join(', ') || 'Vô Chính Diệu'}`,
+                },
+                {
+                  id: 'cung-phu-the',
+                  label: purpose === 'marriage' ? 'Cung Phu Thê' : 'Cung Nô Bộc',
+                  badge: palaceCrit?.highlight || 'Cung Tương Ứng',
+                  badgeStatus: palaceCrit?.status || 'neutral',
+                  v1: purpose === 'marriage'
+                    ? `${comparison.person1.phuTheZodiac ? `Tọa ${comparison.person1.phuTheZodiac}: ` : ''}${comparison.person1.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}`
+                    : `${comparison.person1.noBocZodiac ? `Tọa ${comparison.person1.noBocZodiac}: ` : ''}${comparison.person1.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}`,
+                  v2: purpose === 'marriage'
+                    ? `${comparison.person2.phuTheZodiac ? `Tọa ${comparison.person2.phuTheZodiac}: ` : ''}${comparison.person2.phuTheChinhTinh.join(', ') || 'Vô Chính Diệu'}`
+                    : `${comparison.person2.noBocZodiac ? `Tọa ${comparison.person2.noBocZodiac}: ` : ''}${comparison.person2.noBocChinhTinh.join(', ') || 'Vô Chính Diệu'}`,
+                  note: palaceCrit?.detail,
+                },
+              ];
 
-              {/* Mobile Insight Selector tabs (< md) */}
-              <div className="flex md:hidden bg-slate-100 p-0.5 rounded-lg border border-slate-200 mt-3 mb-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveInsightTab('strengths')}
-                  className={`flex-1 py-1 rounded text-[11px] font-bold transition-all text-center ${
-                    activeInsightTab === 'strengths' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500'
-                  }`}
-                >
-                  Điểm Mạnh ({comparison.strengths.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveInsightTab('challenges')}
-                  className={`flex-1 py-1 rounded text-[11px] font-bold transition-all text-center ${
-                    activeInsightTab === 'challenges' ? 'bg-white text-amber-800 shadow-xs' : 'text-slate-500'
-                  }`}
-                >
-                  Thử Thách ({comparison.challenges.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveInsightTab('advices')}
-                  className={`flex-1 py-1 rounded text-[11px] font-bold transition-all text-center ${
-                    activeInsightTab === 'advices' ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-500'
-                  }`}
-                >
-                  Lời Khuyên ({comparison.advices.length})
-                </button>
-              </div>
+              return (
+                <div className="w-full bg-white rounded-xl p-3 sm:p-4 shadow-xs border border-slate-200/80 flex flex-col gap-2.5">
+                  {/* Header & View Mode Switch */}
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-100 gap-2 flex-wrap">
+                    <h3 className="text-xs sm:text-sm font-black text-slate-800 uppercase tracking-wider font-serif flex items-center gap-1.5">
+                      <Award className="w-4 h-4 text-amber-600" />
+                      <span>Bảng Đối Chiếu Song Song</span>
+                    </h3>
 
-              {/* Mobile active insight card */}
-              <div className="block md:hidden">
-                {activeInsightTab === 'strengths' && (
-                  <div className="p-2.5 bg-emerald-50/70 rounded-xl border border-emerald-100 flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5 text-emerald-800 font-bold text-xs uppercase">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>Điểm Mạnh Tương Sinh</span>
+                    <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setCompareViewMode('cards')}
+                        className={`px-2 py-0.5 rounded-md font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                          compareViewMode === 'cards' ? 'bg-white text-amber-800 shadow-2xs' : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        <LayoutGrid className="w-3 h-3" />
+                        <span>Thẻ Gọn</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCompareViewMode('table')}
+                        className={`px-2 py-0.5 rounded-md font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                          compareViewMode === 'table' ? 'bg-white text-amber-800 shadow-2xs' : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        <TableProperties className="w-3 h-3" />
+                        <span>Dạng Bảng</span>
+                      </button>
                     </div>
-                    <ul className="text-xs text-slate-700 space-y-1 list-disc pl-4 mt-0.5">
-                      {comparison.strengths.map((s, idx) => (
-                        <li key={idx} className="leading-snug">{s}</li>
-                      ))}
-                    </ul>
                   </div>
-                )}
-                {activeInsightTab === 'challenges' && (
-                  <div className="p-2.5 bg-amber-50/50 rounded-xl border border-amber-200/70 flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5 text-amber-800 font-bold text-xs uppercase">
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                      <span>Thử Thách Cần Lưu Tâm</span>
+
+                  {/* 1. CARDS VIEW (Clean, Highly Readable, Mobile Optimized) */}
+                  {compareViewMode === 'cards' ? (
+                    <div className="flex flex-col gap-2">
+                      {/* Person Profile Header Strip */}
+                      <div className="grid grid-cols-2 gap-2 bg-slate-50/80 p-1.5 rounded-lg border border-slate-200/60">
+                        <div className="flex items-center gap-1.5 bg-white px-2 py-1 rounded-md border border-amber-200/80 shadow-2xs">
+                          <span className="w-4 h-4 rounded-full bg-amber-600 text-white font-black text-[10px] flex items-center justify-center shrink-0">1</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-xs text-amber-950 truncate">{comparison.person1.name}</p>
+                            <p className="text-[9.5px] text-amber-700/80 font-medium truncate">
+                              {comparison.person1.gender === 'M' ? 'Nam' : 'Nữ'} • {comparison.person1.lunarYearName}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 bg-white px-2 py-1 rounded-md border border-slate-200 shadow-2xs">
+                          <span className="w-4 h-4 rounded-full bg-slate-700 text-white font-black text-[10px] flex items-center justify-center shrink-0">2</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-xs text-slate-900 truncate">{comparison.person2.name}</p>
+                            <p className="text-[9.5px] text-slate-500 font-medium truncate">
+                              {comparison.person2.gender === 'M' ? 'Nam' : 'Nữ'} • {comparison.person2.lunarYearName}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Comparative Items Grid */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {compareRows.map(row => {
+                          const badgeColor = 
+                            row.badgeStatus === 'good' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                            row.badgeStatus === 'bad' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                            'bg-amber-50 text-amber-800 border-amber-200/80';
+
+                          return (
+                            <div key={row.id} className="bg-slate-50/60 hover:bg-slate-50 rounded-lg p-2 border border-slate-200/70 flex flex-col justify-between transition-colors">
+                              <div>
+                                <div className="flex items-center justify-between gap-1.5 mb-1.5">
+                                  <span className="text-[10.5px] font-black uppercase tracking-wider text-slate-600 flex items-center gap-1 truncate">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                                    <span>{row.label}</span>
+                                  </span>
+                                  {row.badge && (
+                                    <span className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-full border shrink-0 ${badgeColor}`}>
+                                      {row.badge}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-1.5 text-xs">
+                                  <div className="bg-amber-50/70 border border-amber-100 rounded-md p-1.5 flex flex-col justify-center">
+                                    <span className="text-[10px] font-bold text-amber-950 leading-tight">
+                                      {row.v1}
+                                    </span>
+                                    {row.sub1 && (
+                                      <span className="text-[9px] text-amber-700/70 mt-0.5 truncate">{row.sub1}</span>
+                                    )}
+                                  </div>
+
+                                  <div className="bg-white border border-slate-200 rounded-md p-1.5 flex flex-col justify-center">
+                                    <span className="text-[10px] font-bold text-slate-800 leading-tight">
+                                      {row.v2}
+                                    </span>
+                                    {row.sub2 && (
+                                      <span className="text-[9px] text-slate-400 mt-0.5 truncate">{row.sub2}</span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {row.note && (
+                                <p className="text-[9.5px] text-slate-500 italic mt-1.5 pl-0.5 leading-snug line-clamp-2" title={row.note}>
+                                  {row.note}
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                    <ul className="text-xs text-slate-700 space-y-1 list-disc pl-4 mt-0.5">
-                      {comparison.challenges.map((c, idx) => (
-                        <li key={idx} className="leading-snug">{c}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {activeInsightTab === 'advices' && (
-                  <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5 text-slate-800 font-bold text-xs uppercase">
-                      <Lightbulb className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                      <span>Lời Khuyên Hóa Giải</span>
+                  ) : (
+                    /* 2. TABLE VIEW (Refined, Well-Proportioned) */
+                    <div className="overflow-x-auto rounded-lg border border-slate-200/80">
+                      <table className="w-full text-xs text-left">
+                        <thead>
+                          <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold uppercase text-[9.5px] tracking-wider">
+                            <th className="py-2 px-3 w-[28%]">Hạng Mục</th>
+                            <th className="py-2 px-3 text-amber-900 bg-amber-50/50 font-black w-[36%] border-l border-slate-200/60">
+                              <span className="flex items-center gap-1">
+                                <span className="w-3.5 h-3.5 rounded-full bg-amber-600 text-white text-[8.5px] flex items-center justify-center font-black">1</span>
+                                <span className="truncate">{comparison.person1.name}</span>
+                              </span>
+                            </th>
+                            <th className="py-2 px-3 text-slate-900 bg-slate-50 font-black w-[36%] border-l border-slate-200/60">
+                              <span className="flex items-center gap-1">
+                                <span className="w-3.5 h-3.5 rounded-full bg-slate-700 text-white text-[8.5px] flex items-center justify-center font-black">2</span>
+                                <span className="truncate">{comparison.person2.name}</span>
+                              </span>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 text-slate-700">
+                          {compareRows.map(row => (
+                            <tr key={row.id} className="hover:bg-slate-50/50 transition-colors">
+                              <td className="py-1.5 px-3 font-bold text-slate-600 bg-slate-50/30">
+                                <div>{row.label}</div>
+                                {row.badge && (
+                                  <div className="text-[9px] font-semibold text-amber-700 mt-0.5">{row.badge}</div>
+                                )}
+                              </td>
+                              <td className="py-1.5 px-3 font-bold text-amber-950 bg-amber-50/20 border-l border-slate-100">
+                                <div>{row.v1}</div>
+                                {row.sub1 && <div className="text-[9.5px] text-amber-700/70 font-normal">{row.sub1}</div>}
+                              </td>
+                              <td className="py-1.5 px-3 font-bold text-slate-800 border-l border-slate-100">
+                                <div>{row.v2}</div>
+                                {row.sub2 && <div className="text-[9.5px] text-slate-400 font-normal">{row.sub2}</div>}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
-                    <ul className="text-xs text-slate-700 space-y-1 list-disc pl-4 mt-0.5">
-                      {comparison.advices.map((a, idx) => (
-                        <li key={idx} className="leading-snug">{a}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
+                  )}
 
-              {/* Desktop 3 Insight columns (>= md) */}
-              <div className="hidden md:grid md:grid-cols-3 gap-2.5 mt-3 pt-3 border-t border-slate-100">
-                <div className="p-2.5 bg-emerald-50/70 rounded-xl border border-emerald-100 flex flex-col gap-1">
-                  <div className="flex items-center gap-1.5 text-emerald-800 font-bold text-xs uppercase">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>Điểm Mạnh Tương Sinh</span>
-                  </div>
-                  <ul className="text-xs text-slate-700 space-y-1 list-disc pl-4">
-                    {comparison.strengths.map((s, idx) => (
-                      <li key={idx} className="leading-relaxed">{s}</li>
-                    ))}
-                  </ul>
-                </div>
+                  {/* Insights Block (Strengths, Challenges, Advices) */}
+                  <div className="mt-1 pt-3 border-t border-slate-100 flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs font-black uppercase text-slate-700 font-serif flex items-center gap-1.5">
+                        <Lightbulb className="w-3.5 h-3.5 text-amber-600" />
+                        <span>Tổng Kết Nhận Định & Hóa Giải</span>
+                      </span>
 
-                <div className="p-2.5 bg-amber-50/50 rounded-xl border border-amber-200/70 flex flex-col gap-1">
-                  <div className="flex items-center gap-1.5 text-amber-800 font-bold text-xs uppercase">
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                    <span>Thử Thách Cần Lưu Tâm</span>
-                  </div>
-                  <ul className="text-xs text-slate-700 space-y-1 list-disc pl-4">
-                    {comparison.challenges.map((c, idx) => (
-                      <li key={idx} className="leading-relaxed">{c}</li>
-                    ))}
-                  </ul>
-                </div>
+                      {/* Mobile Insight Tabs Switcher */}
+                      <div className="flex md:hidden bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] w-full sm:w-auto">
+                        <button
+                          type="button"
+                          onClick={() => setActiveInsightTab('strengths')}
+                          className={`flex-1 sm:flex-none py-1 px-2 rounded-md font-bold transition-all text-center cursor-pointer ${
+                            activeInsightTab === 'strengths' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-emerald-700'
+                          }`}
+                        >
+                          Điểm Mạnh ({comparison.strengths.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setActiveInsightTab('challenges')}
+                          className={`flex-1 sm:flex-none py-1 px-2 rounded-md font-bold transition-all text-center cursor-pointer ${
+                            activeInsightTab === 'challenges' ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:text-amber-700'
+                          }`}
+                        >
+                          Thử Thách ({comparison.challenges.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setActiveInsightTab('advices')}
+                          className={`flex-1 sm:flex-none py-1 px-2 rounded-md font-bold transition-all text-center cursor-pointer ${
+                            activeInsightTab === 'advices' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:text-indigo-700'
+                          }`}
+                        >
+                          Lời Khuyên ({comparison.advices.length})
+                        </button>
+                      </div>
+                    </div>
 
-                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col gap-1">
-                  <div className="flex items-center gap-1.5 text-slate-800 font-bold text-xs uppercase">
-                    <Lightbulb className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                    <span>Lời Khuyên Hóa Giải</span>
+                    {/* Mobile active insight container */}
+                    <div className="block md:hidden">
+                      {activeInsightTab === 'strengths' && (
+                        <div className="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200/80 flex flex-col gap-2 animate-in fade-in duration-150">
+                          <div className="flex items-center gap-1.5 text-emerald-900 font-bold text-xs uppercase">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span>Điểm Mạnh Tương Sinh ({comparison.strengths.length})</span>
+                          </div>
+                          <div className="space-y-1.5">
+                            {comparison.strengths.map((s, idx) => (
+                              <div key={idx} className="flex items-start gap-2 text-xs text-slate-800 bg-white/90 p-2 rounded-lg border border-emerald-100 shadow-2xs">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                                <span className="leading-relaxed font-medium">{s}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {activeInsightTab === 'challenges' && (
+                        <div className="p-3 bg-amber-50/80 rounded-xl border border-amber-200/80 flex flex-col gap-2 animate-in fade-in duration-150">
+                          <div className="flex items-center gap-1.5 text-amber-900 font-bold text-xs uppercase">
+                            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                            <span>Thử Thách Cần Lưu Tâm ({comparison.challenges.length})</span>
+                          </div>
+                          <div className="space-y-1.5">
+                            {comparison.challenges.map((c, idx) => (
+                              <div key={idx} className="flex items-start gap-2 text-xs text-slate-800 bg-white/90 p-2 rounded-lg border border-amber-100 shadow-2xs">
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
+                                <span className="leading-relaxed font-medium">{c}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {activeInsightTab === 'advices' && (
+                        <div className="p-3 bg-indigo-50/80 rounded-xl border border-indigo-200/80 flex flex-col gap-2 animate-in fade-in duration-150">
+                          <div className="flex items-center gap-1.5 text-indigo-900 font-bold text-xs uppercase">
+                            <Lightbulb className="w-4 h-4 text-indigo-600 shrink-0" />
+                            <span>Lời Khuyên & Hóa Giải ({comparison.advices.length})</span>
+                          </div>
+                          <div className="space-y-1.5">
+                            {comparison.advices.map((a, idx) => (
+                              <div key={idx} className="flex items-start gap-2 text-xs text-slate-800 bg-white/90 p-2 rounded-lg border border-indigo-100 shadow-2xs">
+                                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
+                                <span className="leading-relaxed font-medium">{a}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Desktop 3 Columns (>= md) */}
+                    <div className="hidden md:grid md:grid-cols-3 gap-2.5">
+                      <div className="p-3 bg-emerald-50/70 rounded-xl border border-emerald-100 flex flex-col gap-2">
+                        <div className="flex items-center gap-1.5 text-emerald-900 font-bold text-xs uppercase">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span>Điểm Mạnh Tương Sinh</span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {comparison.strengths.map((s, idx) => (
+                            <div key={idx} className="flex items-start gap-1.5 text-xs text-slate-700 bg-white/80 p-2 rounded-lg border border-emerald-100/60">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                              <span className="leading-relaxed">{s}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-amber-50/60 rounded-xl border border-amber-200/70 flex flex-col gap-2">
+                        <div className="flex items-center gap-1.5 text-amber-900 font-bold text-xs uppercase">
+                          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                          <span>Thử Thách Cần Lưu Tâm</span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {comparison.challenges.map((c, idx) => (
+                            <div key={idx} className="flex items-start gap-1.5 text-xs text-slate-700 bg-white/80 p-2 rounded-lg border border-amber-100/60">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
+                              <span className="leading-relaxed">{c}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-indigo-50/60 rounded-xl border border-indigo-200/70 flex flex-col gap-2">
+                        <div className="flex items-center gap-1.5 text-indigo-900 font-bold text-xs uppercase">
+                          <Lightbulb className="w-4 h-4 text-indigo-600 shrink-0" />
+                          <span>Lời Khuyên & Hóa Giải</span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {comparison.advices.map((a, idx) => (
+                            <div key={idx} className="flex items-start gap-1.5 text-xs text-slate-700 bg-white/80 p-2 rounded-lg border border-indigo-100/60">
+                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
+                              <span className="leading-relaxed">{a}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <ul className="text-xs text-slate-700 space-y-1 list-disc pl-4">
-                    {comparison.advices.map((a, idx) => (
-                      <li key={idx} className="leading-relaxed">{a}</li>
-                    ))}
-                  </ul>
                 </div>
-              </div>
-            </div>
+              );
+            })()
           )}
 
           {/* Dual Chart Viewer Section */}
