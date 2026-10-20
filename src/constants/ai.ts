@@ -16,20 +16,19 @@ export const MODEL_LABELS: Record<string, string> = {
   "gemini-flash-latest": "AI Flash (Ổn định)"
 };
 
-export const AI_DISCLAIMER = "Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán với độ chính xác ở mức tương đối, nhằm giúp người dùng có thêm tư liệu chiêm nghiệm và tự định hướng cho bản thân, hoàn toàn không thay thế góc nhìn chuyên môn hay đạo đức của người luận giải. Nghiêm cấm mọi hành vi lợi dụng công cụ để tuyên truyền mê tín dị đoan, dọa nạt hoặc trục lợi bất chính. Nhà phát triển không chịu trách nhiệm đối với bất kỳ quyết định cá nhân, tài chính hoặc đời sống nào dựa trên các kết quả tự động do hệ thống cung cấp.";
+export const AI_DISCLAIMER = "";
 
-export const AI_DISCLAIMER_HEADER = `*${AI_DISCLAIMER}*\n\n---\n\n`;
+export const AI_DISCLAIMER_HEADER = "";
+
+export const stripAiDisclaimer = (text: string): string => {
+  if (!text) return "";
+  return text
+    .replace(/^\s*(\*|_)?Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán[\s\S]*?do hệ thống cung cấp\.(\*|_)?\s*(-{3,}\s*)?/gi, "")
+    .trimStart();
+};
 
 export const ensureAiDisclaimer = (text: string): string => {
-  if (!text) return "";
-  const trimmed = text.trim();
-  if (
-    trimmed.includes("Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán") ||
-    trimmed.includes("Nghiêm cấm mọi hành vi lợi dụng công cụ để tuyên truyền mê tín dị đoan")
-  ) {
-    return text;
-  }
-  return `${AI_DISCLAIMER_HEADER}${text}`;
+  return stripAiDisclaimer(text);
 };
 
 export const getGeminiModel = () => {

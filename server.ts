@@ -68,18 +68,17 @@ if (!serverDirname) {
 const app = express();
 const PORT = 3000;
 
-const AI_DISCLAIMER_HEADER = `*Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán với độ chính xác ở mức tương đối, nhằm giúp người dùng có thêm tư liệu chiêm nghiệm và tự định hướng cho bản thân, hoàn toàn không thay thế góc nhìn chuyên môn hay đạo đức của người luận giải. Nghiêm cấm mọi hành vi lợi dụng công cụ để tuyên truyền mê tín dị đoan, dọa nạt hoặc trục lợi bất chính. Nhà phát triển không chịu trách nhiệm đối với bất kỳ quyết định cá nhân, tài chính hoặc đời sống nào dựa trên các kết quả tự động do hệ thống cung cấp.*\n\n---\n\n`;
+const AI_DISCLAIMER_HEADER = "";
+
+function stripAiDisclaimer(text: string): string {
+  if (!text) return "";
+  return text
+    .replace(/^\s*(\*|_)?Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán[\s\S]*?do hệ thống cung cấp\.(\*|_)?\s*(-{3,}\s*)?/gi, "")
+    .trimStart();
+}
 
 function ensureAiDisclaimer(text: string): string {
-  if (!text) return "";
-  const trimmed = text.trim();
-  if (
-    trimmed.includes("Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán") ||
-    trimmed.includes("Nghiêm cấm mọi hành vi lợi dụng công cụ để tuyên truyền mê tín dị đoan")
-  ) {
-    return text;
-  }
-  return `${AI_DISCLAIMER_HEADER}${text}`;
+  return stripAiDisclaimer(text);
 }
 
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));

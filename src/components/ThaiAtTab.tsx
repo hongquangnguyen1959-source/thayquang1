@@ -1285,7 +1285,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
                                 {msg.text && (
                                   <div className="flex items-center justify-end gap-1.5 px-2.5 py-1.5 border-b border-amber-100/70 bg-amber-50/40">
                                     <button
-                                      onClick={() => handleExportThaiAtAIPDF(msg.text, undefined, idx)}
+                                      onClick={() => handleExportThaiAtAIPDF(ensureAiDisclaimer(msg.text), undefined, idx)}
                                       disabled={isExportingAiPDF && exportingMsgIdx === idx}
                                       className="p-1 sm:p-1.5 bg-white text-amber-700 hover:text-amber-900 hover:bg-amber-100 rounded-lg border border-amber-200 shadow-sm transition-all flex items-center gap-1 text-[11px] sm:text-xs font-semibold disabled:opacity-50 cursor-pointer font-sans"
                                       title="Xuất file PDF đoạn luận giải này về máy"
@@ -1298,7 +1298,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
                                       <span>Xuất file PDF</span>
                                     </button>
                                     <button
-                                      onClick={() => speakText(msg.text, idx)}
+                                      onClick={() => speakText(ensureAiDisclaimer(msg.text), idx)}
                                       className={`p-1 sm:p-1.5 rounded-lg border transition-all shadow-sm flex items-center gap-1 text-[11px] sm:text-xs font-semibold cursor-pointer font-sans ${
                                         speakingIndex === idx
                                           ? "bg-amber-100 text-amber-800 border-amber-300"
@@ -1319,7 +1319,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
                                     </button>
                                     <button
                                       onClick={() => {
-                                        navigator.clipboard.writeText(cleanLatexMath(msg.text));
+                                        navigator.clipboard.writeText(cleanLatexMath(ensureAiDisclaimer(msg.text)));
                                         setCopiedIndex(idx);
                                         setTimeout(() => setCopiedIndex(null), 2000);
                                       }}
