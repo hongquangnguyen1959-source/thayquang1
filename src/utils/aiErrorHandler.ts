@@ -45,17 +45,7 @@ export const handleAIError = (error: unknown, onRequireApiKey?: () => void): str
         message.toLowerCase().includes("ai_quota_exhausted") ||
         message.toLowerCase().includes("limit exceeded")
     ) {
-        if (onRequireApiKey) {
-            try { onRequireApiKey(); } catch (e) {}
-        }
-        return "### ⚠️ HẾT LƯỢT SỬ DỤNG AI PHÂN TÍCH (AI_QUOTA_EXHAUSTED/429)\n\n" +
-               "Hệ thống đã đạt giới hạn lượt sử dụng khóa API (AI API Key) miễn phí mặc định từ máy chủ Google trong thời điểm này. " +
-               "Để bảo đảm trải nghiệm không bị gián đoạn và tiếp tục luận đoán lá số hoặc quẻ dịch mượt mà, **bạn hoàn toàn có thể tự thêm khóa API cá nhân của riêng mình (Miễn phí 100%)** chỉ với vài bước đơn giản:\n\n" +
-               "1. **Tạo API Key miễn phí**: Nhấp vào liên kết [Google AI Studio (aistudio.google.com/app/apikey)](https://aistudio.google.com/app/apikey) để tạo khóa API cá nhân của bạn.\n" +
-               "2. **Sao chép mã**: Tạo xong, hãy nhấn nút copy dải kí tự API Key (dạng `AIzaSy...`).\n" +
-               "3. **Lưu vào ứng dụng**: Nhấn vào biểu tượng **Cài Đặt** ⚙️ (màu hổ phách ở thanh trên cùng hoặc góc ứng dụng), dán khóa API vừa copy vào ô **\"AI API Key của bạn\"** rồi bấm **Lưu Cài Đặt**.\n" +
-               "4. **Luận giải lại**: Sau khi lưu, bạn có thể bấm gửi yêu cầu hoặc luận giải lại ngay lập tức mà không lo bị hết lượt!\n\n" +
-               "*Lưu ý: Khóa API cá nhân của bạn được lưu bảo mật 100% trong trình duyệt (localStorage) và không bao giờ gửi ra ngoài ngoại trừ truyền thẳng đến máy chủ AI của Google để xử lý yêu cầu của riêng bạn.*";
+        return "⚠️ MÁY CHỦ AI ĐANG TRONG LÚC CAO ĐIỂM\n\nHệ thống AI máy chủ đang nhận nhiều lượt yêu cầu cùng lúc. Vui lòng bấm thử lại sau vài giây hoặc chọn Model AI khác trong Cài Đặt.";
     }
 
     // 1.1 MODEL NOT FOUND (404)
@@ -128,20 +118,17 @@ export const handleAIError = (error: unknown, onRequireApiKey?: () => void): str
         lowerErr.includes("api key not valid") ||
         lowerErr.includes("api key not found")
     ) {
-        if (onRequireApiKey) {
-            try { onRequireApiKey(); } catch (e) {}
-        }
-        return "⚠️ BẠN CHƯA CÀI ĐẶT HOẶC MÃ API KEY KHÔNG HỢP LỆ.\n\nỨng dụng yêu cầu sử dụng khóa AI API Key để trải nghiệm tính năng luận giải thông minh (Hoàn toàn MIỄN PHÍ):\n\n1. Nhấp vào liên kết [Google AI Studio (aistudio.google.com/app/apikey)](https://aistudio.google.com/app/apikey) để tạo khóa API cá nhân của bạn.\n2. Sao chép mã API Key vừa tạo (có định dạng `AIzaSy...`).\n3. Nhấn vào biểu tượng **Cài Đặt** ⚙️ ở góc trên ứng dụng, dán khóa vào ô **\"AI API Key của bạn\"** và bấm **Lưu Cài Đặt**.\n4. Thực hiện bấm luận giải lại!";
+        return "⚠️ HỆ THỐNG AI MÁY CHỦ ĐANG KHỞI ĐỘNG LẠI HOẶC PHẢN HỒI CHẬM.\n\nVui lòng bấm thử lại sau giây lát hoặc chọn model AI khác trong phần Cài Đặt.";
     }
 
     // 3. INVALID API KEY / HEADER FORMAT
     if (lowerErr.includes("failed to execute 'append' on 'headers'") || lowerErr.includes("iso-8859-1") || lowerErr.includes("non iso-8859-1 code point")) {
-        return "⚠️ MÃ API KEY CHỨA KÝ TỰ KHÔNG HỢP LỆ.\n\nMã API Key bạn nhập vào có chứa khoảng trắng, dấu tiếng Việt hoặc ký tự thừa. Vui lòng kiểm tra lại phần Cài Đặt và chắc chắn rằng bạn đã copy chính xác dải mã API Key (không bị dính chữ hay dấu cách).";
+        return "⚠️ LỖI KẾT NỐI AI.\n\nHệ thống gặp sự cố định dạng dữ liệu truyền tải. Vui lòng bấm thử lại.";
     }
 
     if (lowerErr.includes("api key not found") || lowerErr.includes("api_key_invalid") || lowerErr.includes("invalid api key") || lowerErr.includes("400")) {
         if (lowerErr.includes("api key") || lowerErr.includes("apikey")) {
-          return "⚠️ MÃ API KEY KHÔNG HỢP LỆ.\n\nMã API Key bạn cung cấp không đúng hoặc đã bị vô hiệu hóa. Vui lòng kiểm tra lại trong phần Cài Đặt.";
+          return "⚠️ LỖI KẾT NỐI AI.\n\nKhông thể kết nối với dịch vụ AI máy chủ. Vui lòng thử lại sau giây lát.";
         }
     }
 
@@ -161,14 +148,9 @@ export const handleAIError = (error: unknown, onRequireApiKey?: () => void): str
         lowerErr.includes("spikes in demand") ||
         lowerErr.includes("503")
     ) {
-        return "### ⚠️ MÁY CHỦ AI ĐANG QUÁ TẢI TẠM THỜI (HIGH DEMAND / 503)\n\n" +
-               "Mô hình AI hiện đang nhận được số lượng yêu cầu cực kỳ lớn từ nhiều người dùng cùng lúc, khiến hệ thống máy chủ Google bị quá tải tạm thời (503 Service Unavailable).\n\n" +
-               "**Cách khắc phục ngay lập tức để tiếp tục luận giải mượt mà:**\n\n" +
-               "Bạn có thể dễ dàng thiết lập **khóa API cá nhân riêng của mình (hoàn toàn MIỄN PHÍ)** để có tài nguyên độc lập, không lo bị nghẽn hay quá tải bởi người dùng khác:\n\n" +
-               "1. **Nhận khóa miễn phí**: Truy cập đường link [Google AI Studio (aistudio.google.com/app/apikey)](https://aistudio.google.com/app/apikey) để tạo một khóa API miễn phí chỉ trong vài giây.\n" +
-               "2. **Sao chép mã**: Bấm Copy dải khóa API vừa tạo (có dạng `AIzaSy...`).\n" +
-               "3. **Lưu vào ứng dụng**: Click vào biểu tượng **Cài Đặt** ⚙️ (nút màu vàng hổ phách ở thanh công cụ phía trên), dán mã vừa copy vào ô **\"AI API Key của bạn\"** rồi bấm **Lưu Cài Đặt**.\n" +
-               "4. **Thực hiện lại**: Bấm yêu cầu luận giải lại. Khóa API cá nhân sẽ hoạt động độc lập và ngay lập tức đem lại phản hồi siêu tốc cho bạn!";
+        return "### ⚠️ HỆ THỐNG AI ĐANG XỬ LÝ LƯỢT YÊU CẦU CAO (503)\n\n" +
+               "Hệ thống AI hiện đang tiếp nhận nhiều lượt luận giải cùng lúc. Ứng dụng đã tích hợp sẵn API tự động.\n\n" +
+               "👉 **Bạn chỉ cần bấm nút 'Thử lại' hoặc 'Gửi lại' sau vài giây để tiếp tục nhận bản luận giải trọn vẹn!**";
     }
 
     // 5.1 NETWORK / SERVER ERROR

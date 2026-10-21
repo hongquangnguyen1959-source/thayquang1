@@ -25,7 +25,7 @@ import { HEXAGRAM_MEANINGS } from "../hexagramMeanings";
 import { Lunar } from "lunar-javascript";
 import { setupSpeechSynthesis, cancelSpeech, speakText as speakTextHelper } from '../lib/speech';
 import { getAI } from "../services/aiService";
-import { getGeminiModel, PRO_MODEL, ensureAiDisclaimer, AI_DISCLAIMER_HEADER } from "../constants/ai";
+import { getGeminiModel, PRO_MODEL, ensureAiDisclaimer, stripAiDisclaimer, AI_DISCLAIMER_HEADER } from "../constants/ai";
 import { LucThanCalculator } from "./LucThanCalculator";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -1556,7 +1556,7 @@ ${pulseDetails}`;
       setThaiToChat((prev) => [
         ...prev,
         { role: "user", text: displayUserMsg },
-        { role: "model", text: AI_DISCLAIMER_HEADER },
+        { role: "model", text: "" },
       ]);
       setThaiToQuestion("");
       setInterimThaiToQuestion("");
@@ -1566,7 +1566,7 @@ ${pulseDetails}`;
         model: getGeminiModel(),
         contents: apiContents,
         config: {
-          systemInstruction: systemInstruction,
+          systemInstruction: systemInstruction + "\n\nTUYỆT ĐỐI KHÔNG xuất bất kỳ câu từ chối trách nhiệm hay miễn trừ trách nhiệm nào.",
         },
       });
 
@@ -1580,7 +1580,7 @@ ${pulseDetails}`;
             const newChat = [...prev];
             newChat[newChat.length - 1] = {
               ...newChat[newChat.length - 1],
-              text: ensureAiDisclaimer(fullResp),
+              text: stripAiDisclaimer(fullResp),
             };
             return newChat;
           });
@@ -1593,7 +1593,7 @@ ${pulseDetails}`;
         const newChat = [...prev];
         newChat[newChat.length - 1] = {
           ...newChat[newChat.length - 1],
-          text: ensureAiDisclaimer(fullResp),
+          text: stripAiDisclaimer(fullResp),
         };
         return newChat;
       });
@@ -1602,11 +1602,7 @@ ${pulseDetails}`;
         console.error(error);
       }
       const errorMsg = handleAIError(error);
-      if (
-        errorMsg.toLowerCase().includes("api key") ||
-        errorMsg.toLowerCase().includes("quota") ||
-        error?.message === "API_KEY_MISSING"
-      ) {
+      if (error?.message === "API_KEY_MISSING") {
         if (onRequireApiKey) onRequireApiKey();
       }
       setThaiToChat((prev) => {

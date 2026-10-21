@@ -22,9 +22,21 @@ export const AI_DISCLAIMER_HEADER = "";
 
 export const stripAiDisclaimer = (text: string): string => {
   if (!text) return "";
-  return text
-    .replace(/^\s*(\*|_)?Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán[\s\S]*?do hệ thống cung cấp\.(\*|_)?\s*(-{3,}\s*)?/gi, "")
+  let res = text
+    // 1. Remove disclaimer if enclosed in HTML tags or Markdown tags with optional divider
+    .replace(/(?:<div[^>]*>\s*)?(?:<(?:p|em|i|small|span)[^>]*>\s*|\*|_|>|\s)*Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán[\s\S]*?do hệ thống cung cấp\.?(?:\s*<\/(?:p|em|i|small|span)>|\*|_|\s)*(?:<hr\s*\/?>|[-_—*]{3,})?/gi, (match) => {
+      if (match.trim().startsWith("<div")) {
+        const divTag = match.match(/<div[^>]*>/i);
+        return divTag ? divTag[0] + "\n" : "";
+      }
+      return "";
+    })
+    // 2. Also remove any lingering plain text disclaimer segments
+    .replace(/Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán[\s\S]*?do hệ thống cung cấp\.?/gi, "")
+    // 3. Remove leftover empty divider lines at the very top of content
+    .replace(/^(?:\s*(?:<hr\s*\/?>|[-_—*]{3,})\s*)+/g, "")
     .trimStart();
+  return res;
 };
 
 export const ensureAiDisclaimer = (text: string): string => {

@@ -11,7 +11,7 @@ import { compareTwoCharts, CompatibilityAnalysis, ComparisonPurpose } from '../l
 import { TuViCell } from './TuViCell';
 import { Solar, Lunar } from 'lunar-javascript';
 import { getAI } from '../services/aiService';
-import { getGeminiModel, AI_DISCLAIMER_HEADER } from '../constants/ai';
+import { getGeminiModel, stripAiDisclaimer, AI_DISCLAIMER_HEADER } from '../constants/ai';
 import { handleAIError } from '../utils/aiErrorHandler';
 import { sanitizeApiContents } from '../utils/aiHelpers';
 import { CopyableMarkdown } from './CopyableMarkdown';
@@ -363,7 +363,8 @@ YÊU CẦU BÀI LUẬN GIẢI CHUYÊN SÂU:
 
     const systemInstruction = `Bạn là một Bậc Thầy Tử Vi Đẩu Số và Dịch Học Cổ Truyền uyên thâm, thấu tỏ ngũ hành sinh khắc, tinh diệu 12 cung, vòng Tràng Sinh và nhân duyên nghiệp báo.
 Hãy luận giải với văn phong trang trọng, khách quan, sâu sắc, mang tính xây dựng và hướng thiện cao. Phân tích rõ ràng từng luận điểm với định dạng Markdown chuyên nghiệp (sử dụng tiêu đề ###, bullet points, in đậm các từ khóa quan trọng).
-BẮT BUỘC có mục riêng: "### 3. Phân Tích Bộ Ba Cung Hôn Nhân (Phu Thê - Quan Lộc - Nô Bộc) & Xác Định Cung Ứng Hợp" để luận giải chi tiết 3 cung thê đó, chỉ rõ cung nào của nam mệnh ứng với lá số nữ mệnh còn lại và ngược lại. Tránh phán xét tiêu cực cực đoan; luôn đưa ra hướng hóa giải và bài học hoàn thiện bản thân cho đương số.`;
+BẮT BUỘC có mục riêng: "### 3. Phân Tích Bộ Ba Cung Hôn Nhân (Phu Thê - Quan Lộc - Nô Bộc) & Xác Định Cung Ứng Hợp" để luận giải chi tiết 3 cung thê đó, chỉ rõ cung nào của nam mệnh ứng với lá số nữ mệnh còn lại và ngược lại. Tránh phán xét tiêu cực cực đoan; luôn đưa ra hướng hóa giải và bài học hoàn thiện bản thân cho đương số.
+TUYỆT ĐỐI KHÔNG xuất bất kỳ câu cảnh báo, lưu ý kỹ thuật hay tuyên bố miễn trừ trách nhiệm nào (như "Ứng dụng là công cụ kỹ thuật...", "không thay thế góc nhìn chuyên môn...", "Nhà phát triển không chịu trách nhiệm..."). Luận giải sắc bén, trực tiếp.`;
 
     try {
       const aiInstance = getAI();
@@ -379,12 +380,12 @@ BẮT BUỘC có mục riêng: "### 3. Phân Tích Bộ Ba Cung Hôn Nhân (Phu 
       let fullText = '';
       for await (const chunk of stream) {
         fullText += chunk.text || '';
-        setAiAnalysis(fullText);
+        setAiAnalysis(stripAiDisclaimer(fullText));
       }
 
       setChatMessages([
         { role: 'user', text: `Luận giải chi tiết tương hợp 2 lá số (${purposeTitle})` },
-        { role: 'model', text: fullText },
+        { role: 'model', text: stripAiDisclaimer(fullText) },
       ]);
     } catch (err: any) {
       if (err?.message !== 'API_KEY_MISSING') {
@@ -422,7 +423,7 @@ BẮT BUỘC có mục riêng: "### 3. Phân Tích Bộ Ba Cung Hôn Nhân (Phu 
         model: getGeminiModel(),
         contents: apiContents as any[],
         config: {
-          systemInstruction: `Bạn là bậc thầy Tử Vi Đẩu Số giải đáp thắc mắc về mối quan hệ giữa ${comparison.person1.name} và ${comparison.person2.name}. Trả lời thấu đáo, chuẩn lý số Tử Vi và thực tế cuộc sống.`,
+          systemInstruction: `Bạn là bậc thầy Tử Vi Đẩu Số giải đáp thắc mắc về mối quan hệ giữa ${comparison.person1.name} và ${comparison.person2.name}. Trả lời thấu đáo, chuẩn lý số Tử Vi và thực tế cuộc sống. TUYỆT ĐỐI KHÔNG xuất bất kỳ lời tuyên bố miễn trừ trách nhiệm nào.`,
           maxOutputTokens: 4096,
         },
       });
@@ -430,7 +431,7 @@ BẮT BUỘC có mục riêng: "### 3. Phân Tích Bộ Ba Cung Hôn Nhân (Phu 
       let responseText = '';
       for await (const chunk of stream) {
         responseText += chunk.text || '';
-        setChatMessages([...newHistory, { role: 'model', text: responseText }]);
+        setChatMessages([...newHistory, { role: 'model', text: stripAiDisclaimer(responseText) }]);
       }
     } catch (err: any) {
       if (err?.message !== 'API_KEY_MISSING') {
@@ -1952,15 +1953,15 @@ BẮT BUỘC có mục riêng: "### 3. Phân Tích Bộ Ba Cung Hôn Nhân (Phu 
                 <div className="w-full flex flex-col gap-4">
                   <div className="p-3.5 sm:p-5 bg-amber-50/30 rounded-xl border border-amber-100/80 leading-relaxed text-slate-800 text-xs sm:text-sm font-serif">
                     <CopyableMarkdown content={aiAnalysis} />
-                    {(aiAnalysis.includes('API KEY') || aiAnalysis.includes('API Key') || aiAnalysis.includes('CÀI ĐẶT') || aiAnalysis.includes('AI_QUOTA_EXHAUSTED')) && onRequireApiKey && (
+                    {(aiAnalysis.includes('⚠️') || aiAnalysis.includes('gián đoạn') || aiAnalysis.includes('quá tải') || aiAnalysis.includes('thử lại') || aiAnalysis.includes('AI_QUOTA_EXHAUSTED')) && (
                       <div className="mt-3 pt-3 border-t border-amber-200/60 flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => onRequireApiKey()}
+                          onClick={() => handleStartAiAnalysis()}
                           className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Settings className="w-3.5 h-3.5" />
-                          <span>Mở Cài Đặt Khóa API Ngay</span>
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          <span>Thử Lại Luận Giải Ngay</span>
                         </button>
                       </div>
                     )}

@@ -28,7 +28,7 @@ import { CopyableMarkdown } from './CopyableMarkdown';
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import { getAI } from "../services/aiService";
-import { getGeminiModel, PRO_MODEL, ensureAiDisclaimer, AI_DISCLAIMER_HEADER } from "../constants/ai";
+import { getGeminiModel, PRO_MODEL, ensureAiDisclaimer, stripAiDisclaimer, AI_DISCLAIMER_HEADER } from "../constants/ai";
 import { Solar, Lunar } from "lunar-javascript";
 
 const JIE_QI_VIET: Record<string, string> = {
@@ -514,7 +514,7 @@ ${baguaContext ? `[BỐ CẢNH THỜI GIAN HIỆN TẠI (LỊCH BÁT QUÁI)]:\n$
       setKyMonChat((prev) => [
         ...prev,
         { role: "user", text: userPrompt },
-        { role: "model", text: AI_DISCLAIMER_HEADER },
+        { role: "model", text: "" },
       ]);
       setKyMonQuestion("");
       setInterimKyMonQuestion("");
@@ -524,7 +524,7 @@ ${baguaContext ? `[BỐ CẢNH THỜI GIAN HIỆN TẠI (LỊCH BÁT QUÁI)]:\n$
         model: getGeminiModel(),
         contents: apiContents,
         config: {
-          systemInstruction: systemInstruction,
+          systemInstruction: systemInstruction + "\n\nTUYỆT ĐỐI KHÔNG xuất bất kỳ câu cảnh báo hay tuyên bố miễn trừ trách nhiệm nào.",
         },
       });
 
@@ -538,7 +538,7 @@ ${baguaContext ? `[BỐ CẢNH THỜI GIAN HIỆN TẠI (LỊCH BÁT QUÁI)]:\n$
             const newChat = [...prev];
             newChat[newChat.length - 1] = {
               ...newChat[newChat.length - 1],
-              text: ensureAiDisclaimer(fullResp),
+              text: stripAiDisclaimer(fullResp),
             };
             return newChat;
           });
@@ -551,7 +551,7 @@ ${baguaContext ? `[BỐ CẢNH THỜI GIAN HIỆN TẠI (LỊCH BÁT QUÁI)]:\n$
         const newChat = [...prev];
         newChat[newChat.length - 1] = {
           ...newChat[newChat.length - 1],
-          text: ensureAiDisclaimer(fullResp),
+          text: stripAiDisclaimer(fullResp),
         };
         return newChat;
       });
@@ -560,11 +560,7 @@ ${baguaContext ? `[BỐ CẢNH THỜI GIAN HIỆN TẠI (LỊCH BÁT QUÁI)]:\n$
         console.error("Qi Men AI Analysis Error:", error);
       }
       const errorMsg = handleAIError(error);
-      if (
-        errorMsg.toLowerCase().includes("api key") ||
-        errorMsg.toLowerCase().includes("quota") ||
-        error?.message === "API_KEY_MISSING"
-      ) {
+      if (error?.message === "API_KEY_MISSING") {
         if (onRequireApiKey) onRequireApiKey();
       }
       setKyMonChat((prev) => {

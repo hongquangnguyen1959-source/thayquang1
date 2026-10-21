@@ -3,7 +3,8 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
-import 'dotenv/config';
+import dotenv from 'dotenv';
+dotenv.config({ override: true });
 import sharp from 'sharp';
 // @ts-ignore
 import convert from 'heic-convert';
@@ -72,9 +73,18 @@ const AI_DISCLAIMER_HEADER = "";
 
 function stripAiDisclaimer(text: string): string {
   if (!text) return "";
-  return text
-    .replace(/^\s*(\*|_)?Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán[\s\S]*?do hệ thống cung cấp\.(\*|_)?\s*(-{3,}\s*)?/gi, "")
+  let res = text
+    .replace(/(?:<div[^>]*>\s*)?(?:<(?:p|em|i|small|span)[^>]*>\s*|\*|_|>|\s)*Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán[\s\S]*?do hệ thống cung cấp\.?(?:\s*<\/(?:p|em|i|small|span)>|\*|_|\s)*(?:<hr\s*\/?>|[-_—*]{3,})?/gi, (match) => {
+      if (match.trim().startsWith("<div")) {
+        const divTag = match.match(/<div[^>]*>/i);
+        return divTag ? divTag[0] + "\n" : "";
+      }
+      return "";
+    })
+    .replace(/Ứng dụng là công cụ kỹ thuật hỗ trợ tính toán[\s\S]*?do hệ thống cung cấp\.?/gi, "")
+    .replace(/^(?:\s*(?:<hr\s*\/?>|[-_—*]{3,})\s*)+/g, "")
     .trimStart();
+  return res;
 }
 
 function ensureAiDisclaimer(text: string): string {
@@ -185,7 +195,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// API routes FIRST
   app.get('/api/v1/health', (req, res) => {
     res.json({ status: 'ok', time: new Date().toISOString(), env: process.env.NODE_ENV });
   });

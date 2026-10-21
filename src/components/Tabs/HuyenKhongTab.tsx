@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { Compass, Sparkles, RefreshCw, Send, ShieldAlert, Award, Home, Info, Layers, Zap } from "lucide-react";
 import { Solar } from "lunar-javascript";
 import { CopyableMarkdown } from "../CopyableMarkdown";
-import { ensureAiDisclaimer, AI_DISCLAIMER_HEADER } from "../../constants/ai";
+import { ensureAiDisclaimer, stripAiDisclaimer, AI_DISCLAIMER_HEADER } from "../../constants/ai";
 import { getApiUrl } from "../../utils/apiConfig";
 import { handleAIError } from "../../utils/aiErrorHandler";
 
@@ -416,7 +416,7 @@ YÊU CẦU QUAN TRỌNG: Hãy luận giải mạch lạc, khoa học, trích d�
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder("utf-8");
-      let fullText = AI_DISCLAIMER_HEADER + prefixText;
+      let fullText = stripAiDisclaimer(prefixText);
       let buffer = "";
 
       if (reader) {

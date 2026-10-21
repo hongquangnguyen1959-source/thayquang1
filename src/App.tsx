@@ -4289,12 +4289,6 @@ QUY TẮC:
       if (error?.message !== "API_KEY_MISSING" && !errStr.toLowerCase().includes("api key") && !errStr.includes("MÃ API KEY")) {
         console.error("Marriage AI Analysis Error:", error);
       }
-      if (
-        errStr.toLowerCase().includes("api key") ||
-        errStr.toLowerCase().includes("quota") ||
-        error?.message === "API_KEY_MISSING"
-      )
-        setShowSettings(true);
       setMarriageAiAnalysis(errStr);
     } finally {
       setIsAnalyzingMarriage(false);
@@ -4980,17 +4974,17 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
         targetChatSetter((prev) => [
           ...prev,
           { role: "user", text: userPromptTitle },
-          { role: "model", text: AI_DISCLAIMER_HEADER },
+          { role: "model", text: "" },
         ]);
         setBaziChat((prev) => [
           ...prev,
           { role: "user", text: userPromptTitle },
-          { role: "model", text: AI_DISCLAIMER_HEADER },
+          { role: "model", text: "" },
         ]);
         setBaziQuestion("");
         setInterimBaziQuestion("");
 
-        let continuousModelText = AI_DISCLAIMER_HEADER;
+        let continuousModelText = "";
         const invisibleApiHistory: any[] = [];
         const aiInstance = getAI();
 
@@ -5108,12 +5102,12 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
         targetChatSetter((prev) => [
           ...prev,
           { role: "user", text: displayUserMsg, imageInfo, image: activeImage?.previewUrl },
-          { role: "model", text: AI_DISCLAIMER_HEADER },
+          { role: "model", text: "" },
         ]);
         setBaziChat((prev) => [
           ...prev,
           { role: "user", text: displayUserMsg, imageInfo, image: activeImage?.previewUrl },
-          { role: "model", text: AI_DISCLAIMER_HEADER },
+          { role: "model", text: "" },
         ]);
         setBaziQuestion("");
         setInterimBaziQuestion("");
@@ -5205,12 +5199,6 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
       if (error?.message !== "API_KEY_MISSING" && !displayError.toLowerCase().includes("api key") && !displayError.includes("MÃ API KEY")) {
         console.error("AI Analysis Error:", error);
       }
-      if (
-        displayError.toLowerCase().includes("api key") ||
-        displayError.toLowerCase().includes("quota") ||
-        error?.message === "API_KEY_MISSING"
-      )
-        setShowSettings(true);
 
       const appendErrorToChat = (prev: any[]) => {
         if (prev.length === 0) return prev;
@@ -5766,14 +5754,12 @@ Yêu cầu: Viết CHỈ 2 CÂU. Câu 1: Ý nghĩa quẻ. Câu 2: Lời khuyên/
 
           <button
             onClick={() => setShowSettings(true)}
-            className="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 lg:px-1.5 lg:py-0.5 bg-slate-900 hover:bg-slate-800 text-amber-400 rounded-md transition-all shadow-xs border border-slate-700 group cursor-pointer"
+            className="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 lg:px-2 lg:py-1 bg-slate-900 hover:bg-slate-800 text-amber-400 rounded-md transition-all shadow-xs border border-slate-700 group cursor-pointer"
+            title="Cài đặt ứng dụng"
           >
-            <div className="relative">
-              <Settings className="w-3.5 h-3.5 lg:w-2.5 lg:h-2.5 group-hover:rotate-180 transition-transform duration-700" />
-              <div className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 lg:w-1 lg:h-1 bg-rose-500 rounded-full border border-slate-900"></div>
-            </div>
-            <span className="text-[10px] sm:text-xs lg:text-[8px] font-bold uppercase tracking-wider">
-              API
+            <Settings className="w-3.5 h-3.5 lg:w-3 lg:h-3 group-hover:rotate-180 transition-transform duration-700" />
+            <span className="text-[10px] sm:text-xs lg:text-[10px] font-bold uppercase tracking-wider">
+              Cài Đặt
             </span>
           </button>
         </div>
@@ -5867,40 +5853,37 @@ Yêu cầu: Viết CHỈ 2 CÂU. Câu 1: Ý nghĩa quẻ. Câu 2: Lời khuyên/
             </h3>
 
             <div className="space-y-4 mb-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
-                  AI API Key của bạn
-                </label>
-                <input
-                  type="password"
-                  value={userApiKey}
-                  onChange={(e) => setUserApiKey(e.target.value)}
-                  placeholder="Nhập API Key..."
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-200 bg-white"
-                />
-                <p className="text-[10px] text-slate-500 mt-1.5 leading-relaxed">
-                  Khóa này chỉ lưu trên trình duyệt của bạn. Để lấy API Key miễn
-                  phí, truy cập{" "}
-                  <a
-                    href="https://aistudio.google.com/app/apikey"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-amber-600 font-bold hover:underline"
-                  >
-                    Google AI Studio
-                  </a>
-                  . Nếu hết lượt, bạn có thể thiết lập{" "}
-                  <a
-                    href="https://aistudio.google.com/app/billing"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-blue-500 font-bold hover:underline"
-                  >
-                    thanh toán trên Google (Add billing)
-                  </a>{" "}
-                  để dùng bản trả phí.
-                </p>
+              <div className="bg-emerald-50/80 border border-emerald-200/90 rounded-xl p-3 flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></div>
+                  <div>
+                    <div className="text-xs font-bold text-emerald-900">AI Đã Được Tích Hợp Sẵn</div>
+                    <div className="text-[10px] text-emerald-700">Ứng dụng tự động kết nối AI, sẵn sàng sử dụng mà không cần nhập mã API</div>
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-300 shrink-0">
+                  ✓ Tích hợp sẵn
+                </span>
               </div>
+
+              <details className="text-[11px] text-slate-500 group">
+                <summary className="cursor-pointer font-bold text-slate-400 hover:text-slate-600 transition-colors list-none flex items-center justify-between py-1">
+                  <span>Tùy chọn nâng cao (Khóa API cá nhân)</span>
+                  <ChevronDown className="w-3.5 h-3.5 group-open:rotate-180 transition-transform text-slate-400" />
+                </summary>
+                <div className="pt-2 space-y-1.5">
+                  <input
+                    type="password"
+                    value={userApiKey}
+                    onChange={(e) => setUserApiKey(e.target.value)}
+                    placeholder="Nhập API Key riêng (nếu muốn dùng hạn mức cá nhân)..."
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-amber-400 text-xs bg-slate-50"
+                  />
+                  <p className="text-[9.5px] text-slate-400 leading-normal">
+                    Mặc định ứng dụng đã có sẵn API trên máy chủ. Mục này chỉ dành cho người dùng muốn sử dụng khóa Google AI Studio riêng.
+                  </p>
+                </div>
+              </details>
 
               <div>
                 <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">

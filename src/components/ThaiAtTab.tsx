@@ -41,7 +41,7 @@ import { THAI_AT_16_PALACES, BAT_MON_INFO } from "../services/thaiAt/constants";
 import { Solar, Lunar } from "lunar-javascript";
 import { ImageViewerModal } from "./ImageViewerModal";
 import { getAI } from "../services/aiService";
-import { getGeminiModel, ensureAiDisclaimer, AI_DISCLAIMER_HEADER } from "../constants/ai";
+import { getGeminiModel, ensureAiDisclaimer, stripAiDisclaimer, AI_DISCLAIMER_HEADER } from "../constants/ai";
 import { handleAIError } from "../utils/aiErrorHandler";
 import { VoiceInput } from "./VoiceInput";
 import { ImageUploadInput } from "./ImageUploadInput";
@@ -244,6 +244,7 @@ export const ThaiAtTab: React.FC<ThaiAtTabProps> = ({ date, lunarInfo, onRequire
 
       instructionParts.push("**YÊU CẦU CHUNG VỀ GIAO DIỆN:**");
       instructionParts.push("- BẮT BUỘC bọc TOÀN BỘ câu trả lời trong thẻ: <div class=\"text-[14px] leading-[1.7] text-slate-800\"> ... </div>");
+      instructionParts.push("- TUYỆT ĐỐI KHÔNG xuất bất kỳ câu cảnh báo, lưu ý kỹ thuật hoặc tuyên bố miễn trừ trách nhiệm nào (như \"Ứng dụng là công cụ kỹ thuật...\", \"không thay thế góc nhìn chuyên môn...\", \"Nhà phát triển không chịu trách nhiệm...\"). Hãy bắt đầu trực tiếp vào nội dung theo cấu trúc yêu cầu.");
       
       instructionParts.push("**THÔNG TIN NỀN TẢNG:**");
       instructionParts.push("- Năm hiện tại: " + currentYear);
@@ -359,10 +360,10 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
         setThaiAtChat((prev) => [
           ...prev,
           { role: "user", text: "Luận giải lá số Thái Ất chi tiết [Chuyên sâu - Trọn vẹn]" },
-          { role: "model", text: AI_DISCLAIMER_HEADER },
+          { role: "model", text: "" },
         ]);
 
-        let continuousModelText = AI_DISCLAIMER_HEADER;
+        let continuousModelText = "";
         const invisibleApiHistory: any[] = [];
         const aiInstance = getAI();
 
@@ -401,7 +402,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
                 const newChat = [...prev];
                 newChat[newChat.length - 1] = {
                   ...newChat[newChat.length - 1],
-                  text: combinedText,
+                  text: stripAiDisclaimer(combinedText),
                 };
                 return newChat;
               });
@@ -446,7 +447,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
               setThaiAtChat((prev) => {
                 if (prev.length === 0) return prev;
                 const newChat = [...prev];
-                newChat[newChat.length - 1] = { role: "model", text: temporaryText };
+                newChat[newChat.length - 1] = { role: "model", text: stripAiDisclaimer(temporaryText) };
                 return newChat;
               });
             }
@@ -466,7 +467,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
             const newChat = [...prev];
             newChat[newChat.length - 1] = {
               ...newChat[newChat.length - 1],
-              text: continuousModelText,
+              text: stripAiDisclaimer(continuousModelText),
             };
             return newChat;
           });
@@ -507,7 +508,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
             text: displayPrompt,
             imageInfo: imageInfo || undefined,
           },
-          { role: "model", text: AI_DISCLAIMER_HEADER },
+          { role: "model", text: "" },
         ]);
         setUserQuestion("");
         setInterimQuestion("");
@@ -533,7 +534,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
               const newChat = [...prev];
               newChat[newChat.length - 1] = {
                 ...newChat[newChat.length - 1],
-                text: ensureAiDisclaimer(fullResp),
+                text: stripAiDisclaimer(fullResp),
               };
               return newChat;
             });
@@ -577,7 +578,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
                 const newChat = [...prev];
                 newChat[newChat.length - 1] = {
                   ...newChat[newChat.length - 1],
-                  text: ensureAiDisclaimer(mergedText),
+                  text: stripAiDisclaimer(mergedText),
                 };
                 return newChat;
               });
@@ -599,7 +600,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
           const newChat = [...prev];
           newChat[newChat.length - 1] = {
             ...newChat[newChat.length - 1],
-            text: fullResp ? ensureAiDisclaimer(fullResp) : "Hệ thống AI không phản hồi được nội dung. Vui lòng bấm thử lại hoặc chọn model khác.",
+            text: fullResp ? stripAiDisclaimer(fullResp) : "Hệ thống AI không phản hồi được nội dung. Vui lòng bấm thử lại hoặc chọn model khác.",
           };
           return newChat;
         });
@@ -611,18 +612,14 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
       }
       setPhaseText("");
       const errorMsg = handleAIError(err);
-      if (
-        errorMsg.toLowerCase().includes("api key") ||
-        errorMsg.toLowerCase().includes("quota") ||
-        err?.message === "API_KEY_MISSING"
-      ) {
+      if (err?.message === "API_KEY_MISSING") {
         if (onRequireApiKey) onRequireApiKey();
       }
       setThaiAtChat((prev) => {
         if (prev.length === 0) return prev;
         const newChat = [...prev];
         const existingPartial = newChat[newChat.length - 1]?.text;
-        const hasGoodPartial = existingPartial && existingPartial.length > 150 && existingPartial !== AI_DISCLAIMER_HEADER;
+        const hasGoodPartial = existingPartial && existingPartial.length > 150;
         newChat[newChat.length - 1] = {
           ...newChat[newChat.length - 1],
           text: hasGoodPartial ? `${existingPartial}\n\n*(Quá trình truyền tải bị gián đoạn: ${errorMsg})*` : errorMsg,
@@ -1285,7 +1282,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
                                 {msg.text && (
                                   <div className="flex items-center justify-end gap-1.5 px-2.5 py-1.5 border-b border-amber-100/70 bg-amber-50/40">
                                     <button
-                                      onClick={() => handleExportThaiAtAIPDF(ensureAiDisclaimer(msg.text), undefined, idx)}
+                                      onClick={() => handleExportThaiAtAIPDF(stripAiDisclaimer(msg.text), undefined, idx)}
                                       disabled={isExportingAiPDF && exportingMsgIdx === idx}
                                       className="p-1 sm:p-1.5 bg-white text-amber-700 hover:text-amber-900 hover:bg-amber-100 rounded-lg border border-amber-200 shadow-sm transition-all flex items-center gap-1 text-[11px] sm:text-xs font-semibold disabled:opacity-50 cursor-pointer font-sans"
                                       title="Xuất file PDF đoạn luận giải này về máy"
@@ -1298,7 +1295,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
                                       <span>Xuất file PDF</span>
                                     </button>
                                     <button
-                                      onClick={() => speakText(ensureAiDisclaimer(msg.text), idx)}
+                                      onClick={() => speakText(stripAiDisclaimer(msg.text), idx)}
                                       className={`p-1 sm:p-1.5 rounded-lg border transition-all shadow-sm flex items-center gap-1 text-[11px] sm:text-xs font-semibold cursor-pointer font-sans ${
                                         speakingIndex === idx
                                           ? "bg-amber-100 text-amber-800 border-amber-300"
@@ -1319,7 +1316,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
                                     </button>
                                     <button
                                       onClick={() => {
-                                        navigator.clipboard.writeText(cleanLatexMath(ensureAiDisclaimer(msg.text)));
+                                        navigator.clipboard.writeText(cleanLatexMath(stripAiDisclaimer(msg.text)));
                                         setCopiedIndex(idx);
                                         setTimeout(() => setCopiedIndex(null), 2000);
                                       }}
@@ -1338,7 +1335,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
                                 <div className="w-full min-w-0 max-w-full text-[12.5px] sm:text-[13px] leading-[1.6] font-sans markdown-body px-2.5 py-2.5 sm:px-4 sm:py-3.5 select-text overflow-x-auto break-words">
                                   {msg.text ? (
                                     <>
-                                      <Markdown rehypePlugins={[rehypeRaw]} remarkPlugins={[remarkGfm]}>{cleanLatexMath(ensureAiDisclaimer(msg.text))}</Markdown>
+                                      <Markdown rehypePlugins={[rehypeRaw]} remarkPlugins={[remarkGfm]}>{cleanLatexMath(stripAiDisclaimer(msg.text))}</Markdown>
                                       {idx === thaiAtChat.length - 1 && isAiLoading && (
                                         <div className="mt-3 pt-2.5 border-t border-dashed border-amber-800/15 flex items-center justify-between gap-3 bg-amber-800/5 p-2 sm:p-2.5 rounded-xl animate-pulse">
                                           <div className="flex items-center gap-2 text-xs font-sans font-semibold uppercase text-amber-900 tracking-wide">

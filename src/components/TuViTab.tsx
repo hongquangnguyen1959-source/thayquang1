@@ -536,6 +536,7 @@ VĂN PHONG VÀ CÁCH LẬP LUẬN (YÊU CẦU NGHIÊM NGẶT BẮT BUỘC):
 
 LƯU Ý VỀ ĐỊNH DẠNG:
 - KHÔNG VẼ BẢNG ASCII, KHÔNG VẼ SƠ ĐỒ HOẶC HÌNH MINH HỌA BẰNG TEXT. Chỉ sử dụng văn bản thuần túy với các format in đậm, in nghiêng, gạch đầu dòng để trình bày. Tuyệt đối không dùng các ký tự để vẽ sơ đồ mũi tên liên kết cung.
+- TUYỆT ĐỐI KHÔNG xuất bất kỳ câu cảnh báo hay tuyên bố miễn trừ trách nhiệm nào (như "Ứng dụng là công cụ kỹ thuật...", "không thay thế góc nhìn chuyên môn...", "Nhà phát triển không chịu trách nhiệm..."). Luận giải sắc bén, trực diện.
 `;
 
       const systemInstruction = `${baseSystemInstruction}
@@ -921,12 +922,12 @@ Dự đoán chi tiết thực tế năm ${chartData.viewingYear} (${chartData.vi
         setTuviChat(prev => [
           ...prev,
           { role: 'user', text: "Luận giải lá số tử vi chi tiết [Chuyên sâu - Trọn vẹn]" },
-          { role: 'model', text: AI_DISCLAIMER_HEADER }
+          { role: 'model', text: "" }
         ]);
         setTuviQuestion('');
         setInterimTuviQuestion('');
 
-        let continuousModelText = AI_DISCLAIMER_HEADER;
+        let continuousModelText = "";
         const invisibleApiHistory: any[] = [];
 
         for (let p = 0; p < phases.length; p++) {
@@ -1076,7 +1077,7 @@ YÊU CẦU BẮT BUỘC TỐI CAO:
         const currentImagePreview = tuviImage?.previewUrl;
         const apiContents = sanitizeApiContents(tuviChat, userPrompt, imageInfo);
 
-        setTuviChat(prev => [...prev, { role: 'user', text: displayUserMsg, image: currentImagePreview, imageInfo }, { role: 'model', text: AI_DISCLAIMER_HEADER }]);
+        setTuviChat(prev => [...prev, { role: 'user', text: displayUserMsg, image: currentImagePreview, imageInfo }, { role: 'model', text: "" }]);
         setTuviQuestion('');
         setInterimTuviQuestion('');
         setTuviImage(null);
@@ -1318,7 +1319,7 @@ Bạn BẮT BUỘC phải luận giải ĐẦY ĐỦ mặt tốt và xấu của
         if (prev.length === 0) return prev;
         const newChat = [...prev];
         const existingPartial = newChat[newChat.length - 1]?.text;
-        const hasGoodPartial = existingPartial && existingPartial.length > 150 && existingPartial !== AI_DISCLAIMER_HEADER;
+        const hasGoodPartial = existingPartial && existingPartial.length > 150;
         newChat[newChat.length - 1] = {
           ...newChat[newChat.length - 1],
           text: hasGoodPartial ? `${existingPartial}\n\n*(Quá trình truyền tải bị gián đoạn: ${errorMsg})*` : errorMsg
