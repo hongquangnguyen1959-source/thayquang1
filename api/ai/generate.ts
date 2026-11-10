@@ -224,7 +224,7 @@ export default async function handler(req: any, res: any) {
           config: {
             safetySettings: defaultSafetySettings,
             ...config,
-            maxOutputTokens: config?.maxOutputTokens || 16384
+            maxOutputTokens: config?.maxOutputTokens || 65536
           }
         });
         lastAttemptError = null;

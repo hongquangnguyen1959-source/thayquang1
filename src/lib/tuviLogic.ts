@@ -623,20 +623,20 @@ function getChuThan(chi: number) {
 
 export const STAR_BRIGHTNESS: Record<string, string[]> = {
   // Ordered by index 0 (Tí) to 11 (Hợi)
-  "Tử Vi": ["B", "M", "M", "V", "M", "V", "M", "M", "M", "V", "M", "V"],
+  "Tử Vi": ["B", "M", "M", "B", "M", "V", "M", "M", "M", "B", "M", "V"],
   "Thiên Cơ": ["M", "H", "Đ", "M", "Đ", "H", "M", "H", "Đ", "M", "Đ", "H"],
-  "Thái Dương": ["H", "Đ", "V", "M", "V", "M", "M", "Đ", "H", "H", "H", "H"],
-  "Vũ Khúc": ["V", "M", "V", "H", "M", "H", "V", "M", "V", "H", "M", "H"],
-  "Thiên Đồng": ["V", "H", "M", "M", "H", "B", "H", "H", "M", "B", "H", "M"],
-  "Liêm Trinh": ["V", "M", "M", "H", "V", "H", "M", "M", "M", "H", "V", "H"],
-  "Thiên Phủ": ["M", "M", "M", "Đ", "M", "B", "M", "M", "M", "Đ", "M", "B"],
-  "Thái Âm": ["M", "V", "H", "H", "H", "H", "H", "Đ", "Đ", "M", "M", "M"],
-  "Tham Lang": ["V", "M", "B", "H", "M", "H", "V", "M", "B", "H", "M", "H"],
-  "Cự Môn": ["V", "H", "M", "M", "H", "Đ", "V", "H", "M", "M", "H", "Đ"],
-  "Thiên Tướng": ["V", "Đ", "V", "H", "M", "Đ", "V", "Đ", "V", "H", "M", "Đ"],
-  "Thiên Lương": ["M", "V", "M", "M", "V", "H", "M", "V", "M", "Đ", "V", "H"],
-  "Thất Sát": ["M", "Đ", "M", "H", "Đ", "V", "M", "Đ", "M", "H", "Đ", "V"],
-  "Phá Quân": ["M", "V", "H", "H", "V", "H", "M", "V", "H", "H", "V", "H"],
+  "Thái Dương": ["H", "H", "V", "M", "V", "M", "M", "Đ", "Đ", "H", "H", "H"],
+  "Vũ Khúc": ["V", "M", "V", "H", "M", "Đ", "V", "M", "V", "H", "M", "Đ"],
+  "Thiên Đồng": ["V", "H", "Đ", "M", "H", "H", "H", "H", "Đ", "H", "H", "M"],
+  "Liêm Trinh": ["V", "M", "V", "H", "M", "H", "M", "M", "V", "H", "M", "H"],
+  "Thiên Phủ": ["M", "M", "M", "B", "M", "M", "M", "M", "M", "B", "M", "B"],
+  "Thái Âm": ["M", "M", "H", "H", "H", "H", "H", "H", "Đ", "V", "M", "M"],
+  "Tham Lang": ["H", "M", "Đ", "H", "M", "H", "H", "M", "Đ", "H", "M", "H"],
+  "Cự Môn": ["V", "H", "V", "M", "H", "H", "V", "H", "M", "M", "H", "M"],
+  "Thiên Tướng": ["V", "M", "M", "H", "M", "Đ", "V", "M", "M", "H", "M", "Đ"],
+  "Thiên Lương": ["M", "M", "M", "M", "V", "H", "M", "M", "H", "Đ", "V", "H"],
+  "Thất Sát": ["M", "M", "M", "H", "M", "H", "M", "M", "M", "H", "M", "H"],
+  "Phá Quân": ["M", "M", "H", "H", "M", "H", "M", "M", "H", "H", "M", "H"],
 
   // Tứ cát/bại tinh, Lục sát tinh quan trọng có đắc hãm
   "Kình Dương": ["H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H"], 

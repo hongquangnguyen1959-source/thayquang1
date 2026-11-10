@@ -1,4 +1,5 @@
 import React from 'react';
+import { getStarBrightness } from '../lib/tuviLogic';
 
 interface TuViCellProps {
   label: string;
@@ -25,42 +26,6 @@ interface TuViCellProps {
   isCungTieuVan?: boolean;
   isLuuDaiVan?: boolean;
 }
-
-const STAR_BRIGHTNESS: Record<string, string[]> = {
-  // Ordered by index 0 (Tí) to 11 (Hợi)
-  "Tử Vi": ["B", "M", "M", "B", "M", "V", "M", "M", "M", "B", "M", "V"],
-  "Thiên Cơ": ["M", "H", "Đ", "M", "Đ", "H", "M", "H", "Đ", "M", "Đ", "H"],
-  "Thái Dương": ["H", "H", "V", "M", "V", "M", "M", "Đ", "Đ", "H", "H", "H"],
-  "Vũ Khúc": ["V", "M", "V", "H", "M", "Đ", "V", "M", "V", "H", "M", "Đ"],
-  "Thiên Đồng": ["V", "H", "Đ", "M", "H", "H", "H", "H", "Đ", "H", "H", "M"],
-  "Liêm Trinh": ["V", "M", "V", "H", "M", "H", "M", "M", "V", "H", "M", "H"],
-  "Thiên Phủ": ["M", "M", "M", "B", "M", "M", "M", "M", "M", "B", "M", "B"],
-  "Thái Âm": ["M", "M", "H", "H", "H", "H", "H", "H", "Đ", "V", "M", "M"],
-  "Tham Lang": ["H", "M", "Đ", "H", "M", "H", "H", "M", "Đ", "H", "M", "H"],
-  "Cự Môn": ["V", "H", "V", "M", "H", "H", "V", "H", "M", "M", "H", "M"],
-  "Thiên Tướng": ["V", "M", "M", "H", "M", "Đ", "V", "M", "M", "H", "M", "Đ"],
-  "Thiên Lương": ["M", "M", "M", "M", "V", "H", "M", "M", "H", "Đ", "V", "H"],
-  "Thất Sát": ["M", "M", "M", "H", "M", "H", "M", "M", "M", "H", "M", "H"],
-  "Phá Quân": ["M", "M", "H", "H", "M", "H", "M", "M", "H", "H", "M", "H"],
-
-  // Tứ cát/bại tinh, Lục sát tinh quan trọng có đắc hãm
-  "Kình Dương": ["H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H"], 
-  "Đà La": ["H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H"], 
-  "Địa Không": ["H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ"], 
-  "Địa Kiếp": ["H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ"], 
-  "Hỏa Tinh": ["H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ"], 
-  "Linh Tinh": ["H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ"], 
-  "Văn Xương": ["H", "M", "H", "H", "Đ", "V", "H", "M", "H", "H", "Đ", "V"],
-  "Văn Khúc": ["H", "M", "H", "H", "Đ", "V", "H", "M", "H", "H", "Đ", "V"]
-};
-
-const getStarBrightness = (star: string, index: number): string => {
-  const cleanStar = star.replace(/^Lưu\s+/, ''); // Handles "Lưu Kình Dương", "Lưu Đà La", "Lưu Thiên Mã", etc.
-  const levels = STAR_BRIGHTNESS[cleanStar];
-  if (!levels) return '';
-  const val = levels[index % 12];
-  return val ? `(${val})` : '';
-};
 
 export const TuViCell: React.FC<TuViCellProps> = ({ label, isThan, zodiac, canChi, trangSinh, daiHan, chinhTinh, phuTinh, tuanTriet, index, options, isCungDaiVan, isCungTieuVan, isLuuDaiVan }) => {
   const ttSet = Array.from(new Set(tuanTriet));

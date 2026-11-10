@@ -141,7 +141,7 @@ export const getAI = (): any => {
 			generateContentStream: async (params: any) => {
 				return callWithRetry(async () => {
 					const controller = new AbortController();
-					const connectTimeout = setTimeout(() => controller.abort(), 60000);
+					const connectTimeout = setTimeout(() => controller.abort(), 120000);
 
 					let response: Response;
 					try {
@@ -202,16 +202,19 @@ export const getAI = (): any => {
 								const timeoutPromise = new Promise<ReadableStreamReadResult<Uint8Array>>((_, reject) => {
 									const timer = setTimeout(() => {
 										reject(new Error("Kết nối tới AI bị quá hạn (timeout). Vui lòng thử lại."));
-									}, 45000);
+									}, 90000);
 									readPromise.finally(() => clearTimeout(timer));
 								});
 
 								const { done, value } = await Promise.race([readPromise, timeoutPromise]);
-								if (done) break;
+								if (done) {
+									buffer += decoder.decode();
+								} else {
+									buffer += decoder.decode(value, { stream: true });
+								}
 								
-								buffer += decoder.decode(value, { stream: true });
-								const lines = buffer.split('\n');
-								buffer = lines.pop() || "";
+								const lines = done ? buffer.split('\n') : buffer.split('\n');
+								buffer = done ? "" : (lines.pop() || "");
 								
 								for (const line of lines) {
 									if (line.startsWith('data: ')) {
@@ -256,6 +259,7 @@ export const getAI = (): any => {
 										}
 									}
 								}
+								if (done) break;
 							}
 							if (!hasYieldedAnyText) {
 								throw new Error("Không nhận được nội dung luận đoán từ AI. Vui lòng bấm thử lại.");

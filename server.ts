@@ -831,13 +831,31 @@ app.post('/api/ai/stream', async (req, res) => {
     res.setTimeout(0);
     
     // Set headers immediately to stabilize connection and prevent proxy buffering
-    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('Connection', 'keep-alive');
     res.setHeader('X-Accel-Buffering', 'no');
+    res.setHeader('Content-Encoding', 'none');
     if (typeof res.flushHeaders === 'function') {
       res.flushHeaders();
     }
+
+    // Send periodic SSE keepalive comments so proxies and mobile browsers never drop the stream while AI thinks
+    const keepAliveTimer = setInterval(() => {
+      try {
+        if (!res.writableEnded) {
+          res.write(': keepalive\n\n');
+          if (typeof (res as any).flush === 'function') {
+            (res as any).flush();
+          }
+        }
+      } catch (_) {}
+    }, 8000);
+
+    const cleanupKeepAlive = () => {
+      clearInterval(keepAliveTimer);
+    };
+    req.on('close', cleanupKeepAlive);
 
     try {
       const { apiKey, model, contents, config } = req.body;
@@ -851,8 +869,33 @@ app.post('/api/ai/stream', async (req, res) => {
       let lastAttemptError: any = null;
       let successfullyStreamed = false;
       let wroteAnyChunks = false;
+      let accumulatedText = '';
       const isCustomKey = !!(apiKey && apiKey.trim() && apiKey.trim() !== process.env.GEMINI_API_KEY);
       const modelAttempts = getFallbackModels(model, isCustomKey);
+
+      const defaultSafetySettings = [
+        { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' },
+      ];
+
+      const buildContinuationContents = (baseContents: any, partialText: string) => {
+        const normalized = Array.isArray(baseContents)
+          ? [...baseContents]
+          : [{ role: 'user', parts: [{ text: String(baseContents || '') }] }];
+        return [
+          ...normalized,
+          { role: 'model', parts: [{ text: partialText }] },
+          {
+            role: 'user',
+            parts: [{
+              text: 'Bài viết trên đang bị ngắt giữa chừng. Hãy viết TIẾP TỤC nối ngay vào chữ/câu cuối cùng ở trên (TUYỆT ĐỐI KHÔNG chào hỏi, KHÔNG lặp lại những phần đã viết) cho đến khi hoàn thành trọn vẹn tất cả các phần và đủ 12 cung.'
+            }]
+          }
+        ];
+      };
       
       let modelIdx = 0;
       while (modelIdx < modelAttempts.length) {
@@ -865,49 +908,86 @@ app.post('/api/ai/stream', async (req, res) => {
         while (innerAttempt < maxInnerAttempts) {
           try {
             console.log(`[AI Stream] Trying model: ${currentModel} (attempt ${innerAttempt + 1}/${maxInnerAttempts})`);
-            const defaultSafetySettings = [
-              { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
-              { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
-              { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
-              { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
-              { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' },
-            ];
 
-            const tempStream = await ai.models.generateContentStream({
-              model: currentModel,
-              contents,
-              config: {
+            let continuationPass = 0;
+            const maxContinuations = 3;
+            let activeContents = wroteAnyChunks && accumulatedText
+              ? buildContinuationContents(contents, accumulatedText)
+              : contents;
+
+            while (continuationPass <= maxContinuations) {
+              const streamConfig: any = {
                 safetySettings: defaultSafetySettings,
-                maxOutputTokens: 8192,
-                ...config
+                ...config,
+              };
+              if (config?.maxOutputTokens) {
+                streamConfig.maxOutputTokens = config.maxOutputTokens;
+              } else {
+                streamConfig.maxOutputTokens = 65536;
               }
-            });
-            
-            for await (const chunk of tempStream) {
-              let chunkText = '';
+
+              let tempStream: any;
               try {
-                chunkText = chunk.text || '';
-              } catch (_e) {
-                if (chunk.candidates?.[0]?.content?.parts) {
-                  chunkText = chunk.candidates[0].content.parts.map((p: any) => p.text || '').join('');
+                tempStream = await ai.models.generateContentStream({
+                  model: currentModel,
+                  contents: activeContents,
+                  config: streamConfig
+                });
+              } catch (cfgErr: any) {
+                if (String(cfgErr?.message || '').toLowerCase().includes('maxoutputtokens') || String(cfgErr?.message || '').toLowerCase().includes('invalid argument')) {
+                  delete streamConfig.maxOutputTokens;
+                  tempStream = await ai.models.generateContentStream({
+                    model: currentModel,
+                    contents: activeContents,
+                    config: streamConfig
+                  });
+                } else {
+                  throw cfgErr;
                 }
               }
 
-              if (chunkText) {
-                res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
-                if (typeof (res as any).flush === 'function') {
-                  (res as any).flush();
+              let finishReason = '';
+              for await (const chunk of tempStream) {
+                const candidateReason = chunk?.candidates?.[0]?.finishReason;
+                if (candidateReason) {
+                  finishReason = String(candidateReason);
                 }
-                wroteAnyChunks = true;
+
+                let chunkText = '';
+                try {
+                  chunkText = chunk.text || '';
+                } catch (_e) {
+                  if (chunk.candidates?.[0]?.content?.parts) {
+                    chunkText = chunk.candidates[0].content.parts.map((p: any) => p.text || '').join('');
+                  }
+                }
+
+                if (chunkText) {
+                  accumulatedText += chunkText;
+                  res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
+                  if (typeof (res as any).flush === 'function') {
+                    (res as any).flush();
+                  }
+                  wroteAnyChunks = true;
+                }
               }
+
+              if (finishReason === 'MAX_TOKENS' && continuationPass < maxContinuations) {
+                continuationPass++;
+                console.log(`[AI Stream] Model ${currentModel} hit MAX_TOKENS. Auto-continuing (pass ${continuationPass}/${maxContinuations})...`);
+                activeContents = buildContinuationContents(contents, accumulatedText);
+                continue;
+              }
+              break;
             }
             
+            cleanupKeepAlive();
             res.write('data: [DONE]\n\n');
             if (typeof (res as any).flush === 'function') {
               (res as any).flush();
             }
             res.end();
-            console.log(`[AI Stream] Completed successfully with model: ${currentModel}`);
+            console.log(`[AI Stream] Completed successfully with model: ${currentModel} (${accumulatedText.length} chars)`);
             successfullyStreamed = true;
             lastAttemptError = null;
             success = true;
@@ -937,8 +1017,18 @@ app.post('/api/ai/stream', async (req, res) => {
               disableModel(currentModel, isQuota ? "Limit/quota exceeded" : "High demand/overloaded/503");
             }
 
-            if (wroteAnyChunks) {
-              console.warn(`[AI Stream] Stream interrupted after writing chunks with ${currentModel}. Gracefully finalizing stream output.`);
+            // If interrupted mid-stream after writing partial chunks, try to continue on the next attempt/model instead of cutting off!
+            if (wroteAnyChunks && innerAttempt + 1 < maxInnerAttempts) {
+              innerAttempt++;
+              console.warn(`[AI Stream] Stream interrupted mid-way after ${accumulatedText.length} chars with ${currentModel}. Retrying continuation...`);
+              await delay(1000);
+              continue;
+            } else if (wroteAnyChunks && modelIdx + 1 < modelAttempts.length) {
+              console.warn(`[AI Stream] Stream interrupted mid-way with ${currentModel}. Switching to next fallback model to continue...`);
+              break;
+            } else if (wroteAnyChunks) {
+              console.warn(`[AI Stream] Stream interrupted after writing chunks and all retries exhausted. Finalizing stream output.`);
+              cleanupKeepAlive();
               res.write('data: [DONE]\n\n');
               if (typeof (res as any).flush === 'function') {
                 (res as any).flush();
@@ -990,6 +1080,7 @@ app.post('/api/ai/stream', async (req, res) => {
       }
 
     } catch (error: any) {
+      cleanupKeepAlive();
       // Improved error detection and reporting
       let errorMessage = error.message;
       let statusCode = 500;
@@ -1116,7 +1207,7 @@ app.post('/api/ai/stream', async (req, res) => {
               contents,
               config: {
                 ...config,
-                maxOutputTokens: config?.maxOutputTokens || 8192
+                maxOutputTokens: config?.maxOutputTokens || 65536
               }
             });
             lastAttemptError = null;

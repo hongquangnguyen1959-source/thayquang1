@@ -227,36 +227,76 @@ export default async function handler(req: any, res: any) {
       { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' },
     ];
 
+    const buildContinuationContents = (baseContents: any, partialText: string) => {
+      const normalized = Array.isArray(baseContents)
+        ? [...baseContents]
+        : [{ role: 'user', parts: [{ text: String(baseContents || '') }] }];
+      return [
+        ...normalized,
+        { role: 'model', parts: [{ text: partialText }] },
+        {
+          role: 'user',
+          parts: [{
+            text: 'Bài viết trên đang bị ngắt giữa chừng. Hãy viết TIẾP TỤC nối ngay vào chữ/câu cuối cùng ở trên (TUYỆT ĐỐI KHÔNG chào hỏi, KHÔNG lặp lại những phần đã viết) cho đến khi hoàn thành trọn vẹn tất cả các phần và đủ 12 cung.'
+          }]
+        }
+      ];
+    };
+
+    let accumulatedText = '';
+
     for (const currentModel of modelAttempts) {
       try {
         console.log(`[Vercel Serverless AI Stream] Trying model: ${currentModel}`);
-        const tempStream = await ai.models.generateContentStream({
-          model: currentModel,
-          contents,
-          config: {
-            safetySettings: defaultSafetySettings,
-            ...config,
-            maxOutputTokens: config?.maxOutputTokens || 16384
-          }
-        });
-        
-        for await (const chunk of tempStream) {
-          let chunkText = '';
-          try {
-            chunkText = chunk.text || '';
-          } catch (_e) {
-            if (chunk.candidates?.[0]?.content?.parts) {
-              chunkText = chunk.candidates[0].content.parts.map((p: any) => p.text || '').join('');
+        let continuationPass = 0;
+        const maxContinuations = 3;
+        let activeContents = wroteAnyChunks && accumulatedText
+          ? buildContinuationContents(contents, accumulatedText)
+          : contents;
+
+        while (continuationPass <= maxContinuations) {
+          const tempStream = await ai.models.generateContentStream({
+            model: currentModel,
+            contents: activeContents,
+            config: {
+              safetySettings: defaultSafetySettings,
+              ...config,
+              maxOutputTokens: config?.maxOutputTokens || 65536
+            }
+          });
+          
+          let finishReason = '';
+          for await (const chunk of tempStream) {
+            const candidateReason = chunk?.candidates?.[0]?.finishReason;
+            if (candidateReason) {
+              finishReason = String(candidateReason);
+            }
+
+            let chunkText = '';
+            try {
+              chunkText = chunk.text || '';
+            } catch (_e) {
+              if (chunk.candidates?.[0]?.content?.parts) {
+                chunkText = chunk.candidates[0].content.parts.map((p: any) => p.text || '').join('');
+              }
+            }
+
+            if (chunkText) {
+              accumulatedText += chunkText;
+              res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
+              if (typeof (res as any).flush === 'function') {
+                (res as any).flush();
+              }
+              wroteAnyChunks = true;
             }
           }
 
-          if (chunkText) {
-            res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
-            if (typeof (res as any).flush === 'function') {
-              (res as any).flush();
-            }
-            wroteAnyChunks = true;
+          if (finishReason === 'MAX_TOKENS' && continuationPass < maxContinuations) {
+            continuationPass++;
+            activeContents = buildContinuationContents(contents, accumulatedText);
+            continue;
           }
+          break;
         }
         
         res.write('data: [DONE]\n\n');
