@@ -373,15 +373,22 @@ TUYỆT ĐỐI KHÔNG xuất bất kỳ câu cảnh báo, lưu ý kỹ thuật h
         contents: [{ role: 'user', parts: [{ text: promptText }] }],
         config: {
           systemInstruction,
-          maxOutputTokens: 8192,
-        },
+          maxOutputTokens: 32768,
+          thinkingConfig: { thinkingBudget: 1024 },
+        } as any,
       });
 
       let fullText = '';
+      let lastSync = 0;
       for await (const chunk of stream) {
         fullText += chunk.text || '';
-        setAiAnalysis(stripAiDisclaimer(fullText));
+        const now = Date.now();
+        if (now - lastSync >= 50) {
+          setAiAnalysis(stripAiDisclaimer(fullText));
+          lastSync = now;
+        }
       }
+      setAiAnalysis(stripAiDisclaimer(fullText));
 
       setChatMessages([
         { role: 'user', text: `Luận giải chi tiết tương hợp 2 lá số (${purposeTitle})` },
@@ -424,15 +431,22 @@ TUYỆT ĐỐI KHÔNG xuất bất kỳ câu cảnh báo, lưu ý kỹ thuật h
         contents: apiContents as any[],
         config: {
           systemInstruction: `Bạn là bậc thầy Tử Vi Đẩu Số giải đáp thắc mắc về mối quan hệ giữa ${comparison.person1.name} và ${comparison.person2.name}. Trả lời thấu đáo, chuẩn lý số Tử Vi và thực tế cuộc sống. TUYỆT ĐỐI KHÔNG xuất bất kỳ lời tuyên bố miễn trừ trách nhiệm nào.`,
-          maxOutputTokens: 4096,
-        },
+          maxOutputTokens: 16384,
+          thinkingConfig: { thinkingBudget: 512 },
+        } as any,
       });
 
       let responseText = '';
+      let lastSync = 0;
       for await (const chunk of stream) {
         responseText += chunk.text || '';
-        setChatMessages([...newHistory, { role: 'model', text: stripAiDisclaimer(responseText) }]);
+        const now = Date.now();
+        if (now - lastSync >= 50) {
+          setChatMessages([...newHistory, { role: 'model', text: stripAiDisclaimer(responseText) }]);
+          lastSync = now;
+        }
       }
+      setChatMessages([...newHistory, { role: 'model', text: stripAiDisclaimer(responseText) }]);
     } catch (err: any) {
       if (err?.message !== 'API_KEY_MISSING') {
         console.error('Error asking follow up question', err);

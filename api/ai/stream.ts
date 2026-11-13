@@ -237,7 +237,7 @@ export default async function handler(req: any, res: any) {
         {
           role: 'user',
           parts: [{
-            text: 'Bài viết trên đang bị ngắt giữa chừng. Hãy viết TIẾP TỤC nối ngay vào chữ/câu cuối cùng ở trên (TUYỆT ĐỐI KHÔNG chào hỏi, KHÔNG lặp lại những phần đã viết) cho đến khi hoàn thành trọn vẹn tất cả các phần và đủ 12 cung.'
+            text: 'Bài viết trên đang bị ngắt giữa chừng. Hãy viết TIẾP TỤC nối ngay vào chữ/câu cuối cùng ở trên (TUYỆT ĐỐI KHÔNG chào hỏi, KHÔNG lặp lại những phần đã viết) cho đến khi hoàn thành trọn vẹn đúng phạm vi được giao trong hướng dẫn hệ thống.'
           }]
         }
       ];
@@ -255,15 +255,43 @@ export default async function handler(req: any, res: any) {
           : contents;
 
         while (continuationPass <= maxContinuations) {
-          const tempStream = await ai.models.generateContentStream({
-            model: currentModel,
-            contents: activeContents,
-            config: {
-              safetySettings: defaultSafetySettings,
-              ...config,
-              maxOutputTokens: config?.maxOutputTokens || 65536
+          const streamConfig: any = {
+            safetySettings: defaultSafetySettings,
+            ...config,
+            maxOutputTokens: config?.maxOutputTokens || 65536
+          };
+
+          let tempStream: any;
+          try {
+            tempStream = await ai.models.generateContentStream({
+              model: currentModel,
+              contents: activeContents,
+              config: streamConfig
+            });
+          } catch (cfgErr: any) {
+            const lowerCfgErr = String(cfgErr?.message || '').toLowerCase();
+            if (
+              lowerCfgErr.includes('thinking') ||
+              lowerCfgErr.includes('maxoutputtokens') ||
+              lowerCfgErr.includes('invalid argument')
+            ) {
+              if (lowerCfgErr.includes('thinking') && streamConfig.thinkingConfig) {
+                delete streamConfig.thinkingConfig;
+              } else if (lowerCfgErr.includes('maxoutputtokens')) {
+                delete streamConfig.maxOutputTokens;
+              } else {
+                delete streamConfig.thinkingConfig;
+                delete streamConfig.maxOutputTokens;
+              }
+              tempStream = await ai.models.generateContentStream({
+                model: currentModel,
+                contents: activeContents,
+                config: streamConfig
+              });
+            } else {
+              throw cfgErr;
             }
-          });
+          }
           
           let finishReason = '';
           for await (const chunk of tempStream) {

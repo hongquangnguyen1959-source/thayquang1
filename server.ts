@@ -662,25 +662,24 @@ function isModelCurrentlyDisabled(modelName: string): boolean {
   return false;
 }
 
-function disableModel(modelName: string, reason: string) {
+function disableModel(modelName: string, reason: string, cooldownMs: number = 30000) {
   let cleanModel = String(modelName).trim();
   if (cleanModel.startsWith('models/')) {
     cleanModel = cleanModel.substring(7);
   }
   
-  const cooldownMs = 30000; // 30 seconds of cooldown to let quota/temporary spikes clear
   disabledModels.set(cleanModel, Date.now() + cooldownMs);
-  console.warn(`[disableModel] Model ${cleanModel} disabled temporarily for ${cooldownMs / 1000}s. Reason: ${reason}`);
+  console.warn(`[disableModel] Model ${cleanModel} disabled temporarily for ${Math.round(cooldownMs / 1000)}s. Reason: ${reason}`);
 
   // Safeguard: make sure we don't end up having all main fallback models disabled
-  const activeMain = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'].filter(m => !isModelCurrentlyDisabled(m));
+  const activeMain = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'].filter(m => !isModelCurrentlyDisabled(m));
   if (activeMain.length === 0) {
     console.warn(`[disableModel] All main fallback models are on cooldown. Resetting cooldowns to ensure fallback works.`);
     disabledModels.delete('gemini-3.8-flash');
     disabledModels.delete('gemini-3.5-flash');
+    disabledModels.delete('gemini-2.5-flash');
     disabledModels.delete('gemini-3.1-flash-lite');
     disabledModels.delete('gemini-flash-latest');
-    disabledModels.delete('gemini-2.5-flash');
   }
 }
 
@@ -891,7 +890,7 @@ app.post('/api/ai/stream', async (req, res) => {
           {
             role: 'user',
             parts: [{
-              text: 'Bài viết trên đang bị ngắt giữa chừng. Hãy viết TIẾP TỤC nối ngay vào chữ/câu cuối cùng ở trên (TUYỆT ĐỐI KHÔNG chào hỏi, KHÔNG lặp lại những phần đã viết) cho đến khi hoàn thành trọn vẹn tất cả các phần và đủ 12 cung.'
+              text: 'Bài viết trên đang bị ngắt giữa chừng. Hãy viết TIẾP TỤC nối ngay vào chữ/câu cuối cùng ở trên (TUYỆT ĐỐI KHÔNG chào hỏi, KHÔNG lặp lại những phần đã viết) cho đến khi hoàn thành trọn vẹn đúng phạm vi được giao trong hướng dẫn hệ thống.'
             }]
           }
         ];
@@ -934,8 +933,21 @@ app.post('/api/ai/stream', async (req, res) => {
                   config: streamConfig
                 });
               } catch (cfgErr: any) {
-                if (String(cfgErr?.message || '').toLowerCase().includes('maxoutputtokens') || String(cfgErr?.message || '').toLowerCase().includes('invalid argument')) {
-                  delete streamConfig.maxOutputTokens;
+                const lowerCfgErr = String(cfgErr?.message || '').toLowerCase();
+                if (
+                  lowerCfgErr.includes('maxoutputtokens') ||
+                  lowerCfgErr.includes('thinking') ||
+                  lowerCfgErr.includes('invalid argument') ||
+                  lowerCfgErr.includes('not supported')
+                ) {
+                  if (lowerCfgErr.includes('thinking') && streamConfig.thinkingConfig) {
+                    delete streamConfig.thinkingConfig;
+                  } else if (lowerCfgErr.includes('maxoutputtokens')) {
+                    delete streamConfig.maxOutputTokens;
+                  } else {
+                    delete streamConfig.thinkingConfig;
+                    delete streamConfig.maxOutputTokens;
+                  }
                   tempStream = await ai.models.generateContentStream({
                     model: currentModel,
                     contents: activeContents,
@@ -1013,8 +1025,16 @@ app.post('/api/ai/stream', async (req, res) => {
                                  error?.status === 503 ||
                                  error?.statusCode === 503;
 
+            const isNotFoundOrUnsupported =
+              lowerMsg.includes("not found") ||
+              lowerMsg.includes("not_found") ||
+              lowerMsg.includes("not supported for generatecontent") ||
+              lowerMsg.includes("is not supported for this model");
+
             if (isQuota || isHighDemand) {
-              disableModel(currentModel, isQuota ? "Limit/quota exceeded" : "High demand/overloaded/503");
+              disableModel(currentModel, isQuota ? "Limit/quota exceeded" : "High demand/overloaded/503", 30000);
+            } else if (isNotFoundOrUnsupported) {
+              disableModel(currentModel, "Model not found / unsupported", 15 * 60 * 1000);
             }
 
             // If interrupted mid-stream after writing partial chunks, try to continue on the next attempt/model instead of cutting off!
@@ -1043,17 +1063,14 @@ app.post('/api/ai/stream', async (req, res) => {
             const isRetryable = !isAuthError(error) && (
               isQuota || 
               isHighDemand ||
-              lowerMsg.includes("not found") || 
-              lowerMsg.includes("not_found") || 
-              lowerMsg.includes("not supported for generatecontent") || 
-              lowerMsg.includes("is not supported for this model")
+              isNotFoundOrUnsupported
             );
 
             if (!isRetryable) {
               throw error;
             }
 
-            if (isQuota || isHighDemand || lowerMsg.includes("not found") || lowerMsg.includes("not_found")) {
+            if (isQuota || isHighDemand || isNotFoundOrUnsupported) {
               console.warn(`[AI Stream] Model ${currentModel} returned 503/429/404. Instantly advancing to next fallback model...`);
               break;
             }
@@ -1202,14 +1219,34 @@ app.post('/api/ai/stream', async (req, res) => {
         while (innerAttempt < maxInnerAttempts) {
           try {
             console.log(`[AI Generate] Trying model: ${currentModel} (attempt ${innerAttempt + 1}/${maxInnerAttempts})`);
-            response = await ai.models.generateContent({
-              model: currentModel,
-              contents,
-              config: {
-                ...config,
-                maxOutputTokens: config?.maxOutputTokens || 65536
+            const genConfig: any = {
+              ...config,
+              maxOutputTokens: config?.maxOutputTokens || 65536
+            };
+            try {
+              response = await ai.models.generateContent({
+                model: currentModel,
+                contents,
+                config: genConfig
+              });
+            } catch (cfgErr: any) {
+              const lowerCfgErr = String(cfgErr?.message || '').toLowerCase();
+              if (
+                lowerCfgErr.includes('thinking') ||
+                lowerCfgErr.includes('maxoutputtokens') ||
+                lowerCfgErr.includes('invalid argument')
+              ) {
+                delete genConfig.thinkingConfig;
+                if (lowerCfgErr.includes('maxoutputtokens')) delete genConfig.maxOutputTokens;
+                response = await ai.models.generateContent({
+                  model: currentModel,
+                  contents,
+                  config: genConfig
+                });
+              } else {
+                throw cfgErr;
               }
-            });
+            }
             lastAttemptError = null;
             success = true;
             break; // Successfully generated content!
@@ -1234,24 +1271,29 @@ app.post('/api/ai/stream', async (req, res) => {
                                  error?.status === 503 ||
                                  error?.statusCode === 503;
 
+            const isNotFoundOrUnsupported =
+              lowerMsg.includes("not found") ||
+              lowerMsg.includes("not_found") ||
+              lowerMsg.includes("not supported for generatecontent") ||
+              lowerMsg.includes("is not supported for this model");
+
             if (isQuota || isHighDemand) {
-              disableModel(currentModel, isQuota ? "Limit/quota exceeded" : "High demand/overloaded/503");
+              disableModel(currentModel, isQuota ? "Limit/quota exceeded" : "High demand/overloaded/503", 30000);
+            } else if (isNotFoundOrUnsupported) {
+              disableModel(currentModel, "Model not found / unsupported", 15 * 60 * 1000);
             }
 
             const isRetryable = !isAuthError(error) && (
               isQuota || 
               isHighDemand ||
-              lowerMsg.includes("not found") || 
-              lowerMsg.includes("not_found") || 
-              lowerMsg.includes("not supported for generatecontent") || 
-              lowerMsg.includes("is not supported for this model")
+              isNotFoundOrUnsupported
             );
 
             if (!isRetryable) {
               throw error;
             }
 
-            if (isQuota || isHighDemand || lowerMsg.includes("not found") || lowerMsg.includes("not_found")) {
+            if (isQuota || isHighDemand || isNotFoundOrUnsupported) {
               console.warn(`[AI Generate] Model ${currentModel} returned 503/429/404. Instantly advancing to next fallback model...`);
               break;
             }

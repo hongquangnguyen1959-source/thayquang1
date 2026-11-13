@@ -134,7 +134,7 @@ export const BaziAiSection: React.FC<BaziAiSectionProps> = ({
     return (
       <div className="border-2 border-amber-300/80 rounded-3xl overflow-hidden shadow-xl bg-[#F4F1EA] flex flex-col transition-all">
         {/* Chat Timeline */}
-        <div className={`p-3 sm:p-4 bg-[#F2F2EB] ${tuBinhChat.length > 0 || isAnalyzingTuBinh ? "min-h-[220px]" : "min-h-0"} max-h-[650px] overflow-y-auto flex flex-col gap-4 border-b border-amber-200/60 select-text`}>
+        <div className={`px-1.5 py-2.5 sm:p-4 bg-[#F2F2EB] ${tuBinhChat.length > 0 || isAnalyzingTuBinh ? "min-h-[220px]" : "min-h-0"} max-h-[650px] overflow-y-auto flex flex-col gap-4 border-b border-amber-200/60 select-text`}>
           {tuBinhChat.map((msg, idx) => {
             const itemKey = `tubinh-${idx}`;
             return (
@@ -160,7 +160,7 @@ export const BaziAiSection: React.FC<BaziAiSectionProps> = ({
                     <span>{msg.text}</span>
                   </div>
                 ) : (
-                  <div className="bg-white/85 text-slate-800 p-3.5 sm:p-4 rounded-2xl rounded-tl-sm border border-amber-200/70 w-full prose prose-amber max-w-none text-[13px] leading-relaxed markdown-body shadow-xs relative group">
+                  <div className="bg-white/85 text-slate-800 px-2.5 py-3 sm:p-4 rounded-2xl rounded-tl-sm border border-amber-200/70 w-full prose prose-amber max-w-none text-[13px] leading-relaxed markdown-body shadow-xs relative group">
                     {msg.text && (
                       <div className="absolute top-2 right-2 flex items-center gap-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all z-10">
                         <button
@@ -234,7 +234,7 @@ export const BaziAiSection: React.FC<BaziAiSectionProps> = ({
             <textarea
               disabled={isAnalyzingTuBinh}
               className="flex-1 p-3 bg-white border border-amber-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-amber-500 min-h-[46px] max-h-[120px] resize-y shadow-inner transition-colors disabled:bg-slate-100 w-full"
-              placeholder="Đặt câu hỏi chuyên sâu cho Đại Sư Tử Bình (Vượng suy, Dụng thần, Cách cục, Vận hạn...)"
+              placeholder="Đặt câu hỏi chuyên sâu cho Đại Sư Tử Bình (Cách cục, Điều hậu, Dụng thần, Thiên Khắc Địa Xung, Vận hạn...)"
               value={tuBinhQuestion + (interimTuBinhQuestion ? (tuBinhQuestion ? " " : "") + interimTuBinhQuestion : "")}
               onChange={(e) => setTuBinhQuestion(e.target.value)}
               onKeyDown={(e) => {
@@ -320,7 +320,7 @@ export const BaziAiSection: React.FC<BaziAiSectionProps> = ({
     return (
       <div className="border-2 border-indigo-300/80 rounded-3xl overflow-hidden shadow-xl bg-[#F0F0F7] flex flex-col transition-all">
         {/* Chat Timeline */}
-        <div className={`p-3 sm:p-4 bg-[#ECECF5] ${manhPhaiChat.length > 0 || isAnalyzingManhPhai ? "min-h-[220px]" : "min-h-0"} max-h-[650px] overflow-y-auto flex flex-col gap-4 border-b border-indigo-200/60 select-text`}>
+        <div className={`px-1.5 py-2.5 sm:p-4 bg-[#ECECF5] ${manhPhaiChat.length > 0 || isAnalyzingManhPhai ? "min-h-[220px]" : "min-h-0"} max-h-[650px] overflow-y-auto flex flex-col gap-4 border-b border-indigo-200/60 select-text`}>
           {manhPhaiChat.map((msg, idx) => {
             const itemKey = `manhphai-${idx}`;
             return (
@@ -346,7 +346,7 @@ export const BaziAiSection: React.FC<BaziAiSectionProps> = ({
                     <span>{msg.text}</span>
                   </div>
                 ) : (
-                  <div className="bg-white/85 text-slate-800 p-3.5 sm:p-4 rounded-2xl rounded-tl-sm border border-indigo-200/70 w-full prose prose-indigo max-w-none text-[13px] leading-relaxed markdown-body shadow-xs relative group">
+                  <div className="bg-white/85 text-slate-800 px-2.5 py-3 sm:p-4 rounded-2xl rounded-tl-sm border border-indigo-200/70 w-full prose prose-indigo max-w-none text-[13px] leading-relaxed markdown-body shadow-xs relative group">
                     {msg.text && (
                       <div className="absolute top-2 right-2 flex items-center gap-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all z-10">
                         <button
@@ -420,7 +420,7 @@ export const BaziAiSection: React.FC<BaziAiSectionProps> = ({
             <textarea
               disabled={isAnalyzingManhPhai}
               className="flex-1 p-3 bg-white border border-indigo-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-indigo-500 min-h-[46px] max-h-[120px] resize-y shadow-inner transition-colors disabled:bg-slate-100 w-full"
-              placeholder="Đặt câu hỏi chuyên sâu cho Đại Sư Manh Phái (Thể dụng, Làm công, Băng đảng, Mở khố...)"
+              placeholder="Đặt câu hỏi chuyên sâu cho Đại Sư Manh Phái (Thể dụng, Làm công, Mở khố, Thiên Khắc Địa Xung, Vận hạn...)"
               value={manhPhaiQuestion + (interimManhPhaiQuestion ? (manhPhaiQuestion ? " " : "") + interimManhPhaiQuestion : "")}
               onChange={(e) => setManhPhaiQuestion(e.target.value)}
               onKeyDown={(e) => {

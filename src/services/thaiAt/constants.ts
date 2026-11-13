@@ -1,88 +1,368 @@
-export const THAI_AT_16_PALACES = [
-  // 16 Cung theo chuẩn Thái Ất Thần Kinh
-  { id: 't1', name: 'Tý', direction: 'Bắc' },
-  { id: 't2', name: 'Sửu', direction: 'Đông Bắc' },
-  { id: 't3', name: 'Cấn', direction: 'Đông Bắc' },
-  { id: 't4', name: 'Dần', direction: 'Đông' },
-  { id: 't5', name: 'Mão', direction: 'Đông' },
-  { id: 't6', name: 'Thìn', direction: 'Đông Nam' },
-  { id: 't7', name: 'Tốn', direction: 'Đông Nam' },
-  { id: 't8', name: 'Tỵ', direction: 'Nam' },
-  { id: 't9', name: 'Ngọ', direction: 'Nam' },
-  { id: 't10', name: 'Mùi', direction: 'Tây Nam' },
-  { id: 't11', name: 'Khôn', direction: 'Tây Nam' },
-  { id: 't12', name: 'Thân', direction: 'Tây' },
-  { id: 't13', name: 'Dậu', direction: 'Tây' },
-  { id: 't14', name: 'Tuất', direction: 'Tây Bắc' },
-  { id: 't15', name: 'Càn', direction: 'Tây Bắc' },
-  { id: 't16', name: 'Hợi', direction: 'Bắc' },
+export interface ThaiAtPalaceDef {
+  id: string;
+  name: string;
+  direction: string;
+  isChinh: boolean;
+  bietSo?: number;
+  polarity: 'Dương' | 'Âm'; // Chính cung vs Gián thần (Nhị Mục)
+  thaiAtPolarity?: 'Dương' | 'Âm'; // Cung Thái Ất Dương {3,4,8,9} vs Âm {1,2,6,7}
+  side: 'Nội (Trợ Chủ)' | 'Ngoại (Trợ Khách)';
+  chi?: string;
+}
+
+export const THAI_AT_16_PALACES: ThaiAtPalaceDef[] = [
+  // 16 Cung theo chuẩn Thái Ất Thần Kinh (Cuốn 6)
+  { id: 't1', name: 'Tý', direction: 'Bắc', isChinh: true, bietSo: 8, polarity: 'Dương', thaiAtPolarity: 'Dương', side: 'Nội (Trợ Chủ)', chi: 'Tý' },
+  { id: 't2', name: 'Sửu', direction: 'Đông Bắc', isChinh: false, polarity: 'Âm', side: 'Nội (Trợ Chủ)', chi: 'Sửu' },
+  { id: 't3', name: 'Cấn', direction: 'Đông Bắc', isChinh: true, bietSo: 3, polarity: 'Dương', thaiAtPolarity: 'Dương', side: 'Nội (Trợ Chủ)' },
+  { id: 't4', name: 'Dần', direction: 'Đông', isChinh: false, polarity: 'Âm', side: 'Nội (Trợ Chủ)', chi: 'Dần' },
+  { id: 't5', name: 'Mão', direction: 'Đông', isChinh: true, bietSo: 4, polarity: 'Dương', thaiAtPolarity: 'Dương', side: 'Nội (Trợ Chủ)', chi: 'Mão' },
+  { id: 't6', name: 'Thìn', direction: 'Đông Nam', isChinh: false, polarity: 'Âm', side: 'Nội (Trợ Chủ)', chi: 'Thìn' },
+  { id: 't7', name: 'Tốn', direction: 'Đông Nam', isChinh: true, bietSo: 9, polarity: 'Dương', thaiAtPolarity: 'Dương', side: 'Ngoại (Trợ Khách)' },
+  { id: 't8', name: 'Tỵ', direction: 'Nam', isChinh: false, polarity: 'Âm', side: 'Ngoại (Trợ Khách)', chi: 'Tỵ' },
+  { id: 't9', name: 'Ngọ', direction: 'Nam', isChinh: true, bietSo: 2, polarity: 'Dương', thaiAtPolarity: 'Âm', side: 'Ngoại (Trợ Khách)', chi: 'Ngọ' },
+  { id: 't10', name: 'Mùi', direction: 'Tây Nam', isChinh: false, polarity: 'Âm', side: 'Ngoại (Trợ Khách)', chi: 'Mùi' },
+  { id: 't11', name: 'Khôn', direction: 'Tây Nam', isChinh: true, bietSo: 7, polarity: 'Dương', thaiAtPolarity: 'Âm', side: 'Ngoại (Trợ Khách)' },
+  { id: 't12', name: 'Thân', direction: 'Tây', isChinh: false, polarity: 'Âm', side: 'Ngoại (Trợ Khách)', chi: 'Thân' },
+  { id: 't13', name: 'Dậu', direction: 'Tây', isChinh: true, bietSo: 6, polarity: 'Dương', thaiAtPolarity: 'Âm', side: 'Ngoại (Trợ Khách)', chi: 'Dậu' },
+  { id: 't14', name: 'Tuất', direction: 'Tây Bắc', isChinh: false, polarity: 'Âm', side: 'Ngoại (Trợ Khách)', chi: 'Tuất' },
+  { id: 't15', name: 'Càn', direction: 'Tây Bắc', isChinh: true, bietSo: 1, polarity: 'Dương', thaiAtPolarity: 'Âm', side: 'Nội (Trợ Chủ)' },
+  { id: 't16', name: 'Hợi', direction: 'Bắc', isChinh: false, polarity: 'Âm', side: 'Nội (Trợ Chủ)', chi: 'Hợi' },
 ];
 
 export const PALACES_RING_CLOCKWISE = [
-  't15', 't16', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 't12', 't13', 't14'
+  't15', 't16', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 't12', 't13', 't14',
 ];
 
+// Thứ tự Biệt số Cửu Cung chuẩn Thái Ất Thần Kinh (KHÔNG phải Lạc Thư Hậu Thiên)
+// Càn 1, Ngọ 2, Cấn 3, Mão 4, Trung 5, Dậu 6, Khôn 7, Tý 8, Tốn 9
 export const THAI_AT_TO_16_PALACES: Record<number, string> = {
-  1: 't15', // Càn
-  2: 't9',  // Ly / Ngọ
-  3: 't3',  // Cấn
-  4: 't5',  // Chấn / Mão
-  6: 't13', // Đoài / Dậu
-  7: 't11', // Khôn
-  8: 't1',  // Khảm / Tý
-  9: 't7',  // Tốn
+  1: 't15', // Càn 1
+  2: 't9',  // Ngọ (Ly) 2
+  3: 't3',  // Cấn 3
+  4: 't5',  // Mão (Chấn) 4
+  5: 'trung', // Trung 5
+  6: 't13', // Dậu (Đoài) 6
+  7: 't11', // Khôn 7
+  8: 't1',  // Tý (Khảm) 8
+  9: 't7',  // Tốn 9
 };
+
+export const PALACE_TO_BIET_SO: Record<string, number> = {
+  t15: 1,
+  t9: 2,
+  t3: 3,
+  t5: 4,
+  trung: 5,
+  t13: 6,
+  t11: 7,
+  t1: 8,
+  t7: 9,
+};
+
+// Lưới 3x3 Cửu Cung chuẩn Thái Ất (trên: Nam/Ngọ, dưới: Bắc/Tý, trái: Đông/Mão, phải: Tây/Dậu)
+export const THAI_AT_9_PALACE_GRID = [
+  { id: 't7', name: 'Tốn', num: 9, direction: 'Đông Nam' },
+  { id: 't9', name: 'Ngọ', num: 2, direction: 'Nam' },
+  { id: 't11', name: 'Khôn', num: 7, direction: 'Tây Nam' },
+  { id: 't5', name: 'Mão', num: 4, direction: 'Đông' },
+  { id: 'trung', name: 'Trung', num: 5, direction: 'Trung Ương' },
+  { id: 't13', name: 'Dậu', num: 6, direction: 'Tây' },
+  { id: 't3', name: 'Cấn', num: 3, direction: 'Đông Bắc' },
+  { id: 't1', name: 'Tý', num: 8, direction: 'Bắc' },
+  { id: 't15', name: 'Càn', num: 1, direction: 'Tây Bắc' },
+];
+
+export const DUONG_CUNG_NUMS = [3, 4, 8, 9]; // Cấn, Mão, Tý, Tốn
+export const AM_CUNG_NUMS = [1, 2, 6, 7];   // Càn, Ngọ, Dậu, Khôn
+
+// Nội cung (Trợ Chủ) từ Càn đến trước Tốn; Ngoại cung (Trợ Khách) từ Tốn đến trước Càn
+export const NOI_CUNG_TRO_CHU = ['t15', 't16', 't1', 't2', 't3', 't4', 't5', 't6'];
+export const NGOAI_CUNG_TRO_KHACH = ['t7', 't8', 't9', 't10', 't11', 't12', 't13', 't14'];
+
+// 4 Góc Thông Thần (sao ở chính góc hoặc 2 gián thần kề bên thông khí trực tiếp)
+export const FOUR_CORNER_GROUPS: string[][] = [
+  ['t14', 't15', 't16'], // Tuất - Càn - Hợi
+  ['t2', 't3', 't4'],    // Sửu - Cấn - Dần
+  ['t6', 't7', 't8'],    // Thìn - Tốn - Tỵ
+  ['t10', 't11', 't12'], // Mùi - Khôn - Thân
+];
+
+export const BRANCHES_12 = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
+export const STEMS_10 = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'];
+
+export const CHI_TO_PALACE: Record<string, string> = {
+  'Tý': 't1', 'Sửu': 't2', 'Dần': 't4', 'Mão': 't5',
+  'Thìn': 't6', 'Tỵ': 't8', 'Ngọ': 't9', 'Mùi': 't10',
+  'Thân': 't12', 'Dậu': 't13', 'Tuất': 't14', 'Hợi': 't16',
+};
+
+export const PALACE_TO_CHI: Record<string, string> = {
+  t1: 'Tý', t2: 'Sửu', t4: 'Dần', t5: 'Mão',
+  t6: 'Thìn', t8: 'Tỵ', t9: 'Ngọ', t10: 'Mùi',
+  t12: 'Thân', t13: 'Dậu', t14: 'Tuất', t16: 'Hợi',
+};
+
+export const CHI_PALACES_12 = ['t1', 't2', 't4', 't5', 't6', 't8', 't9', 't10', 't12', 't13', 't14', 't16'];
 
 export const STAR_NAMES = {
-  // Chính tinh
   THAI_AT: 'Thái Ất',
-  THIEN_MUC: 'Thiên Mục (Văn Xương)',
-  KHACH_MUC: 'Khách Mục (Thủy Kích)',
-  CHU_TOAN: 'Chủ Toán',
-  KHACH_TOAN: 'Khách Toán',
-  DAI_TUONG: 'Đại Tướng (Chủ)',
-  TIEU_TUONG: 'Tiểu Tướng (Chủ)',
-  KHACH_DAI_TUONG: 'Đại Tướng (Khách)',
-  KHACH_TIEU_TUONG: 'Tiểu Tướng (Khách)',
-  
-  // Du tinh
+  THIEN_MUC: 'Văn Xương (Thiên Mục)',
+  KHACH_MUC: 'Thủy Kích (Khách Mục)',
+  THAN_KE: 'Thần Kể',
+  KE_DINH: 'Kể Định',
+  DAI_TUONG: 'Đại Chủ',
+  TIEU_TUONG: 'Tham Chủ',
+  KHACH_DAI_TUONG: 'Đại Khách',
+  KHACH_TIEU_TUONG: 'Tham Khách',
+  DINH_DAI: 'Định Đại',
+  DINH_THAM: 'Định Tham',
+  NGU_PHUC: 'Ngũ Phúc',
+  QUAN_CO: 'Quân Cơ',
+  THAN_CO: 'Thần Cơ',
+  DAN_CO: 'Dân Cơ',
+  TU_THAN: 'Tứ Thần',
+  THIEN_AT: 'Thiên Ất',
+  DIA_AT: 'Địa Ất',
+  TRUC_PHU_TU_THAN: 'Trực Phù (Tứ Thần)',
   DAI_DU: 'Đại Du',
   TIEU_DU: 'Tiểu Du',
-  
-  // Trực Phù
+  THAI_TUE: 'Thái Tuế',
+  THAN_HOP: 'Thần Hợp',
+  THAI_AM: 'Thái Âm',
+  PHI_PHU: 'Phi Phù',
   TRUC_PHU: 'Trực Phù',
   TRUC_SU: 'Trực Sử',
-  TRUC_HUU: 'Trực Hữu',
-  TRUC_TA: 'Trực Tả',
-  TRUC_TRUNG: 'Trực Trung',
-  TRUC_HAU: 'Trực Hậu',
-  TRUC_TIEN: 'Trực Tiền',
-  TRUC_MON: 'Trực Môn',
-  TRUC_NOI: 'Trực Nội',
-
-  // Khác
-  VO_KHUC: 'Võ Khúc',
 };
 
-// 8 Môn (Bát Môn Trực Sự)
-export const BAT_MON = [
-  'Khai', 'Hưu', 'Sinh', 'Thương', 'Đỗ', 'Cảnh', 'Tử', 'Kinh'
+// 8 Môn (Bát Môn Trực Sử) theo chuẩn Thái Ất Thần Kinh trang 92-96
+export const BAT_MON = ['Khai', 'Hưu', 'Sinh', 'Thương', 'Đỗ', 'Cảnh', 'Tử', 'Kinh'];
+
+export const BAT_MON_INFO: Record<string, { desc: string; type: string; element: string }> = {
+  'Khai': { desc: 'Chủ mở mang, khai sáng, lập nghiệp, quyền uy và hanh thông công danh.', type: 'Đại Cát', element: 'Kim' },
+  'Hưu': { desc: 'Chủ nghỉ ngơi, tụ khí, dưỡng sức, gặp quý nhân trợ giúp âm thầm.', type: 'Đại Cát', element: 'Thủy' },
+  'Sinh': { desc: 'Vạn vật sinh sôi, chủ tài lộc, hòa đức, hưng vượng gia đạo và sự nghiệp.', type: 'Đại Cát', element: 'Thổ' },
+  'Thương': { desc: 'Chủ va chạm, tổn thương, kiện tụng, bệnh tật hoặc cạnh tranh quyết liệt.', type: 'Đại Hung', element: 'Mộc' },
+  'Đỗ': { desc: 'Chủ bế tắc, che giấu, ẩn nhẫn chờ thời, bất lợi khi xuất hành hoặc mưu sự lớn.', type: 'Đại Hung', element: 'Mộc' },
+  'Cảnh': { desc: 'Minh Đường chủ văn chương, danh tiếng, lễ nghi nhưng cũng dễ vướng thị phi, giấy tờ.', type: 'Cát Nhỏ', element: 'Hỏa' },
+  'Tử': { desc: 'Chủ bế khí, suy vi, tang chế, hao tổn tinh thần hoặc ngưng trệ công việc.', type: 'Đại Hung', element: 'Thổ' },
+  'Kinh': { desc: 'Chủ kinh sợ, biến động bất ngờ, bôn ba, dễ gặp khẩu thiệt hoặc hỏa hoạn.', type: 'Hung Nhỏ', element: 'Kim' },
+};
+
+// Chu kỳ Ngũ Nguyên (360 năm / ngày = 5 Nguyên x 72 Cục)
+export const NGUYEN_NAMES: Record<number, string> = {
+  1: 'Giáp Tý Nguyên (Nguyên 1)',
+  2: 'Bính Tý Nguyên (Nguyên 2)',
+  3: 'Mậu Tý Nguyên (Nguyên 3)',
+  4: 'Canh Tý Nguyên (Nguyên 4)',
+  5: 'Nhâm Tý Nguyên (Nguyên 5)',
+};
+
+// Phép Nạp Giáp Tính Tổng Số Kể (Thái Ất Thần Kinh trang 209-211)
+export const CAN_NAP_GIAP_SCORES: Record<string, number> = {
+  'Nhâm': 7, 'Quý': 7,
+  'Bính': 9, 'Đinh': 9,
+  'Giáp': 11, 'Ất': 11,
+  'Canh': 13, 'Tân': 13,
+  'Mậu': 15, 'Kỷ': 15,
+};
+
+export const CHI_NAP_GIAP_SCORES: Record<string, number> = {
+  'Hợi': 7, 'Tý': 7,
+  'Tỵ': 9, 'Ngọ': 9,
+  'Dần': 11, 'Mão': 11,
+  'Thân': 13, 'Dậu': 13,
+  'Sửu': 15, 'Mùi': 15, 'Thìn': 15, 'Tuất': 15,
+};
+
+export const ELEMENT_SCORES: Record<string, number> = {
+  'Thủy': 7,
+  'Hỏa': 9,
+  'Mộc': 11,
+  'Kim': 13,
+  'Thổ': 15,
+};
+
+// 60 Hoa Giáp chuẩn
+export const SIXTY_JIAZI: string[] = Array.from({ length: 60 }, (_, i) => {
+  return `${STEMS_10[i % 10]} ${BRANCHES_12[i % 12]}`;
+});
+
+// Ngũ Hành Nạp Âm chuẩn cho 30 cặp (60 Hoa Giáp)
+export const NAP_AM_30_PAIRS: { name: string; element: 'Kim' | 'Mộc' | 'Thủy' | 'Hỏa' | 'Thổ' }[] = [
+  { name: 'Hải Trung Kim', element: 'Kim' },
+  { name: 'Lư Trung Hỏa', element: 'Hỏa' },
+  { name: 'Đại Lâm Mộc', element: 'Mộc' },
+  { name: 'Lộ Bàng Thổ', element: 'Thổ' },
+  { name: 'Kiếm Phong Kim', element: 'Kim' },
+  { name: 'Sơn Đầu Hỏa', element: 'Hỏa' },
+  { name: 'Giản Hạ Thủy', element: 'Thủy' },
+  { name: 'Thành Đầu Thổ', element: 'Thổ' },
+  { name: 'Bạch Lạp Kim', element: 'Kim' },
+  { name: 'Dương Liễu Mộc', element: 'Mộc' },
+  { name: 'Tuyền Trung Thủy', element: 'Thủy' },
+  { name: 'Ốc Thượng Thổ', element: 'Thổ' },
+  { name: 'Tích Lịch Hỏa', element: 'Hỏa' },
+  { name: 'Tùng Bách Mộc', element: 'Mộc' },
+  { name: 'Trường Lưu Thủy', element: 'Thủy' },
+  { name: 'Sa Trung Kim', element: 'Kim' },
+  { name: 'Sơn Hạ Hỏa', element: 'Hỏa' },
+  { name: 'Bình Địa Mộc', element: 'Mộc' },
+  { name: 'Bích Thượng Thổ', element: 'Thổ' },
+  { name: 'Kim Bạch Kim', element: 'Kim' },
+  { name: 'Phúc Đăng Hỏa', element: 'Hỏa' },
+  { name: 'Thiên Hà Thủy', element: 'Thủy' },
+  { name: 'Đại Trạch Thổ', element: 'Thổ' },
+  { name: 'Thoa Xuyến Kim', element: 'Kim' },
+  { name: 'Tang Đố Mộc', element: 'Mộc' },
+  { name: 'Đại Khê Thủy', element: 'Thủy' },
+  { name: 'Sa Trung Thổ', element: 'Thổ' },
+  { name: 'Thiên Thượng Hỏa', element: 'Hỏa' },
+  { name: 'Thạch Lựu Mộc', element: 'Mộc' },
+  { name: 'Đại Hải Thủy', element: 'Thủy' },
 ];
 
-export const BAT_MON_INFO: Record<string, { desc: string; type: string }> = {
-  'Khai': { desc: 'Âm khí tàng ẩn, chủ hình phạt, trấn giữ, lập thành hoàng.', type: 'Đại Cát (May lớn)' },
-  'Hưu': { desc: 'Chỗ hưu binh, an binh, tụ chúng. Nên cẩn thận, dễ sinh nghi ngờ.', type: 'Đại Cát (May lớn)' },
-  'Sinh': { desc: 'Vạn vật xuất sinh, chủ Hậu Phi, Hòa Đức, kết hoà, sinh dục.', type: 'Đại Cát (May lớn)' },
-  'Thương': { desc: 'Vật đã xuất ra, chủ Lôi Đình, bệnh tật, đạo tặc, tổn thương. Tốt cho trưởng nam, săn bắn.', type: 'Đại Hung (Rất dữ, rất xấu)' },
-  'Đỗ': { desc: 'Địa Hộ, dương khí tuyệt, chủ ải phục, chờ đợi, cố thủ. Không lợi hưng binh.', type: 'Đại Hung (Rất dữ, rất xấu)' },
-  'Cảnh': { desc: 'Minh Đường, chủ tu đức, Văn Minh, cũng là tù ngục, binh giặc.', type: 'Cát Nhỏ (May nhỏ)' },
-  'Tử': { desc: 'Chủ tàng ẩn, tử vong, tang tóc. Không nên xuất quân.', type: 'Đại Hung (Rất dữ, rất xấu)' },
-  'Kinh': { desc: 'Chủ kinh hoảng, bôn tẩu, phục binh. Tốt cho Phương Tây. Dễ hoả hoạn.', type: 'Hung Nhỏ' },
+// Cửu Tinh Trực Phù (Phép Tôn - Thái Ất Thần Kinh trang 81-85)
+export const CUU_TINH_TRUC_PHU: { num: number; star: string; lucNghi: string; palaceId: string }[] = [
+  { num: 1, star: 'Thiên Bồng', lucNghi: 'Mậu', palaceId: 't15' },
+  { num: 2, star: 'Thiên Nhuế', lucNghi: 'Kỷ', palaceId: 't9' },
+  { num: 3, star: 'Thiên Xung', lucNghi: 'Canh', palaceId: 't3' },
+  { num: 4, star: 'Thiên Phụ', lucNghi: 'Tân', palaceId: 't5' },
+  { num: 5, star: 'Thiên Cầm', lucNghi: 'Nhâm', palaceId: 'trung' },
+  { num: 6, star: 'Thiên Tâm', lucNghi: 'Quý', palaceId: 't13' },
+  { num: 7, star: 'Thiên Trụ', lucNghi: 'Đinh', palaceId: 't11' },
+  { num: 8, star: 'Thiên Nhậm', lucNghi: 'Bính', palaceId: 't1' },
+  { num: 9, star: 'Thiên Anh', lucNghi: 'Ất', palaceId: 't7' },
+];
+
+// Bảng Phi Lộc - Phi Mã & Lộc Chủ theo Can Năm (trang 237-240)
+export const CAN_LOC_MA_START: Record<string, { element: string; startNum: number; startChi: string; startPalaceId: string; locChu: string }> = {
+  'Giáp': { element: 'Mộc', startNum: 3, startChi: 'Hợi', startPalaceId: 't16', locChu: 'Cấn / Dần' },
+  'Ất': { element: 'Mộc', startNum: 3, startChi: 'Hợi', startPalaceId: 't16', locChu: 'Tốn / Mão' },
+  'Bính': { element: 'Hỏa', startNum: 2, startChi: 'Dần', startPalaceId: 't4', locChu: 'Tốn / Tỵ' },
+  'Đinh': { element: 'Hỏa', startNum: 2, startChi: 'Dần', startPalaceId: 't4', locChu: 'Ly / Ngọ' },
+  'Mậu': { element: 'Thổ', startNum: 5, startChi: 'Ngọ', startPalaceId: 't9', locChu: 'Khôn / Tỵ' },
+  'Kỷ': { element: 'Thổ', startNum: 5, startChi: 'Ngọ', startPalaceId: 't9', locChu: 'Khôn / Ngọ' },
+  'Canh': { element: 'Kim', startNum: 4, startChi: 'Tỵ', startPalaceId: 't8', locChu: 'Đoài / Thân' },
+  'Tân': { element: 'Kim', startNum: 4, startChi: 'Tỵ', startPalaceId: 't8', locChu: 'Càn / Dậu' },
+  'Nhâm': { element: 'Thủy', startNum: 1, startChi: 'Thân', startPalaceId: 't12', locChu: 'Khảm / Hợi' },
+  'Quý': { element: 'Thủy', startNum: 1, startChi: 'Thân', startPalaceId: 't12', locChu: 'Càn / Tý' },
 };
 
-// Chu kỳ 72 cục
-export const NGUYEN_NAMES: Record<number, string> = {
-  1: 'Thượng Nguyên',
-  2: 'Trung Nguyên',
-  3: 'Hạ Nguyên'
+// Ngũ Hóa Hạn Dương Cửu (Can Ngày) & Hạn Bách Lục (Can Ngày Chịu Khí) (trang 217-219)
+export const NGU_HOA_HAN_START: Record<string, { element: string; startAge: number; startChi: string }> = {
+  'Giáp': { element: 'Thổ', startAge: 5, startChi: 'Ngọ' },
+  'Kỷ': { element: 'Thổ', startAge: 5, startChi: 'Ngọ' },
+  'Ất': { element: 'Kim', startAge: 4, startChi: 'Tỵ' },
+  'Canh': { element: 'Kim', startAge: 4, startChi: 'Tỵ' },
+  'Bính': { element: 'Thủy', startAge: 1, startChi: 'Thân' },
+  'Tân': { element: 'Thủy', startAge: 1, startChi: 'Thân' },
+  'Đinh': { element: 'Mộc', startAge: 3, startChi: 'Hợi' },
+  'Nhâm': { element: 'Mộc', startAge: 3, startChi: 'Hợi' },
+  'Mậu': { element: 'Hỏa', startAge: 2, startChi: 'Dần' },
+  'Quý': { element: 'Hỏa', startAge: 2, startChi: 'Dần' },
 };
+
+// Lục Hợp 12 Chi (dùng tìm Thần Hợp)
+export const LUC_HOP_CHI: Record<string, string> = {
+  'Tý': 'Sửu', 'Sửu': 'Tý',
+  'Dần': 'Hợi', 'Hợi': 'Dần',
+  'Mão': 'Tuất', 'Tuất': 'Mão',
+  'Thìn': 'Dậu', 'Dậu': 'Thìn',
+  'Tỵ': 'Thân', 'Thân': 'Tỵ',
+  'Ngọ': 'Mùi', 'Mùi': 'Ngọ',
+};
+
+// Phi Phù theo chu kỳ 36 Cục Ngày (trang 241-242)
+// 1-6: Tốn, 7-9: Khôn, 10-15: Càn, 16: Tốn, 17-18: Ngọ, 19-21: Cấn, 22-24: Mão, 25-27: Trung, 28-30: Dậu, 31-33: Khôn, 34-36: Tý
+export const getPhiPhuPalace = (cucNgay: number): string => {
+  const r = ((cucNgay - 1) % 36) + 1;
+  if (r <= 6) return 't7';      // Tốn
+  if (r <= 9) return 't11';     // Khôn
+  if (r <= 15) return 't15';    // Càn
+  if (r === 16) return 't7';    // Tốn
+  if (r <= 18) return 't9';     // Ngọ
+  if (r <= 21) return 't3';     // Cấn
+  if (r <= 24) return 't5';     // Mão
+  if (r <= 27) return 'trung';  // Trung
+  if (r <= 30) return 't13';    // Dậu
+  if (r <= 33) return 't11';    // Khôn
+  return 't1';                  // Tý (34-36)
+};
+
+// 64 Quẻ Dịch theo thứ tự Thái Ất Thần Kinh (trang 225-232)
+export interface HexagramDef {
+  number: number;
+  name: string;
+  upperTrigram: string;
+  lowerTrigram: string;
+  element: string;
+  meaning: string;
+}
+
+export const HEXAGRAMS_64: HexagramDef[] = [
+  { number: 1, name: 'Thuần Càn', upperTrigram: 'Càn', lowerTrigram: 'Càn', element: 'Kim', meaning: 'Nguyên Hanh Lợi Trinh. Khí trời thuần dương, tự cường bất tức, chủ dựng nghiệp lớn và quyền uy.' },
+  { number: 2, name: 'Thuần Khôn', upperTrigram: 'Khôn', lowerTrigram: 'Khôn', element: 'Thổ', meaning: 'Nhu thuận nâng đỡ, hậu đức tải vật. Lợi về kiên trì, hợp tác và giữ nền móng bền vững.' },
+  { number: 3, name: 'Thủy Lôi Truân', upperTrigram: 'Khảm', lowerTrigram: 'Chấn', element: 'Thủy', meaning: 'Khởi đầu gian nan, vạn vật mới nảy mầm. Cần tích tụ lực lượng, thận trọng lập nền trước khi tiến.' },
+  { number: 4, name: 'Sơn Thủy Mông', upperTrigram: 'Cấn', lowerTrigram: 'Khảm', element: 'Thổ', meaning: 'Khai mở trí tuệ, học hỏi minh sư. Tránh nóng vội khi thời cơ chưa sáng tỏ.' },
+  { number: 5, name: 'Thủy Thiên Nhu', upperTrigram: 'Khảm', lowerTrigram: 'Càn', element: 'Thủy', meaning: 'Chờ đợi thời cơ chín muồi, nuôi dưỡng thực lực. Hữu phu quang hanh, cát lành về sau.' },
+  { number: 6, name: 'Thiên Thủy Tụng', upperTrigram: 'Càn', lowerTrigram: 'Khảm', element: 'Kim', meaning: 'Tranh chấp, bất đồng quan điểm. Cần giữ lòng trung chính, biết dừng đúng lúc tránh kiện tụng.' },
+  { number: 7, name: 'Địa Thủy Sư', upperTrigram: 'Khôn', lowerTrigram: 'Khảm', element: 'Thổ', meaning: 'Tập hợp nhân tâm, kỷ luật nghiêm minh. Lợi cho quản trị, điều binh khiển tướng và thống nhất ý chí.' },
+  { number: 8, name: 'Thủy Địa Tỷ', upperTrigram: 'Khảm', lowerTrigram: 'Khôn', element: 'Thủy', meaning: 'Gắn kết thân ái, tụ hội hiền tài. Chủ hòa hợp, được bạn bè và cấp trên nâng đỡ.' },
+  { number: 9, name: 'Phong Thiên Tiểu Súc', upperTrigram: 'Tốn', lowerTrigram: 'Càn', element: 'Mộc', meaning: 'Tích lũy từng bước nhỏ, dùng nhu thắng cương. Chưa thể làm việc quá lớn ngay, cần kiên nhẫn.' },
+  { number: 10, name: 'Thiên Trạch Lý', upperTrigram: 'Càn', lowerTrigram: 'Đoài', element: 'Kim', meaning: 'Đi trên đường hiểm mà giữ lễ nghĩa vẫn an toàn. Cẩn trọng lời nói và phép tắc ứng xử.' },
+  { number: 11, name: 'Địa Thiên Thái', upperTrigram: 'Khôn', lowerTrigram: 'Càn', element: 'Thổ', meaning: 'Trời đất giao hòa, âm dương tương thông. Đại cát lợi, hanh thông mọi bề từ nhỏ đến lớn.' },
+  { number: 12, name: 'Thiên Địa Bĩ', upperTrigram: 'Càn', lowerTrigram: 'Khôn', element: 'Kim', meaning: 'Khí vận bế tắc, trên dưới bất thông. Nên thu mình tu đức, bảo toàn lực lượng chờ vận mới.' },
+  { number: 13, name: 'Thiên Hỏa Đồng Nhân', upperTrigram: 'Càn', lowerTrigram: 'Ly', element: 'Kim', meaning: 'Đồng tâm hiệp lực, chí hướng quang minh. Rất tốt cho hợp tác, kết giao tri kỷ và sự nghiệp chung.' },
+  { number: 14, name: 'Hỏa Thiên Đại Hữu', upperTrigram: 'Ly', lowerTrigram: 'Càn', element: 'Hỏa', meaning: 'Phúc lộc sung mãn, tài trí sáng suốt. Chủ hưng thịnh, đạt thành tựu lớn nhưng cần khiêm nhường.' },
+  { number: 15, name: 'Địa Sơn Khiêm', upperTrigram: 'Khôn', lowerTrigram: 'Cấn', element: 'Thổ', meaning: 'Khiêm tốn thu liễm, đức cao vọng trọng. Hanh thông bền lâu, hóa giải được hiểm nguy.' },
+  { number: 16, name: 'Lôi Địa Dự', upperTrigram: 'Chấn', lowerTrigram: 'Khôn', element: 'Mộc', meaning: 'Thuận theo lòng người, vui vẻ phấn chấn. Tốt cho khởi sự, lập kế hoạch nhưng tránh ham vui quá độ.' },
+  { number: 17, name: 'Trạch Lôi Tùy', upperTrigram: 'Đoài', lowerTrigram: 'Chấn', element: 'Kim', meaning: 'Thuận thời tùy thế mà hành động, linh hoạt thích nghi. Tránh cố chấp bảo thủ.' },
+  { number: 18, name: 'Sơn Phong Cổ', upperTrigram: 'Cấn', lowerTrigram: 'Tốn', element: 'Thổ', meaning: 'Chỉnh đốn lại việc cũ đã hư hỏng, cải cách tận gốc. Trải qua vất vả rồi mới hanh thông.' },
+  { number: 19, name: 'Địa Trạch Lâm', upperTrigram: 'Khôn', lowerTrigram: 'Đoài', element: 'Thổ', meaning: 'Dương khí tăng trưởng, uy đức lan tỏa. Tốt cho tiến bước, giáo hóa nhưng phòng ngừa suy thoái về sau.' },
+  { number: 20, name: 'Phong Địa Quan', upperTrigram: 'Tốn', lowerTrigram: 'Khôn', element: 'Mộc', meaning: 'Quan sát thấu đáo thời thế, lấy đức làm gương. Thích hợp suy xét sâu xa hơn là vội vã hành động.' },
+  { number: 21, name: 'Hỏa Lôi Phệ Hạp', upperTrigram: 'Ly', lowerTrigram: 'Chấn', element: 'Hỏa', meaning: 'Quyết đoán dẹp bỏ trở ngại, minh bạch pháp kỷ. Có tiểu nhân hoặc chướng ngại cần xử lý dứt khoát.' },
+  { number: 22, name: 'Sơn Hỏa Bí', upperTrigram: 'Cấn', lowerTrigram: 'Ly', element: 'Thổ', meaning: 'Văn hoa, lễ nghĩa, trang sức thanh nhã. Tốt cho văn hóa, nghệ thuật nhưng cần giữ cốt lõi thực chất.' },
+  { number: 23, name: 'Sơn Địa Bác', upperTrigram: 'Cấn', lowerTrigram: 'Khôn', element: 'Thổ', meaning: 'Dương suy âm thịnh, dễ hao tán hoặc gặp tiểu nhân. Nên thủ thế, tránh đầu tư mạo hiểm.' },
+  { number: 24, name: 'Địa Lôi Phục', upperTrigram: 'Khôn', lowerTrigram: 'Chấn', element: 'Thổ', meaning: 'Nhất dương lai phục, vận khí hồi sinh. Khởi sắc trở lại sau giai đoạn trầm lắng.' },
+  { number: 25, name: 'Thiên Lôi Vô Vọng', upperTrigram: 'Càn', lowerTrigram: 'Chấn', element: 'Kim', meaning: 'Chân thành thuận theo đạo tự nhiên, không làm điều càn rỡ. Giữ chính tâm thì gặp may mắn.' },
+  { number: 26, name: 'Sơn Thiên Đại Súc', upperTrigram: 'Cấn', lowerTrigram: 'Càn', element: 'Thổ', meaning: 'Tích tụ tài đức lớn lao, bồi dưỡng nguyên khí. Cát lợi cho học vấn cao và đại nghiệp.' },
+  { number: 27, name: 'Sơn Lôi Di', upperTrigram: 'Cấn', lowerTrigram: 'Chấn', element: 'Thổ', meaning: 'Nuôi dưỡng thân tâm, cẩn trọng lời ăn tiếng nói và nguồn thu chính đáng.' },
+  { number: 28, name: 'Trạch Phong Đại Quá', upperTrigram: 'Đoài', lowerTrigram: 'Tốn', element: 'Kim', meaning: 'Gánh vác việc quá sức, cần linh hoạt gia cố nền tảng và tìm người đồng hành vững vàng.' },
+  { number: 29, name: 'Thuần Khảm', upperTrigram: 'Khảm', lowerTrigram: 'Khảm', element: 'Thủy', meaning: 'Trùng hiểm liên tiếp, nhưng giữ lòng thành tín như dòng nước chảy thì vượt qua được gian nan.' },
+  { number: 30, name: 'Thuần Ly', upperTrigram: 'Ly', lowerTrigram: 'Ly', element: 'Hỏa', meaning: 'Sáng suốt rực rỡ, biết nương tựa vào chính đạo. Chủ trí tuệ, văn minh nhưng tránh nóng nảy.' },
+  { number: 31, name: 'Trạch Sơn Hàm', upperTrigram: 'Đoài', lowerTrigram: 'Cấn', element: 'Kim', meaning: 'Cảm ứng tương thông, tình duyên và nhân duyên hài hòa. Cát lợi cho hợp tác và hôn nhân.' },
+  { number: 32, name: 'Lôi Phong Hằng', upperTrigram: 'Chấn', lowerTrigram: 'Tốn', element: 'Mộc', meaning: 'Bền bỉ kiên định giữ vững chính đạo, không thay lòng đổi dạ ắt thành đại sự.' },
+  { number: 33, name: 'Thiên Sơn Độn', upperTrigram: 'Càn', lowerTrigram: 'Cấn', element: 'Kim', meaning: 'Lui bước đúng lúc để bảo toàn thực lực. Biết tiến biết thoái mới là bậc trí giả.' },
+  { number: 34, name: 'Lôi Thiên Đại Tráng', upperTrigram: 'Chấn', lowerTrigram: 'Càn', element: 'Mộc', meaning: 'Khí thế mạnh mẽ, chính khí hưng thịnh. Cần giữ lễ tiết, tránh cậy sức làm liều.' },
+  { number: 35, name: 'Hỏa Địa Tấn', upperTrigram: 'Ly', lowerTrigram: 'Khôn', element: 'Hỏa', meaning: 'Mặt trời mọc trên đất, công danh thăng tiến rực rỡ, được quý nhân trọng dụng ban thưởng.' },
+  { number: 36, name: 'Địa Hỏa Minh Di', upperTrigram: 'Khôn', lowerTrigram: 'Ly', element: 'Thổ', meaning: 'Ánh sáng ẩn dưới đất, thời thế chưa thuận. Nên ẩn nhẫn giữ trí sáng, tránh lộ tài trước tiểu nhân.' },
+  { number: 37, name: 'Phong Hỏa Gia Nhân', upperTrigram: 'Tốn', lowerTrigram: 'Ly', element: 'Mộc', meaning: 'Gia đạo hòa thuận, trên dưới đúng vị. Nền tảng gia đình vững chắc giúp sự nghiệp hanh thông.' },
+  { number: 38, name: 'Hỏa Trạch Khuê', upperTrigram: 'Ly', lowerTrigram: 'Đoài', element: 'Hỏa', meaning: 'Ý kiến bất đồng, dễ hiểu lầm. Việc nhỏ cầu đồng tồn dị vẫn thành, việc lớn chưa nên vội.' },
+  { number: 39, name: 'Thủy Sơn Kiển', upperTrigram: 'Khảm', lowerTrigram: 'Cấn', element: 'Thủy', meaning: 'Phía trước có hiểm trở, nên dừng lại phản tỉnh tu thân và tìm bậc hiền đức hỗ trợ.' },
+  { number: 40, name: 'Lôi Thủy Giải', upperTrigram: 'Chấn', lowerTrigram: 'Khảm', element: 'Mộc', meaning: 'Khó khăn được giải tỏa như mưa xuân tan giá. Nên nhanh chóng hành động, giải quyết dứt điểm.' },
+  { number: 41, name: 'Sơn Trạch Tổn', upperTrigram: 'Cấn', lowerTrigram: 'Đoài', element: 'Thổ', meaning: 'Giảm bớt cái thừa để bồi đắp cái thiếu, hy sinh trước mắt để đổi lấy lợi ích bền lâu.' },
+  { number: 42, name: 'Phong Lôi Ích', upperTrigram: 'Tốn', lowerTrigram: 'Chấn', element: 'Mộc', meaning: 'Tăng ích phúc lộc, thời cơ rộng mở. Lợi cho mở mang sự nghiệp, giúp người cũng là lợi mình.' },
+  { number: 43, name: 'Trạch Thiên Quải', upperTrigram: 'Đoài', lowerTrigram: 'Càn', element: 'Kim', meaning: 'Quyết đoán dứt khoát loại bỏ cái xấu, thẳng thắn nhưng cần dùng đức cảm hóa để tránh phản ứng mạnh.' },
+  { number: 44, name: 'Thiên Phong Cấu', upperTrigram: 'Càn', lowerTrigram: 'Tốn', element: 'Kim', meaning: 'Gặp gỡ bất ngờ, âm khí mới sinh. Cần đề phòng sự cám dỗ hoặc biến cố bất ngờ từ bên ngoài.' },
+  { number: 45, name: 'Trạch Địa Tụy', upperTrigram: 'Đoài', lowerTrigram: 'Khôn', element: 'Kim', meaning: 'Tụ hội nhân tâm và tài lực. Tốt cho tụ họp, lập tổ chức nhưng cần đề phòng tranh chấp.' },
+  { number: 46, name: 'Địa Phong Thăng', upperTrigram: 'Khôn', lowerTrigram: 'Tốn', element: 'Thổ', meaning: 'Cây mọc từ đất vươn lên, từng bước thăng tiến vững chắc. Gặp quý nhân phương Nam nâng đỡ.' },
+  { number: 47, name: 'Trạch Thủy Khốn', upperTrigram: 'Đoài', lowerTrigram: 'Khảm', element: 'Kim', meaning: 'Hoàn cảnh thử thách bản lĩnh. Giữ vững chí khí, ít nói nhiều làm ắt thoát khỏi khốn cùng.' },
+  { number: 48, name: 'Thủy Phong Tỉnh', upperTrigram: 'Khảm', lowerTrigram: 'Tốn', element: 'Thủy', meaning: 'Giếng nước nuôi sống muôn dân. Chủ bền vững, tri thức sâu rộng, biết đổi mới phương pháp khai thác.' },
+  { number: 49, name: 'Trạch Hỏa Cách', upperTrigram: 'Đoài', lowerTrigram: 'Ly', element: 'Kim', meaning: 'Cải cách đổi mới triệt để đúng thời điểm. Bỏ cũ lập mới sẽ đại hanh thông.' },
+  { number: 50, name: 'Hỏa Phong Đỉnh', upperTrigram: 'Ly', lowerTrigram: 'Tốn', element: 'Hỏa', meaning: 'Đỉnh đồng vững chãi ba chân, chủ trọng trách lớn, nuôi dưỡng hiền tài và danh vị cao quý.' },
+  { number: 51, name: 'Thuần Chấn', upperTrigram: 'Chấn', lowerTrigram: 'Chấn', element: 'Mộc', meaning: 'Sấm vang chấn động, thoạt đầu lo sợ nhưng giữ bình tĩnh thì sau lại bình an hoan hỉ.' },
+  { number: 52, name: 'Thuần Cấn', upperTrigram: 'Cấn', lowerTrigram: 'Cấn', element: 'Thổ', meaning: 'Núi vững bất động, biết dừng đúng chỗ, giữ tâm tĩnh tại tránh vọng động sinh tai ương.' },
+  { number: 53, name: 'Phong Sơn Tiệm', upperTrigram: 'Tốn', lowerTrigram: 'Cấn', element: 'Mộc', meaning: 'Tiến từng bước theo thứ tự tuần tự, chậm mà chắc. Rất tốt cho hôn nhân và xây dựng sự nghiệp lâu dài.' },
+  { number: 54, name: 'Lôi Trạch Quy Muội', upperTrigram: 'Chấn', lowerTrigram: 'Đoài', element: 'Mộc', meaning: 'Hành sự chưa đúng thứ tự hoặc theo tình cảm nhất thời. Cần xét kỹ hậu quả lâu dài.' },
+  { number: 55, name: 'Lôi Hỏa Phong', upperTrigram: 'Chấn', lowerTrigram: 'Ly', element: 'Mộc', meaning: 'Thịnh đạt rực rỡ như mặt trời giữa trưa. Cần biết phòng bị lúc cực thịnh kẻo suy giảm.' },
+  { number: 56, name: 'Hỏa Sơn Lữ', upperTrigram: 'Ly', lowerTrigram: 'Cấn', element: 'Hỏa', meaning: 'Lữ hành, tha hương lập nghiệp hoặc thay đổi môi trường sống. Cần khiêm nhường và giữ chính đạo.' },
+  { number: 57, name: 'Thuần Tốn', upperTrigram: 'Tốn', lowerTrigram: 'Tốn', element: 'Mộc', meaning: 'Gió thổi thấm sâu, mềm mỏng mà kiên trì truyền đạt ý chí. Lợi gặp quý nhân và thương lượng.' },
+  { number: 58, name: 'Thuần Đoài', upperTrigram: 'Đoài', lowerTrigram: 'Đoài', element: 'Kim', meaning: 'Hòa duyệt vui tươi, giao lưu học hỏi cùng bạn hữu. Tránh lời nói thiếu kiềm chế gây thị phi.' },
+  { number: 59, name: 'Phong Thủy Hoán', upperTrigram: 'Tốn', lowerTrigram: 'Khảm', element: 'Mộc', meaning: 'Tan băng rã tuyết, giải tỏa bế tắc hoặc tụ hội tinh thần vượt qua chia rẽ. Lợi xuất hành vượt sông.' },
+  { number: 60, name: 'Thủy Trạch Tiết', upperTrigram: 'Khảm', lowerTrigram: 'Đoài', element: 'Thủy', meaning: 'Điều tiết chừng mực, lập quy củ rõ ràng. Biết tiết chế thì bền vững, quá khắc nghiệt sẽ khó theo.' },
+  { number: 61, name: 'Phong Trạch Trung Phu', upperTrigram: 'Tốn', lowerTrigram: 'Đoài', element: 'Mộc', meaning: 'Chân thành từ nội tâm, cảm hóa được cả muôn loài. Chủ uy tín cao, giao dịch thành công.' },
+  { number: 62, name: 'Lôi Sơn Tiểu Quá', upperTrigram: 'Chấn', lowerTrigram: 'Cấn', element: 'Mộc', meaning: 'Làm việc nhỏ thì được, việc lớn chưa hợp thời. Nên khiêm tốn hạ mình và cẩn trọng chi tiết.' },
+  { number: 63, name: 'Thủy Hỏa Ký Tế', upperTrigram: 'Khảm', lowerTrigram: 'Ly', element: 'Thủy', meaning: 'Mọi việc đã thành tựu viên mãn, âm dương điều hòa. Cần đề phòng chủ quan lúc cuối để giữ thành quả.' },
+  { number: 64, name: 'Hỏa Thủy Vị Tế', upperTrigram: 'Ly', lowerTrigram: 'Khảm', element: 'Hỏa', meaning: 'Chưa hoàn thành trọn vẹn, mở ra chu kỳ mới. Cần cẩn trọng phân biệt vị trí và kiên trì hoàn thiện.' },
+];

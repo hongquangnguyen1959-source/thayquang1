@@ -78,6 +78,7 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
   const [tuviQuestion, setTuviQuestion] = useState('');
   const [interimTuviQuestion, setInterimTuviQuestion] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [tuViPhaseText, setTuViPhaseText] = useState('');
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [isReadingIndex, setIsReadingIndex] = useState<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -103,11 +104,53 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
   };
 
   useEffect(() => {
-    // Scroll chat to bottom when updated
+    // Scroll smoothly only when a new message turn starts, without fighting user scroll during streaming
     if (chatEndRef.current && tuviChat.length > 0) {
       chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [tuviChat]);
+  }, [tuviChat.length]);
+
+  const cleanTuViOutput = (raw: string): string => {
+    return stripAiDisclaimer(raw)
+      .replace(/Tử\s*Vi\s*Thực\s*Chứng\s+Nguyễn\s+Huy\s+Bình/gi, 'Tử Vi Thực Chứng')
+      .replace(/Thực\s*Chứng\s+Nguyễn\s+Huy\s+Bình/gi, 'Thực Chứng')
+      .replace(/(?:theo|của)\s+Nguyễn\s+Huy\s+Bình/gi, 'theo Tử Vi Thực Chứng')
+      .replace(/\s*\(?\s*Nguyễn\s+Huy\s+Bình\s*\)?/gi, (m) => (m.includes('(') ? '' : ' Tử Vi Thực Chứng'));
+  };
+
+  const endsAbruptlyText = (txt: string): boolean => {
+    const cleaned = (txt || '').trim();
+    if (!cleaned) return false;
+    const noTrailMd = cleaned.replace(/[*_`]+$/g, '').trim();
+    return noTrailMd.length > 0 && !/[.!?)"'»…]$/.test(noTrailMd);
+  };
+
+  const countMatches = (txt: string, regex: RegExp): number => {
+    const m = txt.match(regex);
+    return m ? m.length : 0;
+  };
+
+  const hasPalaceHeading = (txt: string, num: number): boolean => {
+    const strictRegex = new RegExp(`(?:^|\\n)\\s*#{1,4}\\s*${num}\\.\\s*CUNG`, 'i');
+    const looseRegex = new RegExp(`(?:^|\\n)\\s*(?:\\*\\*)?${num}\\.\\s*CUNG`, 'i');
+    return strictRegex.test(txt) || looseRegex.test(txt);
+  };
+
+  const isTuViResponseIncomplete = (txt: string): boolean => {
+    const cleaned = (txt || '').trim();
+    if (!cleaned) return false;
+    if (endsAbruptlyText(cleaned)) return true;
+    const isFull = /PHẦN\s+I/i.test(cleaned) && (/1\.\s*CUNG/i.test(cleaned) || /PHẦN\s+III/i.test(cleaned));
+    if (!isFull) return false;
+    for (let i = 1; i <= 12; i++) {
+      if (!hasPalaceHeading(cleaned, i)) return true;
+    }
+    if (countMatches(cleaned, /Mặt xấu của cung/gi) < 12) return true;
+    if (!/PHẦN\s+IV/i.test(cleaned) || !/PHẦN\s+V/i.test(cleaned) || !/PHẦN\s+VI/i.test(cleaned)) {
+      return true;
+    }
+    return false;
+  };
 
   useEffect(() => {
     const handleSync = () => {
@@ -210,9 +253,16 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
 
   const analyzeTuVi = async (customQuestion?: string) => {
     if (!chartData) return;
-    const questionToUse = customQuestion || tuviQuestion;
-    
+    const questionToUse = (customQuestion || tuviQuestion).trim();
+    const isFullChartReading = !questionToUse;
+
     setIsAnalyzing(true);
+    setTuViPhaseText(
+      isFullChartReading
+        ? 'Đang kích hoạt 2 luồng giải mã song song: Tổng quan, Tứ Hóa & 12 Cung...'
+        : 'Đang phân tích sâu câu hỏi theo đa trường phái...'
+    );
+
     try {
       const menhIdx = typeof chartData.cungMenhIndex === 'number' ? chartData.cungMenhIndex : 0;
       const orderedIndices = Array.from({ length: 12 }, (_, step) => (menhIdx + step) % 12);
@@ -326,6 +376,19 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
    - Phi Tinh Tứ Hóa từ Can ${cungCan} của Cung ${c.cung}: ${phiTinhCung}`;
       }).join('\n');
 
+      const batch1PalaceNames = orderedIndices
+        .slice(0, 4)
+        .map((idx, i) => `${i + 1}. CUNG ${String(chartData.cells[idx]?.cung || '').toUpperCase()}`)
+        .join(', ');
+      const batch2PalaceNames = orderedIndices
+        .slice(4, 10)
+        .map((idx, i) => `${i + 5}. CUNG ${String(chartData.cells[idx]?.cung || '').toUpperCase()}`)
+        .join(', ');
+      const batch3PalaceNames = orderedIndices
+        .slice(10, 12)
+        .map((idx, i) => `${i + 11}. CUNG ${String(chartData.cells[idx]?.cung || '').toUpperCase()}`)
+        .join(', ');
+
       // Tìm cung theo tên để trích xuất dữ liệu chuyên biệt cho Bộ 3 Cung Phu Thê và Lục Thân
       const findPalaceIdxByName = (name: string): number =>
         chartData.cells.findIndex((cell: any) => cell.cung === name);
@@ -371,238 +434,435 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
         })
         .join('\n');
 
-      const methodSpecificTheory = `${TU_VI_HAM_SO_THEORY}\n\n${THIEN_LUONG_THEORY}\n\n${NGUYEN_HUY_BINH_THEORY}\n\nPHƯƠNG PHÁP LUẬN GIẢI HỢP NHẤT (TỔNG HỢP NAM PHÁI - BẮC PHÁI TỨ HÓA - THỰC CHỨNG NGUYỄN HUY BÌNH):
-- Kết hợp nhuần nhuyễn 3 trụ cột trong cùng một bài luận duy nhất, cực kỳ chi tiết và sâu sắc:
-  1. TỬ VI NAM PHÁI (Tinh Diệu, Cách Cục, Ngũ Hành Nạp Âm, Tam Hợp Thái Tuế & Vòng Trường Sinh của Cụ Thiên Lương, Tử Vi Hàm Số Nguyễn Phát Lộc, Dịch Lý Huyền Cơ & Tử Vi Thực Hành Lê Quang Lăng).
-  2. TỬ VI BẮC PHÁI & TỨ HÓA HỌC (Tiên Thiên Tứ Hóa Năm Sinh, Đại Vận Tứ Hóa, Lưu Niên Tứ Hóa, và Phi Tinh Tứ Hóa 12 Cung - Tự Hóa, Hóa Lộc, Hóa Quyền, Hóa Khoa, Hóa Kỵ xung chiếu/hội hợp).
-  3. TỬ VI THỰC CHỨNG NGUYỄN HUY BÌNH (Quy đổi các sao thành tâm lý hành vi và năng lực thực tế; khảo sát **Bộ 3 Cung Phu Thê: Phu Thê - Quan Lộc - Nô Bộc**; phân tích **Vòng Trường Sinh của từng cung**; và luận giải **Hình Khắc Lục Thân, ảnh hưởng khi sinh con tới cha mẹ cùng các giai đoạn thịnh suy của bản thân và người thân**).`;
+      const methodSpecificTheory = `${TU_VI_HAM_SO_THEORY}\n\n${THIEN_LUONG_THEORY}\n\n${NGUYEN_HUY_BINH_THEORY}
 
-      const cauTrucInstruction = `5. CẤU TRÚC BÀI LUẬN GIẢI TỔNG HỢP CHUYÊN SÂU (BẮT BUỘC ĐI ĐẦY ĐỦ 6 PHẦN RẤT CHI TIẾT):
-   - **PHẦN I. ĐÁNH GIÁ TỔNG QUAN, CỐT CÁCH TÂM LÝ THỰC CHỨNG & VÒNG TRƯỜNG SINH TOÀN CỤC**:
-     + Xét Âm Dương thuận/nghịch lý (${chartData.amDuongNamNu}), tương quan sinh khắc giữa Bản Mệnh (${chartData.menh}) và Cục (${chartData.cuc}), vị trí Cung Mệnh (${chartData.cungMenh}) và Cung Thân (${chartData.cungThan}), Sao Chủ Mệnh (${chartData.chuMenh}) - Chủ Thân (${chartData.chuThan}).
-     + Đánh giá Mệnh - Thân trong tam giác Vòng Thái Tuế, Vòng Lộc Tồn và **tổng quan Vòng Trường Sinh trên lá số** (chỉ rõ các vị trí Trường Sinh, Lâm Quan, Đế Vượng, Mộ, Tuyệt đóng ở cung nào, tạo nên trục năng lượng gốc ra sao), kết hợp phân tích tư chất tâm lý bẩm sinh (Mệnh) và khả năng tự rèn luyện kiến tạo số phận (Thân) theo góc nhìn thực chứng Nguyễn Huy Bình.
-   - **PHẦN II. LUẬN GIẢI CHUYÊN SÂU TỨ HÓA & PHI TINH TỨ HÓA (LINH HỒN ĐỘNG TĨNH CỦA LÁ SỐ)**:
-     + **1. Tứ Hóa Tiên Thiên (Năm Sinh - ${chartData.lunarYearName}):** Phân tích sâu sắc vị trí và ý nghĩa của 4 sao **Hóa Lộc, Hóa Quyền, Hóa Khoa, Hóa Kỵ** đóng tại các cung trên lá số (đã tính sẵn ở phần dữ liệu) và cung bị xung chiếu.
-     + **2. Tương Tác & Giao Hội Phi Tinh Tứ Hóa 12 Cung:** Phân tích các đường bay **Phi Tinh Tứ Hóa (Phi Lộc, Phi Quyền, Phi Khoa, Phi Kỵ)** trọng yếu giữa các cung (Mệnh, Tài, Quan, Phu Thê, Tử Tức, Phụ Mẫu, Phúc Đức, Điền Trạch) và các hiện tượng **Tự Hóa (Tự Hóa Lộc/Quyền/Khoa/Kỵ)** hoặc **Lộc - Kỵ xung chiếu**.
-   - **PHẦN III. LUẬN GIẢI CHI TIẾT 12 CUNG (KẾT HỢP TINH DIỆU, VÒNG TRƯỜNG SINH, TỨ HÓA & MẶT TỐT - MẶT XẤU TỪNG CUNG)**:
-     Luận giải THẬT SÂU SẮC, RẤT DÀI và ĐẦY ĐỦ 12 CUNG theo đúng thứ tự (BẮT BUỘC dùng markdown ### cho tên cung, ví dụ: ### 1. CUNG MỆNH): 1. Cung Mệnh, 2. Cung Phụ Mẫu, ..., 12. Cung Huynh Đệ. Không được bỏ sót hay viết sơ sài bất kỳ cung nào.
-     **TRONG MỖI CUNG TỪ 1 ĐẾN 12, BẮT BUỘC PHẢI TRÌNH BÀY ĐỦ 5 MỤC RÕ RÀNG SAU**:
-     + **1. Phân tích Tinh Diệu, Tam Hợp - Xung Chiếu - Nhị Hợp & Tâm Lý Thực Chứng**:
-       * Đánh giá độ mạnh yếu dựa trên Hành cung so với Bản Mệnh, các Chính tinh & Phụ tinh bản cung cùng các cung **Xung Chiếu, Tam Hợp, Nhị Hợp** (dùng đúng vị trí đã tính sẵn).
-       * Khi nhắc đến bất kỳ sao nào có trạng thái sáng tối trong dữ liệu ((M), (V), (Đ), (B), (H)), BẮT BUỘC ghi kèm đúng ký hiệu độ sáng đó và giải thích ý nghĩa cốt lõi + quy đổi sang tâm lý hành vi, năng lực thực tế và nghề nghiệp hiện đại.
-     + **2. Luận Sao Vòng Trường Sinh của Cung**:
-       * Bắt buộc in đậm mục **"+ Vòng Trường Sinh tại cung:"** Phân tích chi tiết sao thuộc Vòng Trường Sinh tọa thủ tại cung đó (Trường Sinh, Mộc Dục, Quan Đới, Lâm Quan, Đế Vượng, Suy, Bệnh, Tử, Mộ, Tuyệt, Thai, hoặc Dưỡng — đã ghi rõ ở từng cung) kết hợp với bộ sao trong cung: Nó làm tăng sinh khí, sự bứt phá, tích lũy kho tàng hay báo hiệu sự thu liễm, nhạy cảm, biến động của cung đó? Khi Đại Vận 10 năm đi qua trạng thái Trường Sinh này thì diễn biến ra sao?
-     + **3. Luận Tứ Hóa & Phi Tinh Tứ Hóa tại Cung**:
-       * Phân tích các sao Tứ Hóa (Lộc, Quyền, Khoa, Kỵ năm sinh / đại vận / lưu niên) tọa thủ hoặc hội chiếu vào cung đang xét.
-       * Phân tích đường bay **Phi Lộc - Phi Quyền - Phi Khoa - Phi Kỵ** xuất phát từ Thiên Can của chính cung đó xem năng lượng của cung đó sinh trợ hay xung khắc với cung nào, có Tự Hóa hay không.
-     + **4. Mặt tốt của cung (Ưu điểm / Cát tượng & Tiềm năng)**:
-       * Bắt buộc in đậm mục **"+ Mặt tốt của cung:"** Chỉ rõ những điểm sáng, thuận lợi, phúc khí, quý nhân, thế mạnh năng lực hoặc vận may của cung đó.
-     + **5. Mặt xấu của cung (Nhược điểm / Hung tượng, Hình khắc & Cách hóa giải)**:
-       * Bắt buộc in đậm mục **"+ Mặt xấu của cung:"** Chỉ rõ những hạn chế, rủi ro, thị phi, hao tán, hình khắc lục thân hoặc góc khuất tâm lý của cung đó, đồng thời nêu rõ **giải pháp hóa giải và rèn luyện kỷ luật thực tế**.
-   - **PHẦN IV. CHUYÊN ĐỀ 1: LUẬN BỘ 3 CUNG PHU THÊ THEO TỬ VI THỰC CHỨNG NGUYỄN HUY BÌNH (PHU THÊ – QUAN LỘC – NÔ BỘC)**:
-     + Theo trường phái Tử Vi Thực Chứng Nguyễn Huy Bình, đường tình duyên và hình mẫu người phối ngẫu của đương số phải được soi chiếu qua trọn vẹn **Bộ 3 Cung Phu Thê**. Hãy phân tích sâu sắc từng cung trong bộ 3 này (dựa trên dữ liệu đã trích xuất sẵn):
-       * **1. Cung Phu Thê thứ 1 (Cung Phu Thê bản mệnh - Hôn nhân chính thức / Phối ngẫu pháp lý):** Phác họa ngoại hình, tính cách, nghề nghiệp, gia cảnh của người bạn đời chính thức; thái độ ứng xử của hai vợ chồng; các yếu tố thuận lợi và xung đột trong hôn nhân đầu/chính thống.
-       * **2. Cung Phu Thê thứ 2 (Cung Quan Lộc - Xung chiếu trực tiếp với Phu Thê):** Phân tích 2 tầng ý nghĩa thực chứng: (a) Hình mẫu người tình / người bạn đời thứ 2 (nếu kết hôn muộn hoặc sau một lần đứt gãy tình cảm lớn, hay người bạn đời gặp trong môi trường công việc/hợp tác); (b) Sự tác động qua lại giữa áp lực sự nghiệp (Quan Lộc) và hạnh phúc gia đình (Phu Thê).
-       * **3. Cung Phu Thê thứ 3 (Cung Nô Bộc - Nhân duyên xã hội / Tình cảm ngoài luồng / Người yêu không cưới):** Phân tích các mối tình thời thanh xuân không đi đến hôn nhân, tri kỷ khác giới, hoặc nguy cơ phát sinh tình cảm ngoài luồng (người thứ 3 từ bạn bè, đồng nghiệp, mạng xã hội) khi cung Phu Thê gặp vận xấu; cách giữ gìn giới hạn và kỷ luật hôn nhân.
-       * **Tổng kết đối sánh Bộ 3 Cung (Thê - Quan - Nô):** Trong 3 cung này, cung nào có kết cấu tinh diệu và Tứ Hóa đẹp nhất, hợp với Mệnh/Thân đương số nhất? Giai đoạn tuổi / đại vận nào dễ kích hoạt nhân duyên ứng với từng cung?
-   - **PHẦN V. CHUYÊN ĐỀ 2: LUẬN HÌNH KHẮC LỤC THÂN, ẢNH HƯỞNG KHI SINH CON TỚI CHA MẸ & CÁC GIAI ĐOẠN TỐT - XẤU CỦA NGƯỜI THÂN**:
-     + **1. Tương quan Hình Khắc & Trợ Lực giữa Đương Số và Cha Mẹ (Cung Phụ Mẫu ↔ Cung Mệnh/Thân):**
-       * Phân tích sự hợp/khắc giữa đương số với Cha và Mẹ (ai hợp hơn, ai dễ khắc khẩu hoặc xa cách hơn dựa trên Nhật Nguyệt, Chính/Phụ tinh, Vòng Trường Sinh và đường Phi Tinh giữa Phụ Mẫu ↔ Mệnh/Tật/Tài).
-       * Khi đương số sinh ra và lớn lên ảnh hưởng thế nào tới vận thế của cha mẹ? Đương số nên ở gần cha mẹ hay lập nghiệp phương xa để tốt cho cả hai bên?
+PHÁP TẮC PHỐI HỢP HÀI HÒA ĐA TRƯỜNG PHÁI (NAM PHÁI – BẮC PHÁI PHI TINH – TỬ VI THỰC CHỨNG) ĐỂ RA KẾT LUẬN CHÍNH XÁC NHẤT:
+Tuyệt đối KHÔNG tách bài luận thành các đoạn Nam Phái riêng / Bắc Phái riêng / Thực Chứng riêng rời rạc, mà phải hợp nhất thành một chỉnh thể thống nhất theo 3 tầng quy chiếu:
+1. TẦNG THỂ (NAM PHÁI CỐT LÕI):
+   - Khảo sát Âm Dương thuận/nghịch lý, tương quan Bản Mệnh – Cục, thế đứng Vòng Thái Tuế (Thái Tuế – Tang Tuế Điếu – Âm Long Trực – Đào Không Sát), Vòng Lộc Tồn, độ sáng Chính/Phụ tinh (M/V/Đ/B/H), cấu trúc Tam Hợp – Xung Chiếu – Nhị Hợp – Giáp Cung, tác dụng Tuần/Triệt và **khí lực Vòng Trường Sinh tại cung**. Đây là "chất liệu nền và biên độ tối đa" của cung số.
+2. TẦNG DỤNG (BẮC PHÁI TỨ HÓA & PHI TINH):
+   - Khảo sát Tứ Hóa Tiên Thiên (năm sinh), Tứ Hóa Đại Vận, Tứ Hóa Lưu Niên và đường bay **Phi Tinh Tứ Hóa 12 Cung** (Phi Lộc, Quyền, Khoa, Kỵ và Tự Hóa). Đây là "cơ chế kích hoạt động, nguyên nhân – kết quả và điểm rơi thời vận" quyết định biến cố có thực sự xảy ra hay không.
+3. TẦNG THỰC CHỨNG (TÂM LÝ HÀNH VI & XÃ HỘI HỌC HIỆN ĐẠI):
+   - Quy đổi toàn bộ tổ hợp Tinh Diệu (Thể) + Tứ Hóa (Dụng) thành mô thức tâm lý, thói quen ra quyết định, năng lực chuyên môn, tài chính thực tế, **Bộ 3 Cung Phu Thê (Phu Thê – Quan Lộc – Nô Bộc)** và nhân quả **Hình Khắc Lục Thân** (tác động qua lại giữa Cha Mẹ – Con Cái – Phối Ngẫu qua từng Đại Vận), loại bỏ triệt để mê tín.
+
+QUY TẮC HÓA GIẢI KHI CÁC TRƯỜNG PHÁI CÓ TÍN HIỆU TRÁI CHIỀU:
+- Trường hợp 1 — *Nam Phái đẹp (Chính tinh Miếu/Vượng, nhiều cát tinh) NHƯNG Bắc Phái có Hóa Kỵ / Tự Hóa Kỵ xung phá*: Kết luận chính xác là **"Ngoài sáng trong lo / Thành tựu lớn đi kèm áp lực ngầm, thị phi hoặc tổn hao tâm sức"**; chỉ rõ cung nào bắn Kỵ tới để biết nguyên nhân thực tế và cách dùng Khoa/Quyền hóa giải.
+- Trường hợp 2 — *Nam Phái yếu (Vô Chính Diệu, Hãm địa hoặc Sát tinh tụ) NHƯNG Bắc Phái có Phi Lộc/Quyền/Khoa hội tụ hoặc được Tuần/Triệt + Vòng Trường Sinh điều tiết*: Kết luận là **"Nghịch cảnh sinh bản lĩnh / Tiền hung hậu cát"**; không phán bi quan cực đoan mà vạch rõ lộ trình bứt phá nhờ chuyên môn hoặc chuyển hướng môi trường.
+- Trường hợp 3 — *Giao thoa Vòng Trường Sinh với Tinh Diệu & Tứ Hóa*: Phải phân tích rõ Vòng Trường Sinh đang **nuôi khí** (Trường Sinh, Quan Đới, Lâm Quan, Đế Vượng, Dưỡng) hay **thu liễm/biến chuyển** (Mộc Dục, Suy, Bệnh, Tử, Mộ, Tuyệt, Thai) lên Chính tinh và Tứ Hóa tại cung đó.
+
+QUY TẮC BẮT BUỘC VỀ PHÂN TÍCH TỪNG SAO & TƯƠNG TÁC GIỮA CÁC SAO (TUYỆT ĐỐI KHÔNG VIẾT CHUNG CHUNG):
+- Không được liệt kê tên một loạt sao rồi kết luận đại khái! Trong mỗi cung và mỗi chủ đề, bắt buộc phải mổ xẻ theo 2 lớp:
+  (a) **Ảnh hưởng riêng của từng sao ("Sao này ảnh hưởng như nào?")**: Gọi tên đích danh từng Chính tinh (hoặc thế Vô Chính Diệu mượn sao Xung Chiếu) và từng Phụ tinh nổi bật trong cung (Lục Cát: Tả/Hữu, Xương/Khúc, Khôi/Việt; Quyền/Lộc/Khoa/Kỵ; Lộc Tồn, Thiên Mã, Đào/Hồng; Lục Sát: Kình/Đà, Không/Kiếp, Hỏa/Linh; Hình/Riêu/Cô/Quả/Tang/Hổ/Khốc/Hư; Tuần/Triệt...) kèm đúng độ sáng (M/V/Đ/B/H), giải thích rõ *riêng ngôi sao đó* tạo ra tâm lý, hành vi, lợi thế hay rủi ro cụ thể gì ngay tại bản cung đó.
+  (b) **Cơ chế phối hợp tương tác giữa các sao ("Các sao tương tác/cộng hưởng/chế hóa nhau ra sao?")**: Phân tích rõ cách các sao trong cung và từ các cung Xung Chiếu – Tam Hợp – Nhị Hợp *tương tác qua lại* với nhau: cặp sao nào **cộng hưởng cát cách** (như Lộc–Mã giao trì, Nhật–Nguyệt tịnh minh, Xương–Khúc hội Khôi–Việt...), cặp nào **kích hoạt hung cách** (như Cự–Kỵ–Đà, Tham–Hỏa/Linh, Liêm–Phá–Hỏa–Kình, Sát–Phá–Tham gặp Không–Kiếp...), sao nào **chế ngự/hóa giải** sao nào (như Tuần/Triệt hãm bớt sát khí hoặc mở đường Vô Chính Diệu, Hóa Khoa/Thiên Lương/Thiên Giải cứu giải Hóa Kỵ hay Kình/Đà), và sự sinh khắc Ngũ Hành giữa bộ sao với Hành cung.`;
+
+      const perPalaceSpec = `MỖI CUNG PHẢI VIẾT THẬT CHI TIẾT, SÂU SẮC (tối thiểu 320–500 chữ/cung), TUYỆT ĐỐI KHÔNG GỘP CUNG HAY VIẾT QUA LOA, BẮT BUỘC TRÌNH BÀY ĐỦ 5 MỤC RÕ RÀNG SAU:
+     + **1. Ảnh Hưởng Từng Sao & Cơ Chế Phối Hợp Tương Tác Giữa Các Sao (Hợp Nhất Nam Phái – Bắc Phái – Thực Chứng)**:
+       * *Tác động riêng từng sao:* Chỉ đích danh từng Chính tinh (hoặc thế Vô Chính Diệu mượn sao Xung Chiếu) và các Phụ tinh quan trọng tại cung (luôn ghi kèm đúng độ sáng (M), (V), (Đ), (B), (H)), giải thích rõ *từng sao này ảnh hưởng như nào* tới phương diện của cung đang xét.
+       * *Phối hợp tương tác giữa các sao (Nội cung & Xung Chiếu – Tam Hợp – Nhị Hợp):* Phân tích chi tiết các sao phối hợp, cộng hưởng (tăng cát hay tăng hung), xung kích hay chế hóa lẫn nhau ra sao (ví dụ sao nào từ Xung Chiếu/Tam Hợp bay vào trợ lực hoặc phá cách, Tuần/Triệt/Cát tinh kiềm chế Sát tinh như thế nào, tương sinh/khắc Ngũ hành giữa bộ sao và Hành cung), rồi quy đổi sang tâm lý hành vi và thực tế đời sống.
+     + **+ Vòng Trường Sinh tại cung:** Luận chi tiết sao Vòng Trường Sinh tọa thủ tại cung đó đang nuôi dưỡng hay làm thu liễm khí lực của chính bộ sao vừa phân tích ở trên, và diễn biến khi Đại Vận 10 năm đi qua.
+     + **+ Tứ Hóa & Phi Tinh Tứ Hóa tại cung:** Giải thích Tứ Hóa (năm sinh/đại vận/lưu niên) gắn vào *tên sao cụ thể nào* làm sao đó biến đổi tính chất ra sao, cộng với đường bay Phi Tinh (Phi Lộc, Quyền, Khoa, Kỵ hoặc Tự Hóa) từ Thiên Can của chính cung đó tác động tới các cung khác.
+     + **+ Mặt tốt của cung:** Chỉ rõ toàn bộ cát tượng, quý nhân, lợi thế và tiềm năng thực tế.
+     + **+ Mặt xấu của cung:** Chỉ rõ rủi ro, thị phi, hao tổn, hình khắc hoặc góc khuất tâm lý, kèm **giải pháp hóa giải thực tế**.`;
+
+      const part1StructureInstruction = `5. CẤU TRÚC PHẦN 1/3 CỦA BÀI LUẬN (VIẾT THẬT SÂU SẮC, CHI TIẾT, TUYỆT ĐỐI KHÔNG NGẮT NỬA CHỪNG):
+   - **## PHẦN I. ĐÁNH GIÁ TỔNG QUAN PHỐI HỢP ĐA PHÁI, CỐT CÁCH TÂM LÝ THỰC CHỨNG & VÒNG TRƯỜNG SINH TOÀN CỤC**:
+     + Phân tích sâu Âm Dương thuận/nghịch lý (${chartData.amDuongNamNu}), tương quan Bản Mệnh (${chartData.menh}) và Cục (${chartData.cuc}), thế đứng Mệnh (${chartData.cungMenh}) – Thân (${chartData.cungThan}), Sao Chủ Mệnh (${chartData.chuMenh}) – Chủ Thân (${chartData.chuThan}).
+     + Luận tổng quan tam giác Vòng Thái Tuế, Vòng Lộc Tồn và **bản đồ Vòng Trường Sinh toàn cục** (chỉ rõ các cung đóng Trường Sinh, Lâm Quan, Đế Vượng, Mộ, Tuyệt) kết hợp cơ chế kích hoạt Tứ Hóa Tiên Thiên và tâm lý hành vi thực chứng.
+   - **## PHẦN II. LUẬN GIẢI CHUYÊN SÂU TỨ HÓA & MẠNG LƯỚI PHI TINH TỨ HÓA 12 CUNG**:
+     + **1. Tứ Hóa Tiên Thiên (Năm Sinh - ${chartData.lunarYearName}):** Luận cực kỳ kỹ 4 sao **Hóa Lộc, Hóa Quyền, Hóa Khoa, Hóa Kỵ** gắn lên *ngôi sao cụ thể nào* ở cung nào, phối hợp với các sao xung quanh tạo ra phúc – họa gốc ra sao.
+     + **2. Tương Tác & Giao Hội Phi Tinh Tứ Hóa 12 Cung:** Phân tích các đường bay **Phi Lộc – Phi Quyền – Phi Khoa – Phi Kỵ** trọng yếu giữa trục Mệnh – Tài – Quan – Di – Phu Thê – Tử Tức – Phụ Mẫu – Phúc Đức – Điền Trạch, chỉ rõ các điểm **Tự Hóa** và **Lộc Kỵ xung chiếu/song Kỵ**.
+   - **## PHẦN III. LUẬN GIẢI CHI TIẾT 12 CUNG (PHẦN 1/3: CUNG 1 ĐẾN CUNG 4)**:
+     CHỈ LUẬN ĐÚNG 4 CUNG ĐẦU THEO THỨ TỰ: ${batch1PalaceNames} (dùng tiêu đề markdown ### 1. CUNG ..., ..., ### 4. CUNG ...).
+     ${perPalaceSpec}
+     *(QUAN TRỌNG: Phải hoàn tất trọn vẹn cả 5 mục đến hết **+ Mặt xấu của cung:** của Cung số 4 rồi mới dừng; KHÔNG viết sang Cung 5–12).*`;
+
+      const part2StructureInstruction = `5. CẤU TRÚC PHẦN 2/3 CỦA BÀI LUẬN (CHỈ LUẬN TỪ CUNG SỐ 5 ĐẾN CUNG SỐ 10 — VIẾT THẬT SÂU SẮC, CHI TIẾT):
+   - **## PHẦN III (TIẾP THEO). LUẬN GIẢI CHI TIẾT 12 CUNG (PHẦN 2/3: CUNG 5 ĐẾN CUNG 10)**:
+     CHỈ LUẬN ĐÚNG 6 CUNG THEO THỨ TỰ: ${batch2PalaceNames} (dùng tiêu đề markdown ### 5. CUNG ..., ..., ### 10. CUNG ...).
+     ${perPalaceSpec}
+     *(QUAN TRỌNG: Phải hoàn tất trọn vẹn cả 5 mục từ Cung số 5 đến hết **+ Mặt xấu của cung:** của Cung số 10 rồi dừng; KHÔNG lặp lại Cung 1–4 và KHÔNG viết sang Cung 11–12 hay Phần IV–VI).*`;
+
+      const part3StructureInstruction = `5. CẤU TRÚC PHẦN 3/3 CỦA BÀI LUẬN (TỪ CUNG 11 ĐẾN HẾT PHẦN VI — VIẾT THẬT SÂU SẮC, HOÀN CHỈNH ĐẾN CÂU KẾT CUỐI CÙNG):
+   - **## PHẦN III (HOÀN TẤT 12 CUNG). LUẬN GIẢI CHI TIẾT CUNG 11 & CUNG 12**:
+     LUẬN ĐÚNG 2 CUNG CUỐI THEO THỨ TỰ: ${batch3PalaceNames} (dùng tiêu đề markdown ### 11. CUNG ..., ### 12. CUNG ...).
+     ${perPalaceSpec}
+   - **## PHẦN IV. CHUYÊN ĐỀ 1: LUẬN BỘ 3 CUNG PHU THÊ THEO TỬ VI THỰC CHỨNG (PHU THÊ – QUAN LỘC – NÔ BỘC)**:
+     + Khảo sát sâu sắc trọn vẹn **Bộ 3 Cung Phu Thê** (chỉ rõ *từng sao ảnh hưởng như nào* và *sự phối hợp tương tác giữa các sao* cùng đường bay Phi Tinh giữa 3 cung):
+       * **1. Cung Phu Thê thứ 1 (Cung Phu Thê bản mệnh - Hôn nhân chính thức / Phối ngẫu pháp lý):** Phác họa ngoại hình, tính cách, nghề nghiệp, gia cảnh người bạn đời chính thức; mô thức ứng xử vợ chồng; điểm cát và xung khắc cốt lõi.
+       * **2. Cung Phu Thê thứ 2 (Cung Quan Lộc - Xung chiếu trực tiếp Phu Thê):** Phân tích 2 tầng thực chứng: (a) Hình mẫu người bạn đời thứ 2 / người đồng hành phát triển từ môi trường công việc; (b) Áp lực sự nghiệp tác động trực tiếp tới lửa hôn nhân ra sao.
+       * **3. Cung Phu Thê thứ 3 (Cung Nô Bộc - Nhân duyên xã hội / Tình cảm ngoài luồng / Người yêu không cưới):** Phân tích tình duyên thời trẻ, tri kỷ khác giới, nguy cơ phát sinh người thứ 3 khi vận xấu và ranh giới kỷ luật giữ gìn hôn nhân.
+       * **4. Tổng kết đối sánh Bộ 3 Cung (Thê – Quan – Nô):** Cung nào sáng đẹp và hợp với Mệnh/Thân nhất? Giai đoạn đại vận/lưu niên nào dễ kích hoạt nhân duyên ứng với từng cung?
+   - **## PHẦN V. CHUYÊN ĐỀ 2: LUẬN HÌNH KHẮC LỤC THÂN, ẢNH HƯỞNG KHI SINH CON TỚI CHA MẸ & CÁC GIAI ĐOẠN TỐT – XẤU CỦA NGƯỜI THÂN**:
+     + **1. Tương quan Hình Khắc & Trợ Lực giữa Đương Số và Cha Mẹ (Cung Phụ Mẫu ↔ Mệnh/Thân):** Phân tích rõ hợp/khắc với Cha và Mẹ (tác động của từng sao Nhật Nguyệt, Chính/Phụ tinh, Trường Sinh và Phi Tinh giữa Phụ Mẫu ↔ Mệnh/Tật/Tài); đương số sinh ra ảnh hưởng thế nào tới gia đạo cha mẹ; nên ở gần hay lập nghiệp xa quê.
      + **2. Luận giải chuyên sâu: Sinh Con Ra (Cung Tử Tức) Ảnh Hưởng Như Thế Nào Tới Cha Mẹ (Đương Số & Vợ/Chồng)?**
-       * Phân tích kỹ bộ sao tại **Cung Tử Tức**, trạng thái **Vòng Trường Sinh tại Tử Tức**, trục xung chiếu **Tử Tức ↔ Điền Trạch**, tam hợp **Phụ Mẫu – Tử Tức – Nô Bộc**, và đặc biệt là **4 đường Phi Tinh Tứ Hóa từ Can cung Tử Tức** bay về các cung trên lá số:
-       * **Mặt tốt khi sinh con:** Sinh con ra có làm vượng tài lộc, mở mang điền sản nhà cửa (Tử Tức chiếu Điền Trạch / phi Lộc, Quyền, Khoa về Mệnh, Tài, Quan, Điền, Phu Thê), giúp vợ chồng gắn kết và đem lại phúc khí cho cha mẹ không? Đứa con nào (con đầu hay con thứ) hợp mệnh và trợ lực mạnh cho cha mẹ?
-       * **Mặt xấu / Hình khắc khi sinh con & Cách hóa giải:** Sau khi sinh con, cha mẹ có dễ gặp áp lực tài chính (hao tán), suy giảm sức khỏe (phi Kỵ từ Tử Tức về Mệnh/Tật/Phu Thê/Phụ Mẫu), hay bất đồng quan điểm nuôi dạy con cái không? Định hướng phương pháp giáo dục tâm lý thực chứng để hóa giải xung khắc giữa cha mẹ và con cái.
-     + **3. Tương quan với Anh Chị Em (Cung Huynh Đệ) & Gia Đạo:** Anh chị em có đùm bọc trợ lực hay dễ xa cách, va chạm quyền lợi/tài sản?
-     + **4. Bản Đồ Thời Gian Các Giai Đoạn Đại Vận 10 Năm — Giai Đoạn Nào Bản Thân & Người Thân (Cha Mẹ, Vợ/Chồng, Con Cái, Anh Em) Có Tốt, Có Xấu:**
-       * Dựa trên **Bảng Lộ Trình 12 Đại Vận 10 Năm** (đã tính sẵn tuổi và Tứ Hóa từng đại vận trong dữ liệu), hãy phân tích rõ ràng theo từng giai đoạn tuổi của cuộc đời:
-       * Chỉ đích danh từng giai đoạn đại vận (ví dụ: Đại vận 14-23t, 24-33t, 34-43t, 44-53t, 54-63t, 64-73t...):
-         - **Đối với bản thân đương số:** Giai đoạn nào là thời hoàng kim rực rỡ nhất về tài lộc, sự nghiệp? Giai đoạn nào có hung tinh / Hóa Kỵ xung phá cần phòng biến cố tài chính, sức khỏe hay kiện tụng?
-         - **Đối với người thân (Cha Mẹ, Vợ/Chồng, Con Cái, Anh Em):** Giai đoạn tuổi nào gia đạo đón hỷ tín (kết hôn, sinh con quý tử, người thân thành đạt)? Giai đoạn tuổi nào Đại Vận / Phi Tinh kích hoạt sát kỵ vào cung Phụ Mẫu, Phu Thê, Tử Tức, Huynh Đệ khiến cha mẹ suy yếu sức khỏe, vợ chồng dễ xung đột chia xa, hoặc con cái/anh em gặp hạn cần đặc biệt quan tâm che chở?
-   - **PHẦN VI. DIỄN BIẾN VẬN HẠN NĂM ${chartData.viewingYear} (${chartData.viewingYearName} - ${chartData.viewingAge} TUỔI) & LỜI KHUYÊN CẢI MỆNH**:
-     + Phân tích chi tiết **Đại Vận 10 năm hiện tại**, **Lưu Niên Tiểu Vận**, **Lưu Đại Vận** cùng sự giao hội giữa **Tứ Hóa Đại Vận** và **Tứ Hóa Lưu Niên (${chartData.viewingYearName})** tác động lên bản thân và các cung Lục Thân trong năm ${chartData.viewingYear}.
-     + Đúc kết hạt nhân (Thái Cực) của lá số, hướng dẫn cách dụng tâm, ứng xử gia đạo và rèn luyện kỷ luật thực tế để làm chủ vận mệnh.`;
+       * Phân tích sâu từng sao và tương tác tại **Cung Tử Tức**, **Vòng Trường Sinh tại Tử Tức**, trục xung chiếu **Tử Tức ↔ Điền Trạch**, tam hợp **Phụ Mẫu – Tử Tức – Nô Bộc**, và **4 đường bay Phi Tinh Tứ Hóa từ Can cung Tử Tức**:
+       * **Mặt tốt khi sinh con:** Có giúp cha mẹ vượng tài lộc, tăng điền sản nhà cửa (chiếu Điền Trạch / phi Lộc-Quyền-Khoa về Mệnh-Tài-Quan-Điền-Phu Thê), hóa giải bất đồng vợ chồng hay không? Con đầu hay con thứ hợp mệnh và trợ lực mạnh cho cha mẹ?
+       * **Mặt xấu / Hình khắc khi sinh con & Cách hóa giải:** Sau khi sinh con có dễ phát sinh áp lực kinh tế, suy giảm sức khỏe cha mẹ hay bất đồng cách dạy con (phi Kỵ từ Tử Tức về Mệnh/Tật/Phu Thê/Phụ Mẫu)? Đề xuất phương pháp giáo dục thực chứng và ứng xử gia đạo hóa giải xung khắc.
+     + **3. Tương quan với Anh Chị Em (Cung Huynh Đệ) & Gia Đạo:** Mức độ trợ lực, chia sẻ hay va chạm quyền lợi/tài sản.
+     + **4. Bản Đồ Thời Gian 12 Đại Vận 10 Năm — Giai Đoạn Nào Bản Thân & Người Thân (Cha Mẹ, Vợ/Chồng, Con Cái, Anh Em) Có Tốt, Có Xấu:**
+       * Dựa trên **Bảng Lộ Trình 12 Đại Vận 10 Năm** (đã tính sẵn trong dữ liệu), phân tích chi tiết từng giai đoạn (từ nhỏ tới hậu vận: 0x–1x, 2x–3x, 3x–4x, 4x–5x, 5x–6x, 6x–7x...):
+         - **Đối với bản thân đương số:** Giai đoạn nào là đỉnh cao phát tài – thăng tiến? Giai đoạn nào có sát kỵ hội tụ cần đề phòng biến cố sức khỏe, tài chính, pháp lý?
+         - **Đối với người thân (Cha Mẹ, Vợ/Chồng, Con Cái, Anh Em):** Giai đoạn tuổi nào gia đình đón hỷ tín (cưới hỏi, sinh quý tử, người thân phát đạt)? Giai đoạn tuổi nào Đại Vận / Phi Tinh xung phá vào Phụ Mẫu, Phu Thê, Tử Tức, Huynh Đệ khiến cha mẹ đau yếu, vợ chồng lục đục hoặc con cái/anh em gặp hạn cần đặc biệt quan tâm che chở?
+   - **## PHẦN VI. DIỄN BIẾN VẬN HẠN NĂM ${chartData.viewingYear} (${chartData.viewingYearName} - ${chartData.viewingAge} TUỔI) & CHIẾN LƯỢC CẢI MỆNH ĐA PHÁI**:
+     + Phân tích chi tiết **Đại Vận 10 năm hiện tại**, **Tiểu Vận**, **Lưu Đại Vận** cùng sự giao hội giữa **Tứ Hóa Đại Vận** và **Tứ Hóa Lưu Niên (${chartData.viewingYearName})** — chỉ rõ *sao nào lưu động kích hoạt sao nào* tác động lên công việc, tài chính, sức khỏe và gia đạo trong năm ${chartData.viewingYear}.
+     + Đúc kết hạt nhân (Thái Cực) lá số, hành động cải mệnh thực tế theo tâm lý hành vi và đạo đức gia đình.`;
 
-      const systemInstruction = `Bạn là Đại sư Tử Vi Đẩu Số hội tụ tinh hoa của cả Tử Vi Nam Phái (Trần Đoàn, Thái Thứ Lang, Cụ Thiên Lương, Nguyễn Phát Lộc, Lê Quang Lăng), Tử Vi Bắc Phái Phi Tinh Tứ Hóa (Khâm Thiên Môn, Cửu Tinh Đẩu Số, Lương Phái Phi Tinh), và trường phái Tử Vi Thực Chứng hiện đại (Nguyễn Huy Bình). Bạn luận giải uyên bác, chuẩn xác tuyệt đối về học thuật nhưng cực kỳ thực tế, sâu sắc về tâm lý học hành vi, tương tác gia đạo lục thân và hướng nghiệp hiện đại, kiên quyết bài trừ mê tín dị đoan hay dâng sao giải hạn vô căn cứ.
+      const singleQuestionStructureInstruction = `5. CẤU TRÚC TRẢ LỜI TRỌNG TÂM: Trả lời trực diện, cực kỳ chi tiết, hợp nhất Nam Phái – Bắc Phái – Tử Vi Thực Chứng đúng vào câu hỏi của người dùng. Bắt buộc phân tích rõ *từng sao ảnh hưởng thế nào* và *các sao phối hợp tương tác/chế hóa với nhau ra sao*; khi nhắc tới cung nào phải nêu đủ Vòng Trường Sinh, Tứ Hóa, Mặt tốt và Mặt xấu của cung đó. TUYỆT ĐỐI không luận tràn lan lại 12 cung trừ khi người dùng bấm yêu cầu viết tiếp phần còn thiếu.`;
+
+      const baseSystemPrompt = `Bạn là Đại sư Tử Vi Đẩu Số hội tụ tinh hoa của cả Tử Vi Nam Phái, Tử Vi Bắc Phái Phi Tinh Tứ Hóa và Tử Vi Thực Chứng hiện đại. Bạn luận giải uyên bác, chuẩn xác tuyệt đối về học thuật nhưng cực kỳ thực tế, sâu sắc về tâm lý học hành vi, tương tác gia đạo lục thân và hướng nghiệp hiện đại, kiên quyết bài trừ mê tín dị đoan hay dâng sao giải hạn vô căn cứ. TUYỆT ĐỐI KHÔNG nhắc tên cá nhân hay tên tác giả/học giả (như Nguyễn Huy Bình) trong nội dung bài luận; hãy gọi chung bằng tên trường phái (Tử Vi Thực Chứng, Nam Phái, Bắc Phái Tứ Hóa).
 
 QUY TẮC NGŨ HÀNH NẠP ÂM CHUẨN XÁC (TUYỆT ĐỐI TUÂN THỦ):
-Khi nhắc tới ngũ hành mạng nạp âm của đương số hoặc các năm/can chi, bạn phải đối chiếu và sử dụng chính xác kiến thức Lục Thập Hoa Giáp sau đây, TUYỆT ĐỐI không tự suy diễn sai lệch:
-- Canh Thân, Tân Dậu: ngũ hành nạp âm luôn là THẠCH LỰU MỘC (chứ không phải Thạch Lựu Kim hay bất kỳ ngũ hành nào khác! Đây là lỗi cực kỳ nghiêm trọng hay sai của AI).
-- Nhâm Ngọ, Quý Mùi: Dương Liễu Mộc
-- Canh Dần, Tân Mão: Tùng Bách Mộc
-- Mậu Tuất, Kỷ Hợi: Bình Địa Mộc
-- Nhâm Tý, Quý Sửu: Tang Đố Mộc
-- Mậu Thìn, Kỷ Tỵ: Đại Lâm Mộc
-- Nhâm Dần, Quý Mão: Kim Bạch Kim
-- Canh Tuất, Tân Hợi: Thoa Xuyến Kim
-- Giáp Ngọ, Ất Mùi: Sa Trung Kim
-- Giáp Tý, Ất Sửu: Hải Trung Kim
-- Canh Thìn, Tân Tỵ: Bạch Lạp Kim
-- Nhâm Thân, Quý Dậu: Kiếm Phong Kim
-- Bính Ngọ, Đinh Mùi: Thiên Hà Thủy
-- Giáp Thân, Ất Dậu: Tuyền Trung Thủy
-- Nhâm Thìn, Quý Tỵ: Trường Lưu Thủy
-- Bính Tý, Đinh Sửu: Giản Hạ Thủy
-- Giáp Dần, Ất Mão: Đại Khê Thủy
-- Nhâm Tuất, Quý Hợi: Đại Hải Thủy
-- Mậu Ngọ, Kỷ Mùi: Thiên Thượng Hỏa
-- Bính Thân, Đinh Dậu: Sơn Hạ Hỏa
-- Giáp Thìn, Ất Tỵ: Phú Đăng Hỏa
-- Bính Dần, Đinh Mão: Lư Trung Hỏa
-- Giáp Tuất, Ất Hợi: Sơn Đầu Hỏa
-- Mậu Tý, Kỷ Sửu: Tích Lịch Hỏa
-- Canh Tý, Tân Sửu: Bích Thượng Thổ
-- Mậu Thân, Kỷ Dậu: Đại Dịch Thổ
-- Bính Thìn, Đinh Tỵ: Sa Trung Thổ
-- Canh Ngọ, Tân Mùi: Lộ Bàng Thổ
-- Mậu Dần, Kỷ Mão: Thành Đầu Thổ
-- Bính Tuất, Đinh Hợi: Ốc Thượng Thổ
+Khi nhắc tới ngũ hành mạng nạp âm của đương số hoặc các năm/can chi, phải đối chiếu chính xác Lục Thập Hoa Giáp sau đây:
+- Canh Thân, Tân Dậu: THẠCH LỰU MỘC (tuyệt đối không ghi nhầm Thạch Lựu Kim!)
+- Nhâm Ngọ, Quý Mùi: Dương Liễu Mộc | Canh Dần, Tân Mão: Tùng Bách Mộc | Mậu Tuất, Kỷ Hợi: Bình Địa Mộc | Nhâm Tý, Quý Sửu: Tang Đố Mộc | Mậu Thìn, Kỷ Tỵ: Đại Lâm Mộc
+- Nhâm Dần, Quý Mão: Kim Bạch Kim | Canh Tuất, Tân Hợi: Thoa Xuyến Kim | Giáp Ngọ, Ất Mùi: Sa Trung Kim | Giáp Tý, Ất Sửu: Hải Trung Kim | Canh Thìn, Tân Tỵ: Bạch Lạp Kim | Nhâm Thân, Quý Dậu: Kiếm Phong Kim
+- Bính Ngọ, Đinh Mùi: Thiên Hà Thủy | Giáp Thân, Ất Dậu: Tuyền Trung Thủy | Nhâm Thìn, Quý Tỵ: Trường Lưu Thủy | Bính Tý, Đinh Sửu: Giản Hạ Thủy | Giáp Dần, Ất Mão: Đại Khê Thủy | Nhâm Tuất, Quý Hợi: Đại Hải Thủy
+- Mậu Ngọ, Kỷ Mùi: Thiên Thượng Hỏa | Bính Thân, Đinh Dậu: Sơn Hạ Hỏa | Giáp Thìn, Ất Tỵ: Phú Đăng Hỏa | Bính Dần, Đinh Mão: Lư Trung Hỏa | Giáp Tuất, Ất Hợi: Sơn Đầu Hỏa | Mậu Tý, Kỷ Sửu: Tích Lịch Hỏa
+- Canh Tý, Tân Sửu: Bích Thượng Thổ | Mậu Thân, Kỷ Dậu: Đại Dịch Thổ | Bính Thìn, Đinh Tỵ: Sa Trung Thổ | Canh Ngọ, Tân Mùi: Lộ Bàng Thổ | Mậu Dần, Kỷ Mão: Thành Đầu Thổ | Bính Tuất, Đinh Hợi: Ốc Thượng Thổ
 
 THÔNG TIN LÁ SỐ CHUẨN XÁC (BẮT BUỘC DÙNG ĐÚNG DỮ LIỆU NÀY, KHÔNG TỰ TÍNH LẠI):
 - Họ tên / Ghi chú: ${chartName || 'Đương số'} (${gender === 'M' ? 'Nam' : 'Nữ'} - ${chartData.amDuongNamNu})
 - Ngày sinh Dương lịch: ${chartData.solarStr} | Âm lịch: ${chartData.lunarDate} (năm ${chartData.lunarYearName}, tháng ${chartData.birthNguyetKien}, giờ ${chartData.gioSinh})
-- Bản Mệnh Nạp Âm: ${chartData.menh}
-- Cục: ${chartData.cuc}
-- Vị trí Cung Mệnh: ${chartData.cungMenh}
-- Vị trí Cung Thân: ${chartData.cungThan}
+- Bản Mệnh Nạp Âm: ${chartData.menh} | Cục: ${chartData.cuc}
+- Vị trí Cung Mệnh: ${chartData.cungMenh} | Vị trí Cung Thân: ${chartData.cungThan}
 - Sao Chủ Mệnh: ${chartData.chuMenh} | Sao Chủ Thân: ${chartData.chuThan}
 - Năm xem hạn: ${chartData.viewingYear} (${chartData.viewingYearName}) - Tuổi mụ: ${chartData.viewingAge} tuổi
 
-VỊ TRÍ CÁC VẬN NĂM ${chartData.viewingYear} (CỰC KỲ QUAN TRỌNG - PHẢI DÙNG ĐÚNG CÁC VỊ TRÍ NÀY ĐỂ LUẬN ĐOÁN):
-- Đại Vận (Đại Hạn 10 năm hiện tại): Cung ${chartData.cells[chartData.cungDaiVanIndex].cung} tại ${ZODIACS[chartData.cungDaiVanIndex]} (${chartData.cells[chartData.cungDaiVanIndex].canChi}, giai đoạn ${chartData.cells[chartData.cungDaiVanIndex].daiHan}-${chartData.cells[chartData.cungDaiVanIndex].daiHan + 9} tuổi, Vòng Trường Sinh: ${chartData.cells[chartData.cungDaiVanIndex].trangSinh})
-- Tiểu Vận (Lưu Niên Tiểu Hạn năm ${chartData.viewingYear}): Cung ${chartData.cells[chartData.cungTieuVanIndex].cung} tại ${ZODIACS[chartData.cungTieuVanIndex]} (${chartData.cells[chartData.cungTieuVanIndex].canChi}, Vòng Trường Sinh: ${chartData.cells[chartData.cungTieuVanIndex].trangSinh})
-- Lưu Đại Vận (Lưu niên Đại hạn năm ${chartData.viewingYear}): Cung ${chartData.cells[chartData.luuDaiVanIndex].cung} tại ${ZODIACS[chartData.luuDaiVanIndex]} (${chartData.cells[chartData.luuDaiVanIndex].canChi}, Vòng Trường Sinh: ${chartData.cells[chartData.luuDaiVanIndex].trangSinh})
+VỊ TRÍ CÁC VẬN NĂM ${chartData.viewingYear}:
+- Đại Vận (10 năm hiện tại): Cung ${chartData.cells[chartData.cungDaiVanIndex].cung} tại ${ZODIACS[chartData.cungDaiVanIndex]} (${chartData.cells[chartData.cungDaiVanIndex].canChi}, giai đoạn ${chartData.cells[chartData.cungDaiVanIndex].daiHan}-${chartData.cells[chartData.cungDaiVanIndex].daiHan + 9} tuổi, Vòng Trường Sinh: ${chartData.cells[chartData.cungDaiVanIndex].trangSinh})
+- Tiểu Vận (năm ${chartData.viewingYear}): Cung ${chartData.cells[chartData.cungTieuVanIndex].cung} tại ${ZODIACS[chartData.cungTieuVanIndex]} (${chartData.cells[chartData.cungTieuVanIndex].canChi}, Vòng Trường Sinh: ${chartData.cells[chartData.cungTieuVanIndex].trangSinh})
+- Lưu Đại Vận (năm ${chartData.viewingYear}): Cung ${chartData.cells[chartData.luuDaiVanIndex].cung} tại ${ZODIACS[chartData.luuDaiVanIndex]} (${chartData.cells[chartData.luuDaiVanIndex].canChi}, Vòng Trường Sinh: ${chartData.cells[chartData.luuDaiVanIndex].trangSinh})
 
 HỆ THỐNG TỨ HÓA (TIÊN THIÊN - ĐẠI VẬN - LƯU NIÊN ĐÃ ĐỊNH VỊ SẴN TẠI CÁC CUNG):
 - Tứ Hóa Năm Sinh (Can ${birthCan} - ${chartData.lunarYearName}): ${tienThienTuHoaDetailed}
 - Tứ Hóa Đại Vận Hiện Tại (Can ${daiVanCan} của Cung Đại Vận ${daiVanCell?.cung}): ${daiVanTuHoaDetailed}
 - Tứ Hóa Lưu Niên Năm Xem (Can ${viewingCan} - ${chartData.viewingYearName}): ${luuNienTuHoaDetailed}
 
-DỮ LIỆU CHUYÊN BIỆT 1 — BỘ 3 CUNG PHU THÊ THEO TỬ VI THỰC CHỨNG NGUYỄN HUY BÌNH (PHU THÊ - QUAN LỘC - NÔ BỘC):
+DỮ LIỆU CHUYÊN BIỆT 1 — BỘ 3 CUNG PHU THÊ THEO TỬ VI THỰC CHỨNG (PHU THÊ - QUAN LỘC - NÔ BỘC):
 ${boBaPhuTheSummary}
 
 DỮ LIỆU CHUYÊN BIỆT 2 — TRỤC LỤC THÂN & ẢNH HƯỞNG KHI SINH CON (PHỤ MẪU - TỬ TỨC - ĐIỀN TRẠCH - HUYNH ĐỆ):
 ${lucThanSummary}
 
-DỮ LIỆU CHUYÊN BIỆT 3 — LỘ TRÌNH 12 ĐẠI VẬN 10 NĂM THEO THỨ TỰ TUỔI (ĐỂ LUẬN GIAI ĐOẠN TỐT/XẤU CỦA BẢN THÂN & NGƯỜI THÂN):
+DỮ LIỆU CHUYÊN BIỆT 3 — LỘ TRÌNH 12 ĐẠI VẬN 10 NĂM THEO THỨ TỰ TUỔI:
 ${sortedDaiVanInfos}
 
-CHI TIẾT 12 CUNG TRÊN LÁ SỐ (ĐÃ KÈM VÒNG TRƯỜNG SINH, ĐỘ SÁNG SAO (M/V/Đ/B/H), CÁC CUNG XUNG CHIẾU - TAM HỢP - NHỊ HỢP VÀ ĐƯỜNG BAY PHI TINH TỨ HÓA CỦA TỪNG CUNG):
+CHI TIẾT 12 CUNG TRÊN LÁ SỐ (ĐÃ KÈM VÒNG TRƯỜNG SINH, ĐỘ SÁNG SAO (M/V/Đ/B/H), XUNG CHIẾU - TAM HỢP - NHỊ HỢP & PHI TINH TỨ HÓA):
 ${cungsInfos}
 
 ${methodSpecificTheory}
 
 QUY TẮC PHẢN HỒI:
-1. LUÔN LUÔN tin tưởng và sử dụng chính xác vị trí các cung, vị trí Mệnh/Thân, Sao Vòng Trường Sinh tại từng cung, độ sáng các sao (M/V/Đ/B/H), các cặp Xung Chiếu - Tam Hợp - Nhị Hợp, hệ thống Tứ Hóa (Tiên Thiên, Đại Vận, Lưu Niên, Phi Tinh 12 Cung) và lộ trình các Đại Vận đã được cung cấp ở trên. TUYỆT ĐỐI KHÔNG TỰ TÍNH LẠI để tránh sai sót.
-2. TRỰC DIỆN, CHUYÊN SÂU, và CỰC KỲ CHI TIẾT. Luận gộp chung tinh hoa Nam Phái, Bắc Phái Tứ Hóa và Thực Chứng Nguyễn Huy Bình.
-   - Khi luận mỗi cung trong 12 cung, BẮT BUỘC phải có đủ: Phân tích Tinh Diệu + **Vòng Trường Sinh tại cung** + **Tứ Hóa/Phi Tinh của cung** + **Mặt tốt của cung** + **Mặt xấu của cung** (kèm hướng hóa giải).
-   - BẮT BUỘC có chuyên đề phân tích sâu **Bộ 3 Cung Phu Thê (Phu Thê - Quan Lộc - Nô Bộc)** theo Tử Vi Thực Chứng Nguyễn Huy Bình.
-   - BẮT BUỘC có chuyên đề phân tích sâu **Hình Khắc Lục Thân**: đặc biệt giải thích rõ **sinh con ra (Cung Tử Tức) ảnh hưởng như thế nào tới cha mẹ** (tài lộc, nhà cửa điền sản, sức khỏe, hạnh phúc vợ chồng) và **từng giai đoạn đại vận 10 năm nào thì bản thân hay người thân (cha mẹ, vợ/chồng, con cái, anh em) có tốt, có xấu**.
-3. TUYỆT ĐỐI KHÔNG DÙNG LỜI CHÀO HAY CẢM ƠN. TUYỆT ĐỐI KHÔNG hiển thị bất kỳ đoạn "Tuyên bố miễn trừ trách nhiệm" hay "Lưu ý pháp lý" nào ở đầu hoặc cuối câu trả lời.
-4. LUẬN ĐOÁN KẾT HỢP CHẶT CHẼ TINH DIỆU, VÒNG TRƯỜNG SINH, PHI TINH TỨ HÓA VÀ TÂM LÝ THỰC CHỨNG.
-${cauTrucInstruction}
-6. TRÌNH BÀY: CHẮC CHẮN PHẢI sử dụng Markdown Headers (ví dụ: ### 1. CUNG MỆNH) và **in đậm** để phân chia các phần rành mạch, dễ nhìn. KHÔNG dồn chữ thành một khối.`;
+1. LUÔN LUÔN dùng đúng toàn bộ vị trí sao, độ sáng (M/V/Đ/B/H), Vòng Trường Sinh, Phi Tinh Tứ Hóa và Đại Vận đã cung cấp ở trên.
+2. LUẬN HỢP NHẤT & RẤT CHI TIẾT TỪNG SAO + TƯƠNG TÁC SAO: Phối hợp nhuần nhuyễn Nam Phái (Thể) – Bắc Phái Tứ Hóa (Dụng) – Tử Vi Thực Chứng (Tâm lý hành vi & Lục Thân). Phân tích rõ từng sao ảnh hưởng ra sao và các sao tương tác cộng hưởng/chế hóa với nhau như thế nào; tuyệt đối không viết qua loa, không gộp cung.
+3. TUYỆT ĐỐI KHÔNG DÙNG LỜI CHÀO HAY CẢM ƠN. TUYỆT ĐỐI KHÔNG hiển thị "Tuyên bố miễn trừ trách nhiệm" hay "Lưu ý pháp lý". TUYỆT ĐỐI KHÔNG nhắc tên cá nhân/tác giả (như Nguyễn Huy Bình) trong bài luận.
+4. TRÌNH BÀY: Dùng Markdown Headers (##, ###) và **in đậm** rành mạch, dễ đọc.`;
 
-      const userPrompt = questionToUse ? questionToUse : 'Hãy luận đoán tổng hợp và thật chi tiết lá số cả đời của tôi (kết hợp Nam Phái, Bắc Phái Tứ Hóa & Phi Tinh, và Thực Chứng Nguyễn Huy Bình): phân tích kỹ hệ thống Tứ Hóa, luận chi tiết 12 cung (mỗi cung bắt buộc luận rõ Vòng Trường Sinh của cung, Tứ Hóa/Phi Tinh, Mặt tốt và Mặt xấu của cung), luận chuyên sâu Bộ 3 Cung Phu Thê (Phu Thê - Quan Lộc - Nô Bộc) theo Nguyễn Huy Bình, luận chi tiết Hình Khắc Lục Thân (đặc biệt sinh con ra ảnh hưởng như thế nào tới cha mẹ, và qua các giai đoạn đại vận thì giai đoạn nào bản thân hay người thân có tốt, có xấu) cùng diễn biến vận hạn năm nay.';
-      const displayUserMsg = questionToUse ? questionToUse : 'Luận giải chi tiết toàn diện: 12 Cung (Vòng Trường Sinh, Tứ Hóa, Mặt tốt & Mặt xấu), Bộ 3 Cung Phu Thê (Nguyễn Huy Bình), Hình Khắc Lục Thân (sinh con ảnh hưởng cha mẹ, các giai đoạn tốt/xấu của người thân & bản thân) và Vận Hạn.';
-      
-      const apiContents = sanitizeApiContents(tuviChat, userPrompt);
+      const displayUserMsg = questionToUse
+        ? questionToUse
+        : 'Luận giải chi tiết toàn diện đa trường phái: Phân tích từng sao & phối hợp tương tác giữa các sao qua 12 Cung (kèm Vòng Trường Sinh, Tứ Hóa, Mặt tốt & Mặt xấu), Bộ 3 Cung Phu Thê (Thực Chứng), Hình Khắc Lục Thân (sinh con ảnh hưởng cha mẹ, 12 Đại Vận tốt/xấu) và Vận Hạn.';
 
       setTuviChat(prev => [...prev, { role: 'user', text: displayUserMsg }, { role: 'model', text: '' }]);
       setTuviQuestion('');
       setInterimTuviQuestion('');
 
-      let finalSystemInstruction = systemInstruction;
-      if (customQuestion || tuviQuestion) {
-        finalSystemInstruction += `\n\nQUY TẮC HOẠT ĐỘNG QUAN TRỌNG NHẤT:\nNgười dùng đang gửi câu hỏi cụ thể: "${questionToUse}". Bạn hãy trả lời trực tiếp, chính xác, ĐÚNG TRỌNG TÂM câu hỏi này dựa trên các dữ liệu tử vi ở bên dưới (khi phân tích tới cung nào thì nêu rõ Vòng Trường Sinh, Tứ Hóa, mặt tốt và mặt xấu của cung đó). TUYỆT ĐỐI KHÔNG tự động luận giải lại toàn bộ 12 cung nếu người dùng chỉ hỏi về 1 vấn đề/cung cụ thể.`;
-      }
-
       const aiInstance = getAI();
-      const isFullChartReading = !questionToUse;
 
-      let fullResp = '';
-      let continuationAttempt = 0;
-      const maxClientContinuations = 5;
+      if (isFullChartReading) {
+        const modelName = getGeminiModel();
+        let part1Text = '';
+        let part2Text = '';
+        let part3Text = '';
+        let stream1Done = false;
+        let stream2Done = false;
+        let lastUiSync = 0;
 
-      while (continuationAttempt <= maxClientContinuations) {
-        const currentContents = continuationAttempt === 0
-          ? apiContents
-          : sanitizeApiContents(
-              [
-                ...tuviChat,
-                { role: 'user', text: userPrompt },
-                { role: 'model', text: fullResp }
-              ],
-              'Bài luận trên đang bị ngắt giữa chừng. Hãy viết TIẾP TỤC nối ngay vào chữ/câu đang dở ở cuối bài trên (TUYỆT ĐỐI KHÔNG chào hỏi, KHÔNG lặp lại các phần/cung đã viết) cho đến khi hoàn thành trọn vẹn đủ cả 6 Phần: Phần I, Phần II, đủ 12 cung của Phần III (mỗi cung có Vòng Trường Sinh, Tứ Hóa, Mặt tốt, Mặt xấu), Phần IV (Bộ 3 Cung Phu Thê: Phu Thê - Quan Lộc - Nô Bộc theo Nguyễn Huy Bình), Phần V (Hình Khắc Lục Thân: sinh con ảnh hưởng cha mẹ & các giai đoạn đại vận tốt/xấu của bản thân và người thân) và Phần VI (Vận hạn năm xem & Lời khuyên cải mệnh).'
-            );
+        const syncMergedUi = (force = false) => {
+          const now = Date.now();
+          if (!force && now - lastUiSync < 50) return;
+          lastUiSync = now;
 
-        try {
-          const stream = await aiInstance.models.generateContentStream({
-            model: getGeminiModel(),
-            contents: currentContents,
-            config: {
-              systemInstruction: finalSystemInstruction,
-              maxOutputTokens: 65536
-            }
+          const segments: string[] = [];
+          if (part1Text) segments.push(part1Text.trimEnd());
+          if (stream1Done && part2Text) {
+            segments.push(part2Text.trim());
+          }
+          if (stream1Done && stream2Done && part3Text) {
+            segments.push(part3Text.trim());
+          }
+          const combined = segments.join('\n\n---\n\n');
+          const cleaned = cleanTuViOutput(combined);
+          setTuviChat(prev => {
+            if (prev.length === 0) return prev;
+            const newChat = [...prev];
+            newChat[newChat.length - 1] = { ...newChat[newChat.length - 1], text: cleaned };
+            return newChat;
           });
+        };
 
-          let lastUpdate = Date.now();
-          let chunkCountThisPass = 0;
-          for await (const chunk of stream) {
-            const textPiece = chunk.text || '';
-            if (textPiece) {
-              fullResp += textPiece;
-              chunkCountThisPass++;
-            }
-            if (Date.now() - lastUpdate > 50) {
-              const cleaned = stripAiDisclaimer(fullResp);
-              setTuviChat(prev => {
-                if (prev.length === 0) return prev;
-                const newChat = [...prev];
-                newChat[newChat.length - 1] = { ...newChat[newChat.length - 1], text: cleaned };
-                return newChat;
+        const runStreamPart = async (
+          partSystemInstruction: string,
+          initialUserPrompt: string,
+          requiredPalaces: number[],
+          requiredSections: RegExp[],
+          continuationInstructionBuilder: (missingInfo: string) => string,
+          onTextUpdate: (fullPartText: string) => void,
+          staggerMs = 0
+        ): Promise<string> => {
+          if (staggerMs > 0) {
+            await new Promise(resolve => setTimeout(resolve, staggerMs));
+          }
+
+          let accText = '';
+          let attempt = 0;
+          const maxAttempts = 4;
+
+          while (attempt <= maxAttempts) {
+            const contentsToUse =
+              attempt === 0
+                ? sanitizeApiContents([], initialUserPrompt)
+                : sanitizeApiContents(
+                    [
+                      { role: 'user', text: initialUserPrompt },
+                      { role: 'model', text: accText }
+                    ],
+                    (() => {
+                      const missingPalaces = requiredPalaces.filter(n => !hasPalaceHeading(accText, n));
+                      const missingNote = missingPalaces.length > 0
+                        ? `Các cung còn thiếu/chưa hoàn tất: Cung ${missingPalaces.join(', ')}. `
+                        : '';
+                      return continuationInstructionBuilder(missingNote);
+                    })()
+                  );
+
+            try {
+              const stream = await aiInstance.models.generateContentStream({
+                model: modelName,
+                contents: contentsToUse,
+                config: {
+                  systemInstruction: partSystemInstruction,
+                  maxOutputTokens: 32768,
+                  thinkingConfig: { thinkingBudget: 1024 }
+                } as any
               });
-              lastUpdate = Date.now();
+
+              let chunkCount = 0;
+              for await (const chunk of stream) {
+                const textPiece = chunk.text || '';
+                if (textPiece) {
+                  accText += textPiece;
+                  chunkCount++;
+                  onTextUpdate(accText);
+                }
+              }
+
+              const cleanedPart = stripAiDisclaimer(accText).trim();
+              const abrupt = endsAbruptlyText(cleanedPart);
+              const missingAnyPalace = requiredPalaces.some(n => !hasPalaceHeading(cleanedPart, n));
+              const badSectionCount = countMatches(cleanedPart, /Mặt xấu của cung/gi);
+              const missingBadSummary = requiredPalaces.length > 0 && badSectionCount < requiredPalaces.length;
+              const missingAnyHeader = requiredSections.some(rx => !rx.test(cleanedPart));
+              const needsMore = abrupt || missingAnyPalace || missingBadSummary || missingAnyHeader;
+
+              if (needsMore && chunkCount > 0 && attempt < maxAttempts) {
+                attempt++;
+                accText += abrupt ? (accText.endsWith(' ') ? '' : ' ') : (accText.endsWith('\n') ? '' : '\n\n');
+                continue;
+              }
+              break;
+            } catch (err) {
+              if (accText.trim().length > 0 && attempt < maxAttempts) {
+                attempt++;
+                await new Promise(resolve => setTimeout(resolve, 1200));
+                continue;
+              }
+              throw err;
             }
           }
+          return accText;
+        };
 
-          const cleanedNow = stripAiDisclaimer(fullResp).trim();
-          const endsAbruptly = cleanedNow.length > 0 && !/[.!?*)"'»…:`\n]$/.test(cleanedNow);
-          const missingRequiredSections =
-            isFullChartReading &&
-            cleanedNow.length > 100 &&
-            (!/12\.\s*CUNG|CUNG\s+HUYNH\s+ĐỆ/i.test(cleanedNow) ||
-              !/PHẦN\s+IV/i.test(cleanedNow) ||
-              !/PHẦN\s+V/i.test(cleanedNow) ||
-              !/PHẦN\s+VI/i.test(cleanedNow));
+        const sysPart1 = `${baseSystemPrompt}\n\n${part1StructureInstruction}\n6. TUYỆT ĐỐI KHÔNG xuất lời chào, đi thẳng ngay vào ## PHẦN I.`;
+        const sysPart2 = `${baseSystemPrompt}\n\n${part2StructureInstruction}\n6. ĐÂY LÀ LUỒNG VIẾT PHẦN 2/3 CHỈ LUẬN CUNG 5 ĐẾN CUNG 10: TUYỆT ĐỐI KHÔNG viết lại Phần I, Phần II hay Cung 1–4; đi thẳng ngay vào ## PHẦN III (TIẾP THEO). LUẬN GIẢI CHI TIẾT 12 CUNG (PHẦN 2/3: CUNG 5 ĐẾN CUNG 10).`;
+        const sysPart3 = `${baseSystemPrompt}\n\n${part3StructureInstruction}\n6. ĐÂY LÀ LUỒNG VIẾT PHẦN 3/3 TỪ CUNG 11 ĐẾN HẾT PHẦN VI: TUYỆT ĐỐI KHÔNG viết lại Phần I, Phần II hay Cung 1–10; đi thẳng ngay vào ## PHẦN III (HOÀN TẤT 12 CUNG). LUẬN GIẢI CHI TIẾT CUNG 11 & CUNG 12.`;
 
-          if ((endsAbruptly || missingRequiredSections) && chunkCountThisPass > 0 && continuationAttempt < maxClientContinuations) {
-            continuationAttempt++;
-            if (endsAbruptly && !fullResp.endsWith(' ')) {
-              fullResp += ' ';
-            } else if (!endsAbruptly && !fullResp.endsWith('\n')) {
-              fullResp += '\n\n';
+        const promptPart1 = 'Hãy viết thật sâu sắc và cực kỳ chi tiết PHẦN I (Tổng quan phối hợp đa phái & Vòng Trường Sinh toàn cục), PHẦN II (Tứ Hóa Tiên Thiên & Mạng Lưới Phi Tinh Tứ Hóa 12 Cung), và PHẦN III phần 1/3 (chi tiết từ Cung 1 đến Cung 4, phân tích rõ từng sao ảnh hưởng như nào + phối hợp tương tác giữa các sao, Vòng Trường Sinh, Tứ Hóa, Mặt tốt và Mặt xấu). Dừng lại ngay sau khi hoàn tất trọn vẹn Cung số 4.';
+        const promptPart2 = 'Hãy viết thật sâu sắc và cực kỳ chi tiết PHẦN III phần 2/3 từ Cung 5 đến Cung 10 (mỗi cung phân tích rõ từng sao ảnh hưởng như nào + phối hợp tương tác giữa các sao, Vòng Trường Sinh, Tứ Hóa, Mặt tốt và Mặt xấu). Dừng lại ngay sau khi hoàn tất trọn vẹn Cung số 10.';
+        const promptPart3 = 'Hãy viết thật sâu sắc và cực kỳ chi tiết PHẦN III phần 3/3 (Cung 11 và Cung 12 — đủ cả phân tích từng sao & phối hợp tương tác sao, Vòng Trường Sinh, Tứ Hóa, Mặt tốt và Mặt xấu), sau đó luận chuyên sâu PHẦN IV (Bộ 3 Cung Phu Thê theo Tử Vi Thực Chứng), PHẦN V (Hình Khắc Lục Thân, sinh con ảnh hưởng cha mẹ, và chi tiết 12 Đại Vận tốt/xấu của bản thân & người thân), và PHẦN VI (Diễn biến vận hạn năm xem & Chiến lược cải mệnh). Không nhắc tên tác giả/cá nhân nào.';
+
+        const p1Promise = runStreamPart(
+          sysPart1,
+          promptPart1,
+          [1, 2, 3, 4],
+          [/PHẦN\s+I/i, /PHẦN\s+II/i],
+          (missingInfo) =>
+            `Bài viết trên đang bị ngắt giữa chừng. ${missingInfo}Hãy viết TIẾP TỤC nối ngay vào chữ/câu cuối cùng ở trên (KHÔNG lặp lại các phần/cung đã viết) cho đến khi hoàn tất trọn vẹn cả 5 mục của Cung số 4 (đến hết + Mặt xấu của cung: của Cung 4) rồi dừng.`,
+          (txt) => {
+            part1Text = txt;
+            syncMergedUi(false);
+          },
+          0
+        ).then((res) => {
+          part1Text = res;
+          stream1Done = true;
+          setTuViPhaseText(
+            stream2Done
+              ? 'Đang hoàn tất Cung 11–12, Bộ 3 Phu Thê, Lục Thân & 12 Đại Vận...'
+              : 'Đang giải mã song song Cung 5–12, Bộ 3 Phu Thê & Lục Thân...'
+          );
+          syncMergedUi(true);
+          return res;
+        });
+
+        const p2Promise = runStreamPart(
+          sysPart2,
+          promptPart2,
+          [5, 6, 7, 8, 9, 10],
+          [],
+          (missingInfo) =>
+            `Bài viết trên đang bị ngắt giữa chừng. ${missingInfo}Hãy viết TIẾP TỤC nối ngay vào chữ/câu cuối cùng ở trên (KHÔNG lặp lại các cung đã viết) cho đến khi hoàn tất trọn vẹn từ Cung số 5 đến hết mục + Mặt xấu của cung: của Cung số 10 rồi dừng.`,
+          (txt) => {
+            part2Text = txt;
+            if (stream1Done) {
+              syncMergedUi(false);
             }
-            continue;
+          },
+          180
+        ).then((res) => {
+          part2Text = res;
+          stream2Done = true;
+          if (stream1Done) {
+            setTuViPhaseText('Đang hoàn tất Cung 11–12, Bộ 3 Phu Thê, Lục Thân & 12 Đại Vận...');
+            syncMergedUi(true);
           }
-          break;
-        } catch (passErr: any) {
-          if (fullResp.trim().length > 0 && continuationAttempt < maxClientContinuations) {
-            continuationAttempt++;
-            continue;
+          return res;
+        });
+
+        const p3Promise = runStreamPart(
+          sysPart3,
+          promptPart3,
+          [11, 12],
+          [/PHẦN\s+IV/i, /PHẦN\s+V/i, /PHẦN\s+VI/i],
+          (missingInfo) =>
+            `Bài viết trên đang bị ngắt giữa chừng. ${missingInfo}Hãy viết TIẾP TỤC nối ngay vào chữ/câu cuối cùng ở trên (KHÔNG lặp lại các phần/cung đã viết) cho đến khi hoàn thành trọn vẹn Cung 11, Cung 12, PHẦN IV (Bộ 3 Cung Phu Thê), PHẦN V (Hình Khắc Lục Thân, sinh con ảnh hưởng cha mẹ & 12 Đại Vận tốt/xấu) và câu kết cuối cùng của PHẦN VI.`,
+          (txt) => {
+            part3Text = txt;
+            if (stream1Done && stream2Done) {
+              syncMergedUi(false);
+            }
+          },
+          360
+        ).then((res) => {
+          part3Text = res;
+          if (stream1Done && stream2Done) {
+            syncMergedUi(true);
           }
-          throw passErr;
+          return res;
+        });
+
+        const results = await Promise.allSettled([p1Promise, p2Promise, p3Promise]);
+        stream1Done = true;
+        stream2Done = true;
+        syncMergedUi(true);
+
+        const failedErrors = results
+          .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+          .map((r) => r.reason);
+
+        if (failedErrors.length > 0 && !part1Text && !part2Text && !part3Text) {
+          throw failedErrors[0];
         }
-      }
+        if (failedErrors.length > 0) {
+          const errNote = handleAIError(failedErrors[0]);
+          setTuviChat(prev => {
+            if (prev.length === 0) return prev;
+            const newChat = [...prev];
+            const existing = newChat[newChat.length - 1].text || '';
+            newChat[newChat.length - 1] = {
+              ...newChat[newChat.length - 1],
+              text: `${existing}\n\n> ⚠️ Một phần luồng bị gián đoạn tạm thời (${errNote}). Hãy bấm **"Luận giải tiếp phần còn thiếu"** bên dưới để AI viết nốt phần còn lại.`
+            };
+            return newChat;
+          });
+        }
+      } else {
+        const finalSystemInstruction = `${baseSystemPrompt}\n\n${singleQuestionStructureInstruction}\n\nQUY TẮC HOẠT ĐỘNG QUAN TRỌNG NHẤT:\nNgười dùng đang gửi câu hỏi cụ thể: "${questionToUse}". Hãy trả lời trực tiếp, sâu sắc, chi tiết từng sao và sự phối hợp tương tác giữa các sao, hợp nhất Nam Phái – Bắc Phái – Thực Chứng dựa trên dữ liệu đã tính sẵn.`;
+        const apiContents = sanitizeApiContents(tuviChat, questionToUse);
 
-      // final update
-      const finalCleaned = stripAiDisclaimer(fullResp);
-      setTuviChat(prev => {
-        if (prev.length === 0) return prev;
-        const newChat = [...prev];
-        newChat[newChat.length - 1] = { ...newChat[newChat.length - 1], text: finalCleaned };
-        return newChat;
-      });
+        let fullResp = '';
+        let continuationAttempt = 0;
+        const maxClientContinuations = 3;
+
+        while (continuationAttempt <= maxClientContinuations) {
+          const currentContents = continuationAttempt === 0
+            ? apiContents
+            : sanitizeApiContents(
+                [
+                  ...tuviChat,
+                  { role: 'user', text: questionToUse },
+                  { role: 'model', text: fullResp }
+                ],
+                'Bài trả lời trên đang bị ngắt giữa chừng. Hãy viết TIẾP TỤC nối ngay vào chỗ đang dở (không chào hỏi, không lặp lại phần đã viết) cho đến khi hoàn tất trọn vẹn.'
+              );
+
+          try {
+            const stream = await aiInstance.models.generateContentStream({
+              model: getGeminiModel(),
+              contents: currentContents,
+              config: {
+                systemInstruction: finalSystemInstruction,
+                maxOutputTokens: 24576,
+                thinkingConfig: { thinkingBudget: 512 }
+              } as any
+            });
+
+            let lastUpdate = Date.now();
+            let chunkCountThisPass = 0;
+            for await (const chunk of stream) {
+              const textPiece = chunk.text || '';
+              if (textPiece) {
+                fullResp += textPiece;
+                chunkCountThisPass++;
+              }
+              if (Date.now() - lastUpdate > 50) {
+                const cleaned = cleanTuViOutput(fullResp);
+                setTuviChat(prev => {
+                  if (prev.length === 0) return prev;
+                  const newChat = [...prev];
+                  newChat[newChat.length - 1] = { ...newChat[newChat.length - 1], text: cleaned };
+                  return newChat;
+                });
+                lastUpdate = Date.now();
+              }
+            }
+
+            const cleanedNow = stripAiDisclaimer(fullResp).trim();
+            const abrupt = endsAbruptlyText(cleanedNow);
+
+            if (abrupt && chunkCountThisPass > 0 && continuationAttempt < maxClientContinuations) {
+              continuationAttempt++;
+              if (!fullResp.endsWith(' ')) fullResp += ' ';
+              continue;
+            }
+            break;
+          } catch (passErr: any) {
+            if (fullResp.trim().length > 0 && continuationAttempt < maxClientContinuations) {
+              continuationAttempt++;
+              await new Promise(resolve => setTimeout(resolve, 1000));
+              continue;
+            }
+            throw passErr;
+          }
+        }
+
+        const finalCleaned = cleanTuViOutput(fullResp);
+        setTuviChat(prev => {
+          if (prev.length === 0) return prev;
+          const newChat = [...prev];
+          newChat[newChat.length - 1] = { ...newChat[newChat.length - 1], text: finalCleaned };
+          return newChat;
+        });
+      }
     } catch (error: any) {
       if (error?.message !== "API_KEY_MISSING") {
         console.error(error);
@@ -614,11 +874,16 @@ ${cauTrucInstruction}
       setTuviChat(prev => {
         if (prev.length === 0) return prev;
         const newChat = [...prev];
-        newChat[newChat.length - 1] = { ...newChat[newChat.length - 1], text: errorMsg };
+        const existingText = newChat[newChat.length - 1]?.text || '';
+        newChat[newChat.length - 1] = {
+          ...newChat[newChat.length - 1],
+          text: existingText.trim().length > 50 ? `${existingText}\n\n> ⚠️ Đã gặp gián đoạn: ${errorMsg}` : errorMsg
+        };
         return newChat;
       });
     } finally {
       setIsAnalyzing(false);
+      setTuViPhaseText('');
     }
   };
 
@@ -1069,11 +1334,11 @@ ${cauTrucInstruction}
 
       {/* AI Analysis Section */}
       {chartData && (
-        <div className="w-full mt-10">
-          <div className="bg-white rounded-[2rem] p-4 sm:p-6 shadow-2xl border border-slate-100 flex flex-col relative overflow-hidden ring-1 ring-slate-50">
+        <div className="w-full mt-6 sm:mt-10">
+          <div className="bg-white rounded-xl sm:rounded-[2rem] px-1 py-3 sm:p-6 shadow-2xl border border-slate-100 flex flex-col relative overflow-hidden ring-1 ring-slate-50">
             <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-rose-500 via-amber-500 to-rose-500" />
             
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 relative z-10">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 sm:mb-6 px-2 sm:px-0 relative z-10">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-rose-50 rounded-2xl shadow-sm">
                   <BrainCircuit className="w-6 h-6 text-rose-600 animate-pulse" />
@@ -1098,11 +1363,11 @@ ${cauTrucInstruction}
               </div>
             </div>
 
-            <div className="flex flex-col gap-4 relative z-10">
+            <div className="flex flex-col gap-3 sm:gap-4 relative z-10">
               {/* Question Input Area */}
               <div className="flex flex-col gap-3">
                 {/* AI Chat History */}
-                <div className="flex-1 overflow-y-auto max-h-[600px] space-y-4 rounded-3xl bg-slate-50/50 p-3 sm:p-4 border border-slate-100 shadow-inner custom-scrollbar">
+                <div className="flex-1 overflow-y-auto max-h-[650px] space-y-3 sm:space-y-4 rounded-xl sm:rounded-3xl bg-slate-50/50 p-1 sm:p-4 border border-slate-100 shadow-inner custom-scrollbar">
                   {tuviChat.length === 0 && !isAnalyzing && (
                     <div className="flex flex-col items-center justify-center py-12 text-center opacity-30 grayscale group">
                       <MessageSquareShare className="w-14 h-14 text-slate-400 mb-3 group-hover:scale-110 transition-transform" />
@@ -1115,11 +1380,11 @@ ${cauTrucInstruction}
                   {tuviChat.map((msg, idx) => (
                     <div key={idx} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'} max-w-full animate-in fade-in slide-in-from-bottom-2 duration-500`}>
                       {msg.role === 'user' ? (
-                        <div className="bg-slate-900 text-white px-4 py-2 sm:px-5 sm:py-3 rounded-2xl rounded-tr-sm text-[11px] font-bold max-w-[90%] shadow-xl">
+                        <div className="bg-slate-900 text-white px-3.5 py-2 sm:px-5 sm:py-3 rounded-2xl rounded-tr-sm text-[11px] font-bold max-w-[94%] shadow-xl">
                           {msg.text}
                         </div>
                       ) : (
-                        <div className="bg-white text-slate-800 px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl rounded-tl-sm border border-slate-100 w-full shadow-sm relative group markdown-content [&_p]:text-[13px] [&_p]:sm:text-[13px] [&_li]:text-[13px] [&_li]:sm:text-[13px] [&_h1]:text-[15px] [&_h2]:text-[14px] [&_h3]:text-[13px] [&_p]:mb-2 [&_ul]:mb-2 [&_ol]:mb-2 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_strong]:font-bold [&_strong]:text-slate-900 [&_h1]:font-black [&_h2]:font-black [&_h3]:font-black [&_h1]:text-black [&_h2]:text-black [&_h3]:text-black [&_h1]:mb-2 [&_h2]:mb-1 [&_h3]:mb-1 leading-relaxed">
+                        <div className="bg-white text-slate-800 px-2.5 py-2.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl rounded-tl-sm border border-slate-100 w-full shadow-sm relative group markdown-content [&_p]:text-[13px] [&_p]:sm:text-[13px] [&_li]:text-[13px] [&_li]:sm:text-[13px] [&_h1]:text-[15px] [&_h2]:text-[14px] [&_h3]:text-[13px] [&_p]:mb-2 [&_ul]:mb-2 [&_ol]:mb-2 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_strong]:font-bold [&_strong]:text-slate-900 [&_h1]:font-black [&_h2]:font-black [&_h3]:font-black [&_h1]:text-black [&_h2]:text-black [&_h3]:text-black [&_h1]:mb-2 [&_h2]:mb-1 [&_h3]:mb-1 [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_pre]:text-[11px] leading-relaxed">
                           {msg.text && (
                             <div className="absolute top-2 right-2 flex items-center gap-1 transition-all">
                               <button
@@ -1145,17 +1410,30 @@ ${cauTrucInstruction}
                           {msg.text ? (
                             <>
                               <Markdown>{msg.text}</Markdown>
-                              {!isAnalyzing && idx === tuviChat.length - 1 && (
-                                <div className="mt-3 pt-2 border-t border-slate-100 flex justify-end">
-                                  <button
-                                    type="button"
-                                    onClick={() => analyzeTuVi('Hãy viết tiếp tục nối ngay vào phần luận giải đang dở ở trên (không lặp lại những phần đã viết) cho đến khi hoàn tất đầy đủ cả 6 Phần: đủ 12 cung (kèm Vòng Trường Sinh, Tứ Hóa, Mặt tốt, Mặt xấu), Phần IV (Bộ 3 Cung Phu Thê: Phu Thê - Quan Lộc - Nô Bộc theo Nguyễn Huy Bình), Phần V (Hình Khắc Lục Thân: sinh con ảnh hưởng cha mẹ & các giai đoạn đại vận tốt/xấu của bản thân và người thân) và Phần VI (Vận hạn & Lời khuyên cải mệnh).')}
-                                    className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] flex items-center gap-1.5 transition-all border border-rose-200/60"
-                                  >
-                                    <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-                                    Luận giải tiếp phần còn thiếu
-                                  </button>
+                              {isAnalyzing && idx === tuviChat.length - 1 && tuViPhaseText && (
+                                <div className="mt-3 pt-2 border-t border-slate-100 flex items-center gap-2 text-[11px] font-bold text-rose-600">
+                                  <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                                  <span>{tuViPhaseText}</span>
                                 </div>
+                              )}
+                              {!isAnalyzing && idx === tuviChat.length - 1 && (
+                                isTuViResponseIncomplete(msg.text) ? (
+                                  <div className="mt-3 pt-2 border-t border-slate-100 flex justify-end">
+                                    <button
+                                      type="button"
+                                      onClick={() => analyzeTuVi('Bài luận giải ở trên bị ngắt giữa chừng hoặc còn thiếu cung/phần. Hãy viết TIẾP TỤC nối ngay vào chỗ đang dở (TUYỆT ĐỐI KHÔNG lặp lại những cung hoặc phần đã viết) cho đến khi hoàn tất trọn vẹn cả 12 cung (kèm phân tích từng sao & phối hợp tương tác giữa các sao, Vòng Trường Sinh, Tứ Hóa, Mặt tốt, Mặt xấu), Phần IV (Bộ 3 Cung Phu Thê: Phu Thê - Quan Lộc - Nô Bộc theo Tử Vi Thực Chứng), Phần V (Hình Khắc Lục Thân: sinh con ảnh hưởng cha mẹ & 12 Đại Vận tốt/xấu) và Phần VI (Vận hạn & Cải mệnh). Không nhắc tên tác giả/cá nhân.')}
+                                      className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] flex items-center gap-1.5 transition-all border border-rose-200/60"
+                                    >
+                                      <Sparkles className="w-3.5 h-3.5 text-rose-500" />
+                                      Luận giải tiếp phần còn thiếu
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end gap-1.5 text-[11px] font-semibold text-emerald-600">
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Đã hoàn tất luận giải trọn vẹn</span>
+                                  </div>
+                                )
                               )}
                             </>
                           ) : (
@@ -1165,7 +1443,9 @@ ${cauTrucInstruction}
                                 <div className="w-2.5 h-2.5 bg-rose-500 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
                                 <div className="w-2.5 h-2.5 bg-rose-500 rounded-full animate-bounce"></div>
                               </div>
-                              <span className="text-xs font-black uppercase text-rose-500 tracking-wider whitespace-nowrap shrink-0 my-0 leading-none">Đang thỉnh Thiên Cơ...</span>
+                              <span className="text-xs font-black uppercase text-rose-500 tracking-wider whitespace-nowrap shrink-0 my-0 leading-none">
+                                {tuViPhaseText || 'Đang thỉnh Thiên Cơ...'}
+                              </span>
                             </div>
                           )}
                         </div>
