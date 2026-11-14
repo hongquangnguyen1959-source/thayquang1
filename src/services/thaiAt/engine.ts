@@ -344,7 +344,9 @@ export class ThaiAtEngine {
    */
   static getDaiThamFromToan(toan: number): { daiNum: number; daiCung: string; thamNum: number; thamCung: string } {
     const unit = toan % 10;
-    const daiNum = unit === 0 || unit === 5 ? 5 : unit;
+    // Trang 74: Nếu số toán là 10, 20, 30, 40 thì lấy 1, 2, 3, 4 để an Đại Tướng; nếu 5, 15, 25, 35 thì lấy 5 (Trung cung)
+    const baseNum = unit === 0 ? (Math.floor(toan / 10) % 10 || 5) : unit;
+    const daiNum = baseNum === 0 || baseNum === 5 ? 5 : baseNum;
     const thamRaw = (daiNum * 3) % 10;
     const thamNum = thamRaw === 0 || thamRaw === 5 ? 5 : thamRaw;
     return {
@@ -357,42 +359,61 @@ export class ThaiAtEngine {
 
   static describeToanNature(toan: number): { nature: string; isHoa: boolean; tamTai: string[]; nguAm: string } {
     const tamTai: string[] = [];
-    let nature = '';
+    const khuyetTags: string[] = [];
+    let baseNature = '';
     let isHoa = false;
 
+    const tens = Math.floor(toan / 10);
+    const units = toan % 10;
+
+    // Tam Tài của Toán (Trang 132-138 & 244):
+    // - Vô Thiên (Không Trời): Toán từ 1..9 (chưa có hàng chục >= 10)
+    // - Vô Địa (Không Đất): Hàng đơn vị từ 1..4 (1..4, 11..14, 21..24, 31..34 - chưa tới số 5)
+    // - Vô Nhân (Không Người): Toán 10, 20, 30, 40 (hàng đơn vị bằng 0, chưa qua số 1)
     if (toan < 10) {
-      nature = toan % 2 === 1 ? 'Dương Đơn (Vô Thiên)' : 'Âm Đơn (Vô Thiên)';
-      tamTai.push(`Toán ${toan} dưới 10: Vô Thiên (thiếu lực trợ của Trời, thế lực đơn mỏng).`);
-    } else {
-      const tens = Math.floor(toan / 10);
-      const units = toan % 10;
-      if (units === 0) {
-        nature = `${tens % 2 === 1 ? 'Dương' : 'Âm'} (Vô Địa)`;
-        tamTai.push(`Toán ${toan} tận cùng bằng 0: Vô Địa (Đại Tướng không xuất cung ngoài, khó giữ nền tảng).`);
-      } else if (units === 5) {
-        nature = `${tens % 2 === 1 ? 'Dương' : 'Âm'} Ẩn Trung (Vô Nhân)`;
-        tamTai.push(`Toán ${toan} tận cùng bằng 5: Đại/Tham Tướng ẩn ở Trung cung (Vô Nhân, khó tụ nhân tâm).`);
-      } else if (tens % 2 === 1 && units % 2 === 1) {
-        nature = 'Thuần Dương (Trùng Dương)';
-        tamTai.push(`Toán ${toan} Trùng Dương (chục và đơn vị đều lẻ): khí quá cương dễ cực đoan.`);
-      } else if (tens % 2 === 0 && units % 2 === 0) {
-        nature = 'Thuần Âm (Trùng Âm)';
-        tamTai.push(`Toán ${toan} Trùng Âm (chục và đơn vị đều chẵn): khí quá nhu dễ trệ nê.`);
-      } else {
-        nature = 'Âm Dương Tạp (Hòa)';
-        isHoa = true;
-      }
+      khuyetTags.push('Vô Thiên');
+      tamTai.push(`Toán ${toan} (từ 1 đến 9): Vô Thiên (Không Trời - thiếu thiên thời trợ lực).`);
+    }
+    if (units >= 1 && units <= 4) {
+      khuyetTags.push('Vô Địa');
+      tamTai.push(`Toán ${toan} (lẻ đơn vị 1..4 chưa tới 5): Vô Địa (Không Đất - nền tảng địa lợi chưa vững).`);
+    }
+    if (toan >= 10 && units === 0) {
+      khuyetTags.push('Vô Nhân');
+      tamTai.push(`Toán ${toan} (chẵn chục 10, 20, 30, 40): Vô Nhân (Không Người - thiếu nhân hòa trợ lực).`);
     }
 
-    const mod5 = toan % 5;
-    const nguAmMap: Record<number, string> = {
-      1: 'Vũ (Thủy)',
-      2: 'Chủy (Hỏa)',
-      3: 'Giác (Mộc)',
-      4: 'Thương (Kim)',
-      0: 'Cung (Thổ)',
+    if (toan < 10) {
+      baseNature = toan % 2 === 1 ? 'Dương Đơn' : 'Âm Đơn';
+    } else if (units === 0) {
+      baseNature = tens % 2 === 1 ? 'Dương Chẵn Chục' : 'Âm Chẵn Chục';
+    } else if (tens % 2 === 1 && units % 2 === 1) {
+      baseNature = 'Thuần Dương';
+      tamTai.push(`Toán ${toan} Thuần Dương (Trùng Dương): khí cương mạnh, nên lấy nhu hòa chế ngự.`);
+    } else if (tens % 2 === 0 && units % 2 === 0) {
+      baseNature = 'Dương Tạp';
+      isHoa = true;
+    } else {
+      baseNature = 'Âm Dương Hòa';
+      isHoa = true;
+    }
+
+    const nature = khuyetTags.length > 0 ? `${baseNature} (${khuyetTags.join(', ')})` : `${baseNature} (Tam Tài Đủ)`;
+
+    // Ngũ Âm của Toán (Trang 108, 204-206): 1,2 Cung (Thổ); 3,4 Chủy (Hỏa); 5,6 Vũ (Thủy); 7,8 Thương (Kim); 9,0 Giốc (Mộc)
+    const nguAmByUnit: Record<number, string> = {
+      1: 'Cung (Thổ)',
+      2: 'Cung (Thổ)',
+      3: 'Chủy (Hỏa)',
+      4: 'Chủy (Hỏa)',
+      5: 'Vũ (Thủy)',
+      6: 'Vũ (Thủy)',
+      7: 'Thương (Kim)',
+      8: 'Thương (Kim)',
+      9: 'Giốc (Mộc)',
+      0: 'Giốc (Mộc)',
     };
-    return { nature, isHoa, tamTai, nguAm: nguAmMap[mod5] || 'Cung (Thổ)' };
+    return { nature, isHoa, tamTai, nguAm: nguAmByUnit[units] || 'Cung (Thổ)' };
   }
 
   static analyzeToan(
@@ -479,13 +500,13 @@ export class ThaiAtEngine {
     const danCoCung = ringChiFromTuat[((ky - 1) % 12 + 12) % 12];
     const quanCoCung = ringChiFromNgo[Math.floor((((ky - 1) % 360 + 360) % 360) / 30)];
 
-    // Ngũ Phúc (chu kỳ 225, 45/cung): Càn, Khôn, Cấn, Tốn, Trung (hoặc Cấn, Khôn, Tốn, Càn, Trung)
-    const nguPhucSeq = ['t3', 't11', 't7', 't15', 'trung'];
+    // Ngũ Phúc (Trang 75-76, chu kỳ 225, 45/cung): 1 Kiền ('t15') -> 2 Cấn ('t3') -> 3 Tốn ('t7') -> 4 Khôn ('t11') -> 5 Giữa ('trung')
+    const nguPhucSeq = ['t15', 't3', 't7', 't11', 'trung'];
     const rem225 = ((tichTrungCo - 1) % 225 + 225) % 225;
     const nguPhucCung = nguPhucSeq[Math.floor(rem225 / 45)];
 
-    // Đại Du (chu kỳ 288, 36/cung qua 8 chính cung từ Càn thuận)
-    const chinhRing = ['t15', 't1', 't3', 't5', 't7', 't9', 't11', 't13'];
+    // Đại Du (Trang 100 & 103, chu kỳ 288, 36/cung qua 8 cung chính khởi từ Khôn 7 -> Khảm 8 -> Tốn 9 -> Kiền 1 -> Ly 2 -> Cấn 3 -> Chấn 4 -> Đoài 6)
+    const chinhRing = ['t11', 't1', 't7', 't15', 't9', 't3', 't5', 't13'];
     const rem288 = ((tichTrungCo - 1) % 288 + 288) % 288;
     const daiDuCung = chinhRing[Math.floor(rem288 / 36)];
 
@@ -679,9 +700,9 @@ export class ThaiAtEngine {
 
     const checkPos = (label: string, pos: string) => {
       if (pos === thaiAtCung) {
-        theThuc.push(`Yểm / Tù (${label}): ${label} đồng cung Thái Ất, khí bị giam giữ tại chỗ.`);
+        theThuc.push(`Yểm / Kích (${label}): ${label} đồng cung Thái Ất, khí bị kiềm tỏa tại chỗ.`);
       } else if (this.getOppositePalace(pos) === thaiAtCung) {
-        theThuc.push(`Đối Xung (${label}): ${label} đối diện trực xung Thái Ất, biến động mạnh.`);
+        theThuc.push(`Đối / Cách (${label}): ${label} đối diện trực xung Thái Ất, biến động mạnh.`);
       } else if (this.movePalace(pos, 1, true) === thaiAtCung || this.movePalace(pos, 1, false) === thaiAtCung) {
         theThuc.push(`Bách / Bức (${label}): ${label} áp sát kề bên Thái Ất, chủ áp lực gấp gáp.`);
       }
@@ -691,8 +712,34 @@ export class ThaiAtEngine {
     checkPos('Thủy Kích', khachMucCung);
     checkPos('Kể Định', keDinhCung);
 
+    // Xét Tù và Chặn/Ngăn của Đại/Tham Tướng (Trang 118-123 & 245)
+    const checkGeneral = (label: string, pos: string) => {
+      if (pos === thaiAtCung) {
+        theThuc.push(`${label} Tù: ${label} đồng cung Thái Ất (bị Tù tại bản cung Thái Ất).`);
+      }
+      if (pos === vanXuongCung) {
+        theThuc.push(`${label} Ngăn (Chặn): ${label} đồng cung Văn Xương, chủ sự việc bị kiềm giữ hoặc tranh đoạt quyền bính.`);
+      }
+      if (pos === khachMucCung && pos !== thaiAtCung) {
+        theThuc.push(`${label} Chặn Thủy Kích: ${label} đồng cung Thủy Kích, cần đề phòng va chạm ngoại cảnh.`);
+      }
+    };
+    checkGeneral('Đại Chủ', daiChuCung);
+    checkGeneral('Tham Chủ', thamChuCung);
+    checkGeneral('Đại Khách', daiKhachCung);
+    checkGeneral('Tham Khách', thamKhachCung);
+
     if (vanXuongCung === khachMucCung) {
-      theThuc.push('Nhị Mục Đồng Cung: Văn Xương hội Thủy Kích, Chủ Khách giao tranh trực diện tại một điểm.');
+      theThuc.push('Nhị Mục Đồng Cung (Đấu): Văn Xương hội Thủy Kích, Chủ Khách giao tranh trực diện tại một điểm.');
+    }
+
+    const leftOfThaiAt = this.movePalace(thaiAtCung, 1, false);
+    const rightOfThaiAt = this.movePalace(thaiAtCung, 1, true);
+    if (
+      (vanXuongCung === leftOfThaiAt && khachMucCung === rightOfThaiAt) ||
+      (vanXuongCung === rightOfThaiAt && khachMucCung === leftOfThaiAt)
+    ) {
+      theThuc.push('Cắp (Thiên Địa Hiệp): Văn Xương và Thủy Kích kẹp hai bên Thái Ất.');
     }
 
     if (this.isCornerConnected(menhCung, thaiAtCung)) {
@@ -705,16 +752,26 @@ export class ThaiAtEngine {
     // Kiểm tra Cửa Đủ & Tướng Phát
     const chuNoi = NOI_CUNG_TRO_CHU.includes(daiChuCung) && NOI_CUNG_TRO_CHU.includes(thamChuCung);
     const khachNgoai = NGOAI_CUNG_TRO_KHACH.includes(daiKhachCung) && NGOAI_CUNG_TRO_KHACH.includes(thamKhachCung);
-    if (daiChuCung !== thaiAtCung && thamChuCung !== thaiAtCung && toanAnalysis.chuHoa) {
-      cuaDuTuongPhat.push(chuNoi ? 'Chủ Cửa Đủ Trợ Nội (Đại Chủ & Tham Chủ đắc thế Nội cung).' : 'Chủ Tướng Phát (Đại Chủ & Tham Chủ thông thoáng).');
-    } else if (daiChuCung === thaiAtCung || thamChuCung === thaiAtCung) {
-      cuaDuTuongPhat.push('Chủ Tướng Tù (Đại hoặc Tham Chủ cùng cung Thái Ất).');
+    if (daiChuCung !== thaiAtCung && thamChuCung !== thaiAtCung && daiChuCung !== vanXuongCung && thamChuCung !== vanXuongCung) {
+      cuaDuTuongPhat.push(chuNoi ? 'Chủ Cửa Đủ Trợ Nội (Đại Chủ & Tham Chủ đắc thế Nội cung).' : 'Chủ Tướng Phát (Đại Chủ & Tham Chủ thông thoáng, không bị Tù/Ngăn).');
+    } else {
+      if (daiChuCung === thaiAtCung || thamChuCung === thaiAtCung) {
+        cuaDuTuongPhat.push('Chủ Tướng Tù (Đại hoặc Tham Chủ đồng cung Thái Ất).');
+      }
+      if (daiChuCung === vanXuongCung || thamChuCung === vanXuongCung) {
+        cuaDuTuongPhat.push('Chủ Tướng Ngăn/Chặn (Đại hoặc Tham Chủ đồng cung Văn Xương).');
+      }
     }
 
-    if (daiKhachCung !== thaiAtCung && thamKhachCung !== thaiAtCung && toanAnalysis.khachHoa) {
-      cuaDuTuongPhat.push(khachNgoai ? 'Khách Cửa Đủ Trợ Ngoại (Đại Khách & Tham Khách đắc thế Ngoại cung).' : 'Khách Tướng Phát (Đại Khách & Tham Khách thông thoáng).');
-    } else if (daiKhachCung === thaiAtCung || thamKhachCung === thaiAtCung) {
-      cuaDuTuongPhat.push('Khách Tướng Tù (Đại hoặc Tham Khách cùng cung Thái Ất).');
+    if (daiKhachCung !== thaiAtCung && thamKhachCung !== thaiAtCung && daiKhachCung !== khachMucCung && thamKhachCung !== khachMucCung) {
+      cuaDuTuongPhat.push(khachNgoai ? 'Khách Cửa Đủ Trợ Ngoại (Đại Khách & Tham Khách đắc thế Ngoại cung).' : 'Khách Tướng Phát (Đại Khách & Tham Khách thông thoáng, không bị Tù/Ngăn).');
+    } else {
+      if (daiKhachCung === thaiAtCung || thamKhachCung === thaiAtCung) {
+        cuaDuTuongPhat.push('Khách Tướng Tù (Đại hoặc Tham Khách đồng cung Thái Ất).');
+      }
+      if (daiKhachCung === khachMucCung || thamKhachCung === khachMucCung) {
+        cuaDuTuongPhat.push('Khách Tướng Ngăn/Chặn (Đại hoặc Tham Khách đồng cung Thủy Kích).');
+      }
     }
 
     if (cuaDuTuongPhat.length === 0) {
@@ -722,7 +779,7 @@ export class ThaiAtEngine {
     }
 
     if (theThuc.length === 0) {
-      theThuc.push('Bình hòa: Không phạm các thế Yểm, Bách, Đối xung trực tiếp vào Thái Ất.');
+      theThuc.push('Bình hòa: Không phạm các thế Yểm, Bách, Đối xung, Tù, Ngăn trực tiếp.');
     }
 
     const binhPhap = `${toanAnalysis.winnerSummary} ${cuaDuTuongPhat.join(' ')}`;
@@ -812,9 +869,13 @@ export class ThaiAtEngine {
     const lunarYear = input.lunarYear || lunar.getYear();
     const lunarMonth = Math.abs(input.lunarMonth || lunar.getMonth());
 
-    // Tứ Trụ & Nạp Giáp
+    // Tứ Trụ & Nạp Giáp (theo Năm/Tháng Âm lịch chuẩn Ngũ Hổ Độn - trang 66, 203, 215)
     const yearPillar = this.buildPillarInfo('Năm', lunar.getYearInGanZhi());
-    const monthPillar = this.buildPillarInfo('Tháng', lunar.getMonthInGanZhi());
+    const yearCanIdx = Math.max(0, STEMS_10.indexOf(yearPillar.can));
+    const firstMonthStemIdx = ((yearCanIdx % 5) * 2 + 2) % 10; // Giáp Kỷ khởi Bính Dần(2), Ất Canh khởi Mậu Dần(4)...
+    const monthStem = STEMS_10[(firstMonthStemIdx + (lunarMonth - 1)) % 10];
+    const monthBranch = BRANCHES_12[(lunarMonth + 1) % 12]; // Tháng 1=Dần, Tháng 2=Mão, ..., Tháng 12=Sửu
+    const monthPillar = this.buildPillarInfo('Tháng', `${monthStem} ${monthBranch}`);
     const dayPillar = this.buildPillarInfo('Ngày', lunar.getDayInGanZhi());
     const hourPillar = this.buildPillarInfo('Giờ', lunar.getTimeInGanZhi());
     const fourPillars = [yearPillar, monthPillar, dayPillar, hourPillar];
@@ -973,11 +1034,11 @@ export class ThaiAtEngine {
       agePassed,
     );
 
-    // 10. Phi Lộc - Phi Mã & Hạn Dương Cửu / Bách Lục
+    // 10. Phi Lộc - Phi Mã & Hạn Dương Cửu / Bách Lục (Trang 218-219: Trai đi thuận, Gái đi nghịch)
     const phiLocMaInfo = this.calcPhiLocMa(yearPillar.can);
     const ngayChiuKhiCan = ngayChiuKhi.split(' ')[0] || dayPillar.can;
-    const hanDuongCuu = this.calcNguHoaHan(dayPillar.can, isClockwise);
-    const hanBachLuc = this.calcNguHoaHan(ngayChiuKhiCan, isClockwise);
+    const hanDuongCuu = this.calcNguHoaHan(dayPillar.can, isMale);
+    const hanBachLuc = this.calcNguHoaHan(ngayChiuKhiCan, isMale);
 
     phiLocMaInfo.locSchedule.forEach((item) => {
       if (palaces[item.palaceId]) {

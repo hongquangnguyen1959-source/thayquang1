@@ -235,18 +235,18 @@ export const CUU_TINH_TRUC_PHU: { num: number; star: string; lucNghi: string; pa
   { num: 9, star: 'Thiên Anh', lucNghi: 'Ất', palaceId: 't7' },
 ];
 
-// Bảng Phi Lộc - Phi Mã & Lộc Chủ theo Can Năm (trang 237-240)
+// Bảng Phi Lộc - Phi Mã & Sao Lộc Chủ theo Can Năm (trang 238-239)
 export const CAN_LOC_MA_START: Record<string, { element: string; startNum: number; startChi: string; startPalaceId: string; locChu: string }> = {
-  'Giáp': { element: 'Mộc', startNum: 3, startChi: 'Hợi', startPalaceId: 't16', locChu: 'Cấn / Dần' },
-  'Ất': { element: 'Mộc', startNum: 3, startChi: 'Hợi', startPalaceId: 't16', locChu: 'Tốn / Mão' },
-  'Bính': { element: 'Hỏa', startNum: 2, startChi: 'Dần', startPalaceId: 't4', locChu: 'Tốn / Tỵ' },
-  'Đinh': { element: 'Hỏa', startNum: 2, startChi: 'Dần', startPalaceId: 't4', locChu: 'Ly / Ngọ' },
-  'Mậu': { element: 'Thổ', startNum: 5, startChi: 'Ngọ', startPalaceId: 't9', locChu: 'Khôn / Tỵ' },
-  'Kỷ': { element: 'Thổ', startNum: 5, startChi: 'Ngọ', startPalaceId: 't9', locChu: 'Khôn / Ngọ' },
-  'Canh': { element: 'Kim', startNum: 4, startChi: 'Tỵ', startPalaceId: 't8', locChu: 'Đoài / Thân' },
-  'Tân': { element: 'Kim', startNum: 4, startChi: 'Tỵ', startPalaceId: 't8', locChu: 'Càn / Dậu' },
-  'Nhâm': { element: 'Thủy', startNum: 1, startChi: 'Thân', startPalaceId: 't12', locChu: 'Khảm / Hợi' },
-  'Quý': { element: 'Thủy', startNum: 1, startChi: 'Thân', startPalaceId: 't12', locChu: 'Càn / Tý' },
+  'Giáp': { element: 'Mộc', startNum: 3, startChi: 'Hợi', startPalaceId: 't16', locChu: 'Quân Cơ (Giáp Kỷ hóa Thổ)' },
+  'Ất': { element: 'Mộc', startNum: 3, startChi: 'Hợi', startPalaceId: 't16', locChu: 'Chủ Đại Tướng (Ất Canh hóa Kim)' },
+  'Bính': { element: 'Hỏa', startNum: 2, startChi: 'Dần', startPalaceId: 't4', locChu: 'Khách Đại Tướng (Bính Tân hóa Thủy)' },
+  'Đinh': { element: 'Hỏa', startNum: 2, startChi: 'Dần', startPalaceId: 't4', locChu: 'Tiểu Du Thái Ất (Đinh Nhâm hóa Mộc)' },
+  'Mậu': { element: 'Thổ', startNum: 5, startChi: 'Ngọ', startPalaceId: 't9', locChu: 'Thủy Kích (Mậu Quý hóa Hỏa)' },
+  'Kỷ': { element: 'Thổ', startNum: 5, startChi: 'Ngọ', startPalaceId: 't9', locChu: 'Quân Cơ (Giáp Kỷ hóa Thổ)' },
+  'Canh': { element: 'Kim', startNum: 4, startChi: 'Tỵ', startPalaceId: 't8', locChu: 'Chủ Đại Tướng (Ất Canh hóa Kim)' },
+  'Tân': { element: 'Kim', startNum: 4, startChi: 'Tỵ', startPalaceId: 't8', locChu: 'Khách Đại Tướng (Bính Tân hóa Thủy)' },
+  'Nhâm': { element: 'Thủy', startNum: 1, startChi: 'Thân', startPalaceId: 't12', locChu: 'Tiểu Du Thái Ất (Đinh Nhâm hóa Mộc)' },
+  'Quý': { element: 'Thủy', startNum: 1, startChi: 'Thân', startPalaceId: 't12', locChu: 'Thủy Kích (Mậu Quý hóa Hỏa)' },
 };
 
 // Ngũ Hóa Hạn Dương Cửu (Can Ngày) & Hạn Bách Lục (Can Ngày Chịu Khí) (trang 217-219)
