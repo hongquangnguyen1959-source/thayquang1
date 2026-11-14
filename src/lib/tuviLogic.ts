@@ -238,6 +238,9 @@ export function calculateTuVi(
       zodiac: ZODIACS[i],
       canChi: '',
       daiHan: 0,
+      tieuHanChi: '',
+      nguyetHan: '',
+      luuDaiHanAges: [] as number[],
       trangSinh: '',
       isThan: false,
       chinhTinh: [] as string[],
@@ -478,49 +481,111 @@ export function calculateTuVi(
     }
   });
 
-  // Calculate Viewing Year Transits (Tiểu Vận / Lưu Niên)
+  // Calculate Viewing Year Transits (Đại Vận / Lưu Đại Vận / Tiểu Vận / Nguyệt Hạn)
   const viewingYearCan = ((viewingYear - 4) % 10 + 10) % 10;
   const viewingYearChi = ((viewingYear - 4) % 12 + 12) % 12;
-  const viewingAge = viewingYear - birthLunarYear + 1;
+  const viewingAge = Math.max(1, viewingYear - birthLunarYear + 1);
 
-  // Cung Đại Vận Index
+  // 1. Cung Đại Vận Index (và xử lý Đồng Hạn khi viewingAge < cuc.val)
+  const isDongHan = viewingAge < cuc.val;
   let cungDaiVanIndex = -1;
-  for (let i = 0; i < 12; i++) {
-    const dh = cells[i].daiHan;
-    if (viewingAge >= dh && viewingAge < dh + 10) {
-      cungDaiVanIndex = i;
-      break;
+  if (isDongHan) {
+    // Khẩu quyết Đồng Hạn (Toàn Thư & Tân Biên): Nhất Mệnh (0), Nhị Tài (+8), Tam Tật Ách (+7), Tứ Phu Thê (+10), Ngũ Phúc Đức (+2), Lục Quan Lộc (+4)
+    const dongHanOffsets = [0, 8, 7, 10, 2, 4];
+    const offset = dongHanOffsets[Math.max(0, Math.min(5, viewingAge - 1))] ?? 0;
+    cungDaiVanIndex = mod12(menhPos + offset);
+  } else {
+    const normalizedAge = cuc.val + ((viewingAge - cuc.val) % 120);
+    for (let i = 0; i < 12; i++) {
+      const dh = cells[i].daiHan;
+      if (normalizedAge >= dh && normalizedAge < dh + 10) {
+        cungDaiVanIndex = i;
+        break;
+      }
+    }
+    if (cungDaiVanIndex === -1) {
+      cungDaiVanIndex = menhPos;
     }
   }
-  if (cungDaiVanIndex === -1) {
-     cungDaiVanIndex = menhPos;
-  }
 
-  // Cung Tiểu Vận Index
-  const tieuVanTyPosMap = {
+  // 2. Vòng Tiểu Hạn 12 Địa Chi cố định trên 12 cung & Cung Tiểu Vận năm xem
+  // Chuẩn Tử Vi Đẩu Số Tân Biên (Thái Thứ Lang) & Toàn Thư:
+  // Khởi Chi Năm Sinh (yearChi) tại cung đối diện cung Mộ của Tam Hợp tuổi:
+  // - Thân Tý Thìn (Thủy cục, Mộ tại Thìn) -> khởi tại Tuất (10)
+  // - Dần Ngọ Tuất (Hỏa cục, Mộ tại Tuất) -> khởi tại Thìn (4)
+  // - Tỵ Dậu Sửu (Kim cục, Mộ tại Sửu) -> khởi tại Mùi (7)
+  // - Hợi Mão Mùi (Mộc cục, Mộ tại Mùi) -> khởi tại Sửu (1)
+  // Nam đi thuận (+1), Nữ đi nghịch (-1) cho mọi tuổi.
+  const tieuVanStartPosMap = {
     8: 10, 0: 10, 4: 10, // Thân Tý Thìn -> Tuất (10)
     2: 4, 6: 4, 10: 4,   // Dần Ngọ Tuất -> Thìn (4)
     5: 7, 9: 7, 1: 7,    // Tỵ Dậu Sửu -> Mùi (7)
     11: 1, 3: 1, 7: 1    // Hợi Mão Mùi -> Sửu (1)
   };
-  const tieuVanTyPos = tieuVanTyPosMap[yearChi as keyof typeof tieuVanTyPosMap];
+  const tieuVanStartPos = tieuVanStartPosMap[yearChi as keyof typeof tieuVanStartPosMap];
+  const tieuVanDir = gender === 'M' ? 1 : -1;
+
+  for (let step = 0; step < 12; step++) {
+    const pos = mod12(tieuVanStartPos + step * tieuVanDir);
+    const chiOfStep = mod12(yearChi + step);
+    cells[pos].tieuHanChi = ZODIACS[chiOfStep];
+  }
+
   const yearsOffset = mod12(viewingYearChi - yearChi);
-  
-  const offsetTieuVan = gender === 'M' ? yearsOffset : -yearsOffset;
-  const cungTieuVanIndex = mod12(tieuVanTyPos + offsetTieuVan);
+  const cungTieuVanIndex = mod12(tieuVanStartPos + yearsOffset * tieuVanDir);
 
-  // Lưu Đại Vận
+  // 3. Lưu Đại Vận (Lưu Niên Đại Hạn trong 10 năm của Đại Vận hiện tại)
+  // Chuẩn Thái Thứ Lang:
+  // - Năm thứ 1 (ageStart, k=0): tại chính cung Đại Vận
+  // - Năm thứ 2 (ageStart+1, k=1): tại cung xung chiếu (cungDaiVanIndex + 6)
+  // - Năm thứ 3 (ageStart+2, k=2): từ cung xung chiếu lùi 1 cung nếu Đại Vận thuận (Dương Nam/Âm Nữ), tiến 1 cung nếu Đại Vận nghịch (Âm Nam/Dương Nữ)
+  // - Năm thứ 4..10 (k=3..9): từ cung năm thứ 3 đi xuôi theo chiều Đại Vận mỗi năm 1 cung (năm 10 về lại chính cung Đại Vận)
+  const periodDirection = isThuan ? 1 : -1;
+  const computeLuuDaiVanPosForOffset = (baseDaiVanIdx: number, k: number): number => {
+    if (k <= 0) return mod12(baseDaiVanIdx);
+    if (k === 1) return mod12(baseDaiVanIdx + 6);
+    const step3 = -periodDirection;
+    const year3Base = mod12(baseDaiVanIdx + 6 + step3);
+    return mod12(year3Base + (k - 2) * periodDirection);
+  };
+
   let luuDaiVanIndex = cungDaiVanIndex;
-  const ageStart = cells[cungDaiVanIndex].daiHan;
-  const ageInDaiHan = viewingAge - ageStart;
+  const ageStart = isDongHan ? viewingAge : cells[cungDaiVanIndex].daiHan;
+  const ageInDaiHan = isDongHan ? 0 : Math.max(0, Math.min(9, (viewingAge - ageStart) % 10));
 
-  if (ageInDaiHan === 1) {
-    luuDaiVanIndex = mod12(cungDaiVanIndex + 6);
-  } else if (ageInDaiHan > 1) {
-    const step3 = gender === 'M' ? 1 : -1;
-    const year3Base = mod12(cungDaiVanIndex + 6 + step3);
-    const periodDirection = isThuan ? 1 : -1;
-    luuDaiVanIndex = mod12(year3Base + (ageInDaiHan - 2) * periodDirection);
+  if (!isDongHan) {
+    luuDaiVanIndex = computeLuuDaiVanPosForOffset(cungDaiVanIndex, ageInDaiHan);
+    for (let k = 0; k < 10; k++) {
+      const posK = computeLuuDaiVanPosForOffset(cungDaiVanIndex, k);
+      cells[posK].luuDaiHanAges.push(ageStart + k);
+    }
+  }
+
+  const luuDaiVanSchedule = !isDongHan
+    ? Array.from({ length: 10 }, (_, k) => {
+        const ageK = ageStart + k;
+        const yearK = birthLunarYear + ageK - 1;
+        const posK = computeLuuDaiVanPosForOffset(cungDaiVanIndex, k);
+        return {
+          age: ageK,
+          year: yearK,
+          palaceIndex: posK,
+          palaceName: cells[posK].cung,
+          zodiac: ZODIACS[posK],
+          canChi: cells[posK].canChi
+        };
+      })
+    : [];
+
+  // 4. Lưu Nguyệt Hạn (Th.1 .. Th.12 của năm xem hạn)
+  // Chuẩn Tử Vi Đẩu Số Tân Biên (Thái Thứ Lang):
+  // Từ cung Tiểu Vận (cungTieuVanIndex) coi là tháng Giêng, đếm nghịch đến tháng sinh Âm lịch (-(lunarMonth - 1)),
+  // ngừng tại đâu coi đó là giờ Tý, đếm thuận đến giờ sinh (+ hourIndex) an Tháng Giêng (Th.1);
+  // sau đó đếm thuận chiều kim đồng hồ mỗi cung 1 tháng (Th.2 .. Th.12).
+  const thangGiengPos = mod12(cungTieuVanIndex - (lunarMonth - 1) + hourIndex);
+  for (let m = 1; m <= 12; m++) {
+    const mPos = mod12(thangGiengPos + (m - 1));
+    cells[mPos].nguyetHan = `Th.${m}`;
   }
 
   // Lưu Tứ Hóa
@@ -541,10 +606,10 @@ export function calculateTuVi(
   cells[mod12(locTonPosLuu + 1)].phuTinh.push('Lưu Kình Dương');
   cells[mod12(locTonPosLuu - 1)].phuTinh.push('Lưu Đà La');
 
-  // Lưu Thái Tuế
+  // Lưu Thái Tuế, Lưu Tang Môn (+2), Lưu Bạch Hổ (+8, xung chiếu Tang Môn)
   cells[viewingYearChi].phuTinh.push('Lưu Thái Tuế');
   cells[mod12(viewingYearChi + 2)].phuTinh.push('Lưu Tang Môn');
-  cells[mod12(viewingYearChi + 6)].phuTinh.push('Lưu Bạch Hổ');
+  cells[mod12(viewingYearChi + 8)].phuTinh.push('Lưu Bạch Hổ');
   cells[mod12(6 - viewingYearChi)].phuTinh.push('Lưu Thiên Khốc');
   cells[mod12(6 + viewingYearChi)].phuTinh.push('Lưu Thiên Hư');
   
@@ -559,11 +624,16 @@ export function calculateTuVi(
   const luuNguyetList = Array.from({ length: 12 }, (_, i) => {
     const mNum = i + 1;
     const info = getCanChiThangAm(viewingYearCan, mNum);
+    const mPos = mod12(thangGiengPos + i);
     return {
       monthNum: mNum,
       can: info.can,
       chi: info.chi,
-      canChi: info.canChi
+      canChi: info.canChi,
+      palaceIndex: mPos,
+      palaceName: cells[mPos].cung,
+      palaceZodiac: ZODIACS[mPos],
+      palaceCanChi: cells[mPos].canChi
     };
   });
 
@@ -585,10 +655,13 @@ export function calculateTuVi(
     lunarYearName: `${STEMS[yearCan]} ${ZODIACS[yearChi]}`,
     birthNguyetKien: birthNguyetKienInfo.canChi,
     luuNguyetList,
+    luuDaiVanSchedule,
     cuc: cuc.name,
     cucVal: cuc.val,
     banMenh,
     amDuongNamNu,
+    isThuan,
+    isDongHan,
     gender,
     menh: banMenh,
     menhCanChi: menhCanChiName,

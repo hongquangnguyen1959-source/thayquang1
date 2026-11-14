@@ -8,6 +8,10 @@ interface TuViCellProps {
   canChi: string;
   trangSinh: string;
   daiHan: number;
+  tieuHanChi?: string;
+  nguyetHan?: string;
+  luuDaiHanAges?: number[];
+  viewingAge?: number;
   chinhTinh: string[];
   phuTinh: string[];
   tuanTriet: string[];
@@ -27,7 +31,26 @@ interface TuViCellProps {
   isLuuDaiVan?: boolean;
 }
 
-export const TuViCell: React.FC<TuViCellProps> = ({ label, isThan, zodiac, canChi, trangSinh, daiHan, chinhTinh, phuTinh, tuanTriet, index, options, isCungDaiVan, isCungTieuVan, isLuuDaiVan }) => {
+export const TuViCell: React.FC<TuViCellProps> = ({
+  label,
+  isThan,
+  zodiac,
+  canChi,
+  trangSinh,
+  daiHan,
+  tieuHanChi,
+  nguyetHan,
+  luuDaiHanAges,
+  viewingAge,
+  chinhTinh,
+  phuTinh,
+  tuanTriet,
+  index,
+  options,
+  isCungDaiVan,
+  isCungTieuVan,
+  isLuuDaiVan
+}) => {
   const ttSet = Array.from(new Set(tuanTriet));
   const ttDisplay = ttSet.join(' - ');
 
@@ -98,11 +121,28 @@ export const TuViCell: React.FC<TuViCellProps> = ({ label, isThan, zodiac, canCh
           <span className="text-[13.5px] md:text-[15px] font-bold text-slate-800 tracking-wider flex-shrink-0">
             {canChi || zodiac}
           </span>
-          {daiHan > 0 && options?.showLuuDaiVan !== false && (
-            <span className="text-[11.5px] md:text-[12.5px] font-black text-rose-800 bg-rose-50 px-1 py-0.5 rounded flex-shrink-0 border border-rose-100">
-              {daiHan}
-            </span>
-          )}
+          <div className="flex items-center gap-1 flex-shrink-0">
+            {options?.showLuuDaiVan && isLuuDaiVan && viewingAge && (
+              <span
+                className="text-[9.5px] md:text-[10.5px] font-black text-blue-700 bg-blue-50 px-1 py-0.5 rounded border border-blue-200 leading-none"
+                title={`Lưu Đại Vận năm xem (${viewingAge} tuổi)`}
+              >
+                LĐV:{viewingAge}t
+              </span>
+            )}
+            {daiHan > 0 && (
+              <span
+                className={`text-[11.5px] md:text-[12.5px] font-black px-1 py-0.5 rounded flex-shrink-0 border ${
+                  options?.showCungDaiVan && isCungDaiVan
+                    ? 'text-white bg-rose-700 border-rose-800 shadow-sm'
+                    : 'text-rose-800 bg-rose-50 border-rose-100'
+                }`}
+                title={`Đại vận ${daiHan} - ${daiHan + 9} tuổi${luuDaiHanAges && luuDaiHanAges.length > 0 ? ` | Lưu Đại Vận tại đây năm: ${luuDaiHanAges.join(', ')} tuổi` : ''}`}
+              >
+                {daiHan}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Tuần Triệt Row */}
@@ -168,29 +208,46 @@ export const TuViCell: React.FC<TuViCellProps> = ({ label, isThan, zodiac, canCh
         </div>
       </div>
       
-      {/* Footer Area with inline Label */}
+      {/* Footer Area with inline Label, Nguyệt Hạn, Trường Sinh & Tiểu Hạn Chi */}
       <div className="mt-auto flex flex-col pt-0.5 z-20 w-full bg-white/98 shadow-[-2px_-4px_8px_rgba(0,0,0,0.02)] rounded-t-lg">
-        <div className="text-[13px] md:text-[14px] font-black uppercase tracking-[0.05em] text-center truncate mb-0 text-black">
-          {label}
+        <div className="flex items-center justify-center gap-1 mb-0">
+          <span className="text-[13px] md:text-[14px] font-black uppercase tracking-[0.05em] text-center truncate text-black">
+            {label}
+          </span>
+          {isThan && (
+            <span className="text-[9.5px] md:text-[10.5px] font-black text-blue-700 bg-blue-50 border border-blue-200 px-1 py-[0.5px] rounded shadow-none leading-none flex-shrink-0">
+              THÂN
+            </span>
+          )}
         </div>
         
         <div className="flex items-center justify-between w-full relative z-10">
-          <div className="flex items-center min-w-[20px]">
-            {isThan && (
-              <span className="text-[9.5px] md:text-[10.5px] font-black text-blue-700 bg-blue-50 border border-blue-200 px-1 py-[0.5px] rounded shadow-none leading-none">
-                THÂN
+          <div className="flex items-center min-w-[28px]">
+            {nguyetHan ? (
+              <span
+                className="text-[10px] md:text-[11px] font-bold text-indigo-700 tracking-tight"
+                title={`Nguyệt hạn ${nguyetHan} âm lịch năm xem`}
+              >
+                {nguyetHan}
               </span>
-            )}
+            ) : null}
           </div>
           
           {trangSinh && (
-              <span className="text-[11.5px] md:text-[12.5px] font-black text-slate-700 tracking-wider">
-                {trangSinh}
-              </span>
+            <span className="text-[11.5px] md:text-[12.5px] font-black text-slate-700 tracking-wider">
+              {trangSinh}
+            </span>
           )}
 
-          <div className="text-[10px] md:text-[11px] text-slate-400 font-bold uppercase min-w-[20px] text-right">
-            {zodiac}
+          <div
+            className={`text-[10.5px] md:text-[11.5px] font-bold uppercase min-w-[28px] text-right ${
+              options?.showCungTieuVan && isCungTieuVan
+                ? 'text-amber-800 bg-amber-100/90 border border-amber-300 px-1 rounded font-black'
+                : 'text-slate-500'
+            }`}
+            title={`Tiểu hạn chi ${tieuHanChi || zodiac}`}
+          >
+            {tieuHanChi || zodiac}
           </div>
         </div>
       </div>

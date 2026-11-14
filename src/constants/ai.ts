@@ -1,19 +1,19 @@
 export const RECOMMENDED_MODELS = [
-  "gemini-3.8-flash",
-  "gemini-3.5-flash",
+  "gemini-4-hydrogen",
   "gemini-2.5-flash",
-  "gemini-3.1-pro-preview",
   "gemini-3.1-flash-lite",
-  "gemini-flash-latest"
+  "gemini-flash-latest",
+  "gemini-4-argon",
+  "gemini-2.5-pro"
 ];
 
 export const MODEL_LABELS: Record<string, string> = {
-  "gemini-3.8-flash": "AI 3.8 Flash (Mặc định - Siêu thông minh, nhanh nhạy)",
-  "gemini-3.5-flash": "AI 3.5 Flash (Siêu nhanh - Ổn định)",
-  "gemini-2.5-flash": "AI 2.5 Flash (Tốc độ cao - Tiết kiệm)",
-  "gemini-3.1-pro-preview": "AI 3.1 Pro (Chuyên sâu - Suy luận cao)",
-  "gemini-3.1-flash-lite": "AI 3.1 Lite (Siêu tốc)",
-  "gemini-flash-latest": "AI Flash (Ổn định)"
+  "gemini-4-hydrogen": "Gemini 4 Flash (Mặc định - Nhanh, thông minh)",
+  "gemini-2.5-flash": "Gemini 2.5 Flash (Ổn định trên Vercel & API cá nhân)",
+  "gemini-3.1-flash-lite": "Gemini 3.1 Lite (Siêu tốc)",
+  "gemini-flash-latest": "Gemini Flash Latest (Ổn định)",
+  "gemini-4-argon": "Gemini 4 Pro (Chuyên sâu - Suy luận cao)",
+  "gemini-2.5-pro": "Gemini 2.5 Pro (Chuyên sâu - Tương thích API cá nhân)"
 };
 
 export const AI_DISCLAIMER = "";
@@ -45,14 +45,14 @@ export const ensureAiDisclaimer = (text: string): string => {
 
 export const getGeminiModel = () => {
   try {
-    if (typeof localStorage === "undefined") return "gemini-3.8-flash";
+    if (typeof localStorage === "undefined") return "gemini-4-hydrogen";
     let stored = localStorage.getItem("user_gemini_model");
     if (stored) {
-      if (stored === "gemini-1.5-pro" || stored === "gemini-2.0-pro" || stored === "gemini-pro") {
-        stored = "gemini-3.1-pro-preview";
+      if (stored === "gemini-1.5-pro" || stored === "gemini-2.0-pro" || stored === "gemini-pro" || stored === "gemini-3.1-pro-preview") {
+        stored = "gemini-4-argon";
         try { localStorage.setItem("user_gemini_model", stored); } catch (_) {}
-      } else if (stored === "gemini-1.5-flash" || stored === "gemini-2.0-flash" || stored === "gemini-flash") {
-        stored = "gemini-3.8-flash";
+      } else if (stored === "gemini-1.5-flash" || stored === "gemini-2.0-flash" || stored === "gemini-flash" || stored === "gemini-3.8-flash" || stored === "gemini-3.5-flash") {
+        stored = "gemini-4-hydrogen";
         try { localStorage.setItem("user_gemini_model", stored); } catch (_) {}
       }
       if (RECOMMENDED_MODELS.includes(stored)) return stored;
@@ -60,9 +60,9 @@ export const getGeminiModel = () => {
   } catch {
     // Silence error
   }
-  return "gemini-3.8-flash";
+  return "gemini-4-hydrogen";
 };
 
-export const GEMINI_MODEL = "gemini-3.8-flash";
-export const PRO_MODEL = "gemini-3.1-pro-preview";
+export const GEMINI_MODEL = "gemini-4-hydrogen";
+export const PRO_MODEL = "gemini-4-argon";
 

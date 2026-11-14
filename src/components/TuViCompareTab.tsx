@@ -507,6 +507,10 @@ TUYỆT ĐỐI KHÔNG xuất bất kỳ câu cảnh báo, lưu ý kỹ thuật h
             zodiac={ZODIACS[idx]}
             canChi={cell.canChi}
             daiHan={cell.daiHan}
+            tieuHanChi={cell.tieuHanChi}
+            nguyetHan={cell.nguyetHan}
+            luuDaiHanAges={cell.luuDaiHanAges}
+            viewingAge={chart.viewingAge}
             trangSinh={cell.trangSinh}
             chinhTinh={cell.chinhTinh}
             phuTinh={cell.phuTinh}

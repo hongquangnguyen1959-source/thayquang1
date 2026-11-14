@@ -401,7 +401,7 @@ YÊU CẦU QUAN TRỌNG: Hãy luận giải mạch lạc, khoa học, trích d�
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           apiKey: apiKeyToUse,
-          model: selectedModel || "gemini-3.8-flash",
+          model: selectedModel || "gemini-4-hydrogen",
           contents: [{ role: "user", parts: [{ text: promptText }] }],
           config: { maxOutputTokens: 8192 }
         }),
@@ -499,7 +499,7 @@ YÊU CẦU: Hãy TIẾP TỤC viết nối tiếp ngay lập tức từ câu/dò
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           apiKey: apiKeyToUse,
-          model: selectedModel || "gemini-3.8-flash",
+          model: selectedModel || "gemini-4-hydrogen",
           contents: [{ role: "user", parts: [{ text: continuePrompt }] }],
           config: { maxOutputTokens: 8192 }
         }),

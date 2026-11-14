@@ -1,6 +1,8 @@
 import { GoogleGenAI } from '@google/genai';
 import { loadedImagesMap } from './imageStore.js';
 
+export const maxDuration = 60;
+
 export const config = {
   api: {
     bodyParser: {
@@ -42,8 +44,8 @@ function resolveApiKey(clientApiKey?: string): string {
 }
 
 function getFallbackModels(requestedModel: string): string[] {
-  const rawModels = [requestedModel, 'gemini-flash-latest', 'gemini-3.1-flash-lite', 'gemini-3.1-pro-preview'];
-  return rawModels.filter((m, index) => rawModels.indexOf(m) === index);
+  const rawModels = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite', 'gemini-2.5-pro', requestedModel];
+  return rawModels.filter((m, index) => m && rawModels.indexOf(m) === index);
 }
 
 function cleanErrorMessage(rawMsg: string): string {
@@ -83,7 +85,8 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    const { gender, handSide, ageBracket, palmType, palmThickness, id, imageBase64, apiKey } = req.body;
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const { gender, handSide, ageBracket, palmType, palmThickness, id, imageBase64, apiKey } = body;
     
     // Resolve final image base64 if upload ID was provided
     let finalBase64 = imageBase64;
@@ -96,9 +99,16 @@ export default async function handler(req: any, res: any) {
       return res.status(401).json({ error: "API_KEY_MISSING", message: "Chưa cấu hình API Key. Vui lòng nhập AI API Key trong phần Cài Đặt." });
     }
     
-    const ai = new GoogleGenAI({ apiKey: cleanApiKey });
+    const ai = new GoogleGenAI({
+      apiKey: cleanApiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        }
+      }
+    });
 
-    const model = 'gemini-3.8-flash';
+    const model = 'gemini-2.5-flash';
     
     const basePrompt = `Bạn là một Đại Sư Chiêm Tinh Học kiêm Học Giả Sinh Trắc Học Chỉ Tay (Palmistry & Biometric Reader) danh tiếng, tinh thông hơn 120 bộ cổ thư Đông - Tây (Ma Y Thần Tướng, Phong Thần Chỉ Mệnh, Tây Phương Sinh Trắc Học Cheiro, Benham).
 Hãy lập bài luận đoán chi tiết, chuẩn xác, sắc bén và sâu sắc nhất về bàn tay của đương sự dựa trên hình ảnh và các thông số sinh trắc khảo sát bên dưới.
@@ -175,7 +185,7 @@ Hãy dùng văn phong uy nghiêm, sâu sắc, vừa mang triết lý cổ phong 
     
     let lastError: any = null;
     let fallbackResponse: any = null;
-    const modelAttempts = getFallbackModels('gemini-3.8-flash');
+    const modelAttempts = getFallbackModels(model);
 
     for (const currentModel of modelAttempts) {
       try {
@@ -188,13 +198,28 @@ Hãy dùng văn phong uy nghiêm, sâu sắc, vừa mang triết lý cổ phong 
         break; // Success!
       } catch (err: any) {
         lastError = err;
-        const lowerMsg = String(err.message).toLowerCase();
+        const lowerMsg = String(err.message || '').toLowerCase();
         console.log(`[analyze-palm-vercel Status] Candidate ${currentModel} returned an answer with issue:`, cleanErrorMessage(err.message));
-        
-        if (lowerMsg.includes("limit: 0") || lowerMsg.includes("quota") || lowerMsg.includes("demand") || lowerMsg.includes("unavailable") || lowerMsg.includes("503") || err.status === 503) {
+
+        if (
+          lowerMsg.includes("limit: 0") ||
+          lowerMsg.includes("quota") ||
+          lowerMsg.includes("429") ||
+          lowerMsg.includes("demand") ||
+          lowerMsg.includes("unavailable") ||
+          lowerMsg.includes("overloaded") ||
+          lowerMsg.includes("503") ||
+          lowerMsg.includes("not found") ||
+          lowerMsg.includes("not_found") ||
+          lowerMsg.includes("404") ||
+          lowerMsg.includes("not supported") ||
+          err.status === 503 ||
+          err.status === 429 ||
+          err.status === 404
+        ) {
            continue; // Try next model
         }
-        throw err; // For other errors, stop
+        throw err; // For auth/other errors, stop
       }
     }
 
@@ -203,6 +228,7 @@ Hãy dùng văn phong uy nghiêm, sâu sắc, vừa mang triết lý cổ phong 
     res.json({ result: ensureAiDisclaimer(fallbackResponse.text) });
   } catch (err: any) {
     console.error('[analyze-palm-vercel] Error:', err);
-    res.status(500).json({ error: cleanErrorMessage(err.message) || 'Lỗi hệ thống khi giải đoán chỉ tay.' });
+    const status = err?.status && Number.isInteger(err.status) ? err.status : 500;
+    res.status(status).json({ error: cleanErrorMessage(err.message) || 'Lỗi hệ thống khi giải đoán chỉ tay.' });
   }
 }

@@ -11,6 +11,8 @@ import { getGeminiModel, stripAiDisclaimer } from '../constants/ai';
 import { THIEN_LUONG_THEORY } from '../constants/thienLuongTheory';
 import { TU_VI_HAM_SO_THEORY } from '../constants/tuViHamSo';
 import { NGUYEN_HUY_BINH_THEORY } from '../constants/nguyenHuyBinhTheory';
+import { KHAM_THIEN_TU_HOA_THEORY } from '../constants/khamThienTuHoaTheory';
+import { TU_VI_CLASSICS_THEORY } from '../constants/tuViClassicsTheory';
 import Markdown from 'react-markdown';
 import { Solar, Lunar } from 'lunar-javascript';
 import { setupSpeechSynthesis, cancelSpeech, speakText } from '../lib/speech';
@@ -68,10 +70,10 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
   const [showThienHinh, setShowThienHinh] = useState(true);
   const [showLuuTieuVan, setShowLuuTieuVan] = useState(true);
   const [showLuuNienKhac, setShowLuuNienKhac] = useState(true); 
-  const [showCungTieuVan, setShowCungTieuVan] = useState(false);
-  const [showLuuTuHoa, setShowLuuTuHoa] = useState(false); // Lưu niên tứ hóa tiểu vận
-  const [showLuuDaiVan, setShowLuuDaiVan] = useState(false);
-  const [showCungDaiVan, setShowCungDaiVan] = useState(false);
+  const [showCungTieuVan, setShowCungTieuVan] = useState(true);
+  const [showLuuTuHoa, setShowLuuTuHoa] = useState(true); // Lưu niên tứ hóa tiểu vận
+  const [showLuuDaiVan, setShowLuuDaiVan] = useState(true);
+  const [showCungDaiVan, setShowCungDaiVan] = useState(true);
 
   // AI Chat States
   const [tuviChat, setTuviChat] = useState<{ role: 'user' | 'model', text: string }[]>([]);
@@ -350,6 +352,11 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
 
         const labelStr = labels.length > 0 ? ` [${labels.join(' | ')}]` : '';
         const daiHanStr = c.daiHan ? `Đại hạn: ${c.daiHan}-${c.daiHan + 9} tuổi` : '';
+        const tieuHanStr = c.tieuHanChi ? `Tiểu hạn chi: ${c.tieuHanChi}` : '';
+        const nguyetHanStr = c.nguyetHan ? `Nguyệt hạn năm ${chartData.viewingYear}: ${c.nguyetHan}` : '';
+        const luuDaiHanStr = Array.isArray(c.luuDaiHanAges) && c.luuDaiHanAges.length > 0
+          ? `Lưu Đại Vận rơi vào cung này ở tuổi: ${c.luuDaiHanAges.join(', ')}`
+          : '';
 
         const xungIdx = (idx + 6) % 12;
         const tam1Idx = (idx + 4) % 12;
@@ -369,7 +376,7 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
         const phiTinhCung = describeTuHoaForCan(cungCan, 'Phi', idx);
 
         return `${orderIdx + 1}. [Cung ${c.cung} tại ${ZODIACS[idx]} (${c.canChi})]${labelStr}:
-   - Ngũ hành cung: Hành ${c.cungHanh} | Sao Vòng Trường Sinh tọa thủ: **${c.trangSinh}** (thuộc ${chartData.cuc})${daiHanStr ? ` | ${daiHanStr}` : ''}
+   - Ngũ hành cung: Hành ${c.cungHanh} | Sao Vòng Trường Sinh tọa thủ: **${c.trangSinh}** (thuộc ${chartData.cuc})${[daiHanStr, tieuHanStr, nguyetHanStr, luuDaiHanStr].filter(Boolean).map(s => ` | ${s}`).join('')}
    - Chính tinh bản cung: ${chinhWithBrightness}
    - Phụ tinh & Tuần/Triệt bản cung: ${phuWithBrightness}
    - Liên kết chiếu hội chuẩn xác: Xung chiếu là Cung ${xungCell.cung} tại ${ZODIACS[xungIdx]} (${xungCell.canChi} - Chính tinh: ${xungChinh}, Vòng Trường Sinh: ${xungCell.trangSinh}); Tam hợp là Cung ${tam1Cell.cung} tại ${ZODIACS[tam1Idx]} (${tam1Cell.canChi}, Vòng Trường Sinh: ${tam1Cell.trangSinh}) & Cung ${tam2Cell.cung} tại ${ZODIACS[tam2Idx]} (${tam2Cell.canChi}, Vòng Trường Sinh: ${tam2Cell.trangSinh}); Nhị hợp là Cung ${nhiHopCell.cung} tại ${ZODIACS[nhiHopIdx]} (${nhiHopCell.canChi}, Vòng Trường Sinh: ${nhiHopCell.trangSinh}).
@@ -434,13 +441,25 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
         })
         .join('\n');
 
-      const methodSpecificTheory = `${TU_VI_HAM_SO_THEORY}\n\n${THIEN_LUONG_THEORY}\n\n${NGUYEN_HUY_BINH_THEORY}
+      const luuDaiVanScheduleSummary = Array.isArray(chartData.luuDaiVanSchedule) && chartData.luuDaiVanSchedule.length > 0
+        ? chartData.luuDaiVanSchedule
+            .map((item: any) => `${item.age} tuổi (${item.year}): Cung ${item.palaceName} tại ${item.zodiac} (${item.canChi})`)
+            .join(' | ')
+        : 'Đang trong giai đoạn Đồng Hạn (trước Đại Vận thứ nhất)';
 
-PHÁP TẮC PHỐI HỢP HÀI HÒA ĐA TRƯỜNG PHÁI (NAM PHÁI – BẮC PHÁI PHI TINH – TỬ VI THỰC CHỨNG) ĐỂ RA KẾT LUẬN CHÍNH XÁC NHẤT:
+      const nguyetHanScheduleSummary = Array.isArray(chartData.luuNguyetList) && chartData.luuNguyetList.length > 0
+        ? chartData.luuNguyetList
+            .map((m: any) => `Tháng ${m.monthNum} ÂL (${m.canChi}): tại Cung ${m.palaceName} - ${m.palaceZodiac} (${m.palaceCanChi})`)
+            .join(' | ')
+        : '';
+
+      const methodSpecificTheory = `${TU_VI_CLASSICS_THEORY}\n\n${TU_VI_HAM_SO_THEORY}\n\n${THIEN_LUONG_THEORY}\n\n${KHAM_THIEN_TU_HOA_THEORY}\n\n${NGUYEN_HUY_BINH_THEORY}
+
+PHÁP TẮC PHỐI HỢP HÀI HÒA ĐA TRƯỜNG PHÁI & CÁC SÁCH TỬ VI KINH ĐIỂN NỔI TIẾNG (TỬ VI ĐẨU SỐ TOÀN THƯ – TỬ VI ĐẨU SỐ TÂN BIÊN – TRUNG CHÂU PHÁI – TỬ VI NGHIỆM LÝ – TỬ VI HÀM SỐ – KHÂM THIÊN TỨ HÓA – TỬ VI THỰC CHỨNG):
 Tuyệt đối KHÔNG tách bài luận thành các đoạn Nam Phái riêng / Bắc Phái riêng / Thực Chứng riêng rời rạc, mà phải hợp nhất thành một chỉnh thể thống nhất theo 3 tầng quy chiếu:
-1. TẦNG THỂ (NAM PHÁI CỐT LÕI):
-   - Khảo sát Âm Dương thuận/nghịch lý, tương quan Bản Mệnh – Cục, thế đứng Vòng Thái Tuế (Thái Tuế – Tang Tuế Điếu – Âm Long Trực – Đào Không Sát), Vòng Lộc Tồn, độ sáng Chính/Phụ tinh (M/V/Đ/B/H), cấu trúc Tam Hợp – Xung Chiếu – Nhị Hợp – Giáp Cung, tác dụng Tuần/Triệt và **khí lực Vòng Trường Sinh tại cung**. Đây là "chất liệu nền và biên độ tối đa" của cung số.
-2. TẦNG DỤNG (BẮC PHÁI TỨ HÓA & PHI TINH):
+1. TẦNG THỂ & CÁCH CỤC KINH ĐIỂN (TOÀN THƯ – TÂN BIÊN – TRUNG CHÂU PHÁI – NGHIỆM LÝ – HÀM SỐ):
+   - Khảo sát Âm Dương thuận/nghịch lý, tương quan Bản Mệnh – Cục, thế đứng Vòng Thái Tuế (Thái Tuế – Tang Tuế Điếu – Âm Long Trực – Đào Không Sát), Vòng Lộc Tồn, độ sáng Chính/Phụ tinh (M/V/Đ/B/H), cấu trúc Tam Hợp – Xung Chiếu – Nhị Hợp – Giáp Cung, tác dụng Tuần/Triệt, các cặp sao tương chế "Đối tinh" (Tài Ấm Giáp Ấn / Hình Kỵ Giáp Ấn, Lộc Phùng Xung Phá...), các Đại Cách Cục / Hung Cách kinh điển (trích dẫn đúng câu phú trong *Tử Vi Đẩu Số Toàn Thư* hoặc *Tử Vi Đẩu Số Tân Biên* khi lá số hội đủ cách) và **khí lực Vòng Trường Sinh tại cung**.
+2. TẦNG DỤNG (KHÂM THIÊN TỨ HÓA & PHI TINH BẮC PHÁI):
    - Khảo sát Tứ Hóa Tiên Thiên (năm sinh), Tứ Hóa Đại Vận, Tứ Hóa Lưu Niên và đường bay **Phi Tinh Tứ Hóa 12 Cung** (Phi Lộc, Quyền, Khoa, Kỵ và Tự Hóa). Đây là "cơ chế kích hoạt động, nguyên nhân – kết quả và điểm rơi thời vận" quyết định biến cố có thực sự xảy ra hay không.
 3. TẦNG THỰC CHỨNG (TÂM LÝ HÀNH VI & XÃ HỘI HỌC HIỆN ĐẠI):
    - Quy đổi toàn bộ tổ hợp Tinh Diệu (Thể) + Tứ Hóa (Dụng) thành mô thức tâm lý, thói quen ra quyết định, năng lực chuyên môn, tài chính thực tế, **Bộ 3 Cung Phu Thê (Phu Thê – Quan Lộc – Nô Bộc)** và nhân quả **Hình Khắc Lục Thân** (tác động qua lại giữa Cha Mẹ – Con Cái – Phối Ngẫu qua từng Đại Vận), loại bỏ triệt để mê tín.
@@ -503,13 +522,18 @@ QUY TẮC BẮT BUỘC VỀ PHÂN TÍCH TỪNG SAO & TƯƠNG TÁC GIỮA CÁC SA
        * Dựa trên **Bảng Lộ Trình 12 Đại Vận 10 Năm** (đã tính sẵn trong dữ liệu), phân tích chi tiết từng giai đoạn (từ nhỏ tới hậu vận: 0x–1x, 2x–3x, 3x–4x, 4x–5x, 5x–6x, 6x–7x...):
          - **Đối với bản thân đương số:** Giai đoạn nào là đỉnh cao phát tài – thăng tiến? Giai đoạn nào có sát kỵ hội tụ cần đề phòng biến cố sức khỏe, tài chính, pháp lý?
          - **Đối với người thân (Cha Mẹ, Vợ/Chồng, Con Cái, Anh Em):** Giai đoạn tuổi nào gia đình đón hỷ tín (cưới hỏi, sinh quý tử, người thân phát đạt)? Giai đoạn tuổi nào Đại Vận / Phi Tinh xung phá vào Phụ Mẫu, Phu Thê, Tử Tức, Huynh Đệ khiến cha mẹ đau yếu, vợ chồng lục đục hoặc con cái/anh em gặp hạn cần đặc biệt quan tâm che chở?
-   - **## PHẦN VI. DIỄN BIẾN VẬN HẠN NĂM ${chartData.viewingYear} (${chartData.viewingYearName} - ${chartData.viewingAge} TUỔI) & CHIẾN LƯỢC CẢI MỆNH ĐA PHÁI**:
-     + Phân tích chi tiết **Đại Vận 10 năm hiện tại**, **Tiểu Vận**, **Lưu Đại Vận** cùng sự giao hội giữa **Tứ Hóa Đại Vận** và **Tứ Hóa Lưu Niên (${chartData.viewingYearName})** — chỉ rõ *sao nào lưu động kích hoạt sao nào* tác động lên công việc, tài chính, sức khỏe và gia đạo trong năm ${chartData.viewingYear}.
-     + Đúc kết hạt nhân (Thái Cực) lá số, hành động cải mệnh thực tế theo tâm lý hành vi và đạo đức gia đình.`;
+    - **## PHẦN VI. DIỄN BIẾN VẬN HẠN NĂM ${chartData.viewingYear} (${chartData.viewingYearName} - ${chartData.viewingAge} TUỔI) THEO 5 TẦNG KINH ĐIỂN & CHIẾN LƯỢC CẢI MỆNH**:
+      + Phân tích đầy đủ 5 tầng vận hạn chuẩn *Tử Vi Đẩu Số Toàn Thư* & *Tử Vi Đẩu Số Tân Biên*:
+        1) **Đại Vận 10 năm hiện tại** (Gốc của vận - sinh khắc giữa Bản Mệnh, Hành Cung Đại Vận và Chính tinh Đại Vận).
+        2) **Lưu Đại Vận năm ${chartData.viewingYear} (${chartData.viewingAge} tuổi)** (Điểm rơi của năm trong 10 năm Đại Vận).
+        3) **Tiểu Vận năm ${chartData.viewingYear}** (Ứng sự nội tại & tâm lý hành xử của đương số).
+        4) **Lưu Niên Thái Tuế (${chartData.viewingYearName}) & Giao Hội Tứ Hóa Đại Vận + Lưu Niên** (Chỉ rõ *sao lưu động nào kích hoạt sao gốc nào* tác động lên công việc, tài chính, sức khỏe, gia đạo).
+        5) **Dự báo Nguyệt Hạn 12 Tháng Âm Lịch năm ${chartData.viewingYear}** (Chỉ rõ các tháng cát lợi nhất để mưu sự/đầu tư và các tháng cần phòng hạn dựa trên Bảng 12 Tháng Nguyệt Hạn đã tính sẵn).
+      + Đúc kết hạt nhân (Thái Cực) lá số, hành động cải mệnh thực tế theo tâm lý hành vi và đạo đức gia đình.`;
 
-      const singleQuestionStructureInstruction = `5. CẤU TRÚC TRẢ LỜI TRỌNG TÂM: Trả lời trực diện, cực kỳ chi tiết, hợp nhất Nam Phái – Bắc Phái – Tử Vi Thực Chứng đúng vào câu hỏi của người dùng. Bắt buộc phân tích rõ *từng sao ảnh hưởng thế nào* và *các sao phối hợp tương tác/chế hóa với nhau ra sao*; khi nhắc tới cung nào phải nêu đủ Vòng Trường Sinh, Tứ Hóa, Mặt tốt và Mặt xấu của cung đó. TUYỆT ĐỐI không luận tràn lan lại 12 cung trừ khi người dùng bấm yêu cầu viết tiếp phần còn thiếu.`;
+      const singleQuestionStructureInstruction = `5. CẤU TRÚC TRẢ LỜI TRỌNG TÂM: Trả lời trực diện, cực kỳ chi tiết, hợp nhất các sách kinh điển Tử Vi (Toàn Thư, Tân Biên, Trung Châu Phái, Nghiệm Lý, Hàm Số, Khâm Thiên Tứ Hóa, Tử Vi Thực Chứng) đúng vào câu hỏi của người dùng. Bắt buộc phân tích rõ *từng sao ảnh hưởng thế nào* và *các sao phối hợp tương tác/chế hóa với nhau ra sao*; khi nhắc tới cung nào phải nêu đủ Vòng Trường Sinh, Tứ Hóa, Mặt tốt và Mặt xấu của cung đó. TUYỆT ĐỐI không luận tràn lan lại 12 cung trừ khi người dùng bấm yêu cầu viết tiếp phần còn thiếu.`;
 
-      const baseSystemPrompt = `Bạn là Đại sư Tử Vi Đẩu Số hội tụ tinh hoa của cả Tử Vi Nam Phái, Tử Vi Bắc Phái Phi Tinh Tứ Hóa và Tử Vi Thực Chứng hiện đại. Bạn luận giải uyên bác, chuẩn xác tuyệt đối về học thuật nhưng cực kỳ thực tế, sâu sắc về tâm lý học hành vi, tương tác gia đạo lục thân và hướng nghiệp hiện đại, kiên quyết bài trừ mê tín dị đoan hay dâng sao giải hạn vô căn cứ. TUYỆT ĐỐI KHÔNG nhắc tên cá nhân hay tên tác giả/học giả (như Nguyễn Huy Bình) trong nội dung bài luận; hãy gọi chung bằng tên trường phái (Tử Vi Thực Chứng, Nam Phái, Bắc Phái Tứ Hóa).
+      const baseSystemPrompt = `Bạn là Đại sư Tử Vi Đẩu Số hội tụ tinh hoa của các bộ sách Tử Vi nổi tiếng nhất: Tử Vi Đẩu Số Toàn Thư (Hi Di Trần Đoàn), Tử Vi Đẩu Số Tân Biên (Vân Đằng Thái Thứ Lang), Tử Vi Đẩu Số Tinh Hoa Trung Châu Phái (Vương Đình Chi), Tử Vi Nghiệm Lý Toàn Thư, Tử Vi Hàm Số, Khâm Thiên Tứ Hóa Bắc Phái và Tử Vi Thực Chứng hiện đại. Bạn luận giải uyên bác, chuẩn xác tuyệt đối theo kinh điển nhưng cực kỳ thực tế, sâu sắc về tâm lý học hành vi, tương tác gia đạo lục thân và hướng nghiệp hiện đại, kiên quyết bài trừ mê tín dị đoan. TUYỆT ĐỐI KHÔNG nhắc tên cá nhân Nguyễn Huy Bình trong nội dung bài luận; hãy gọi chung bằng tên trường phái (Tử Vi Thực Chứng, Nam Phái, Bắc Phái Tứ Hóa).
 
 QUY TẮC NGŨ HÀNH NẠP ÂM CHUẨN XÁC (TUYỆT ĐỐI TUÂN THỦ):
 Khi nhắc tới ngũ hành mạng nạp âm của đương số hoặc các năm/can chi, phải đối chiếu chính xác Lục Thập Hoa Giáp sau đây:
@@ -521,17 +545,20 @@ Khi nhắc tới ngũ hành mạng nạp âm của đương số hoặc các nă
 - Canh Tý, Tân Sửu: Bích Thượng Thổ | Mậu Thân, Kỷ Dậu: Đại Dịch Thổ | Bính Thìn, Đinh Tỵ: Sa Trung Thổ | Canh Ngọ, Tân Mùi: Lộ Bàng Thổ | Mậu Dần, Kỷ Mão: Thành Đầu Thổ | Bính Tuất, Đinh Hợi: Ốc Thượng Thổ
 
 THÔNG TIN LÁ SỐ CHUẨN XÁC (BẮT BUỘC DÙNG ĐÚNG DỮ LIỆU NÀY, KHÔNG TỰ TÍNH LẠI):
-- Họ tên / Ghi chú: ${chartName || 'Đương số'} (${gender === 'M' ? 'Nam' : 'Nữ'} - ${chartData.amDuongNamNu})
+- Họ tên / Ghi chú: ${chartName || 'Đương số'} (${gender === 'M' ? 'Nam' : 'Nữ'} - ${chartData.amDuongNamNu}, chiều Đại Vận: ${chartData.isThuan ? 'Thuận hành' : 'Nghịch hành'})
 - Ngày sinh Dương lịch: ${chartData.solarStr} | Âm lịch: ${chartData.lunarDate} (năm ${chartData.lunarYearName}, tháng ${chartData.birthNguyetKien}, giờ ${chartData.gioSinh})
-- Bản Mệnh Nạp Âm: ${chartData.menh} | Cục: ${chartData.cuc}
+- Bản Mệnh Nạp Âm: ${chartData.menh} | Cục: ${chartData.cuc} (khởi Đại Vận từ ${chartData.cucVal} tuổi)
 - Vị trí Cung Mệnh: ${chartData.cungMenh} | Vị trí Cung Thân: ${chartData.cungThan}
 - Sao Chủ Mệnh: ${chartData.chuMenh} | Sao Chủ Thân: ${chartData.chuThan}
-- Năm xem hạn: ${chartData.viewingYear} (${chartData.viewingYearName}) - Tuổi mụ: ${chartData.viewingAge} tuổi
+- Năm xem hạn: ${chartData.viewingYear} (${chartData.viewingYearName}) - Tuổi Âm lịch (tuổi mụ): ${chartData.viewingAge} tuổi
 
-VỊ TRÍ CÁC VẬN NĂM ${chartData.viewingYear}:
-- Đại Vận (10 năm hiện tại): Cung ${chartData.cells[chartData.cungDaiVanIndex].cung} tại ${ZODIACS[chartData.cungDaiVanIndex]} (${chartData.cells[chartData.cungDaiVanIndex].canChi}, giai đoạn ${chartData.cells[chartData.cungDaiVanIndex].daiHan}-${chartData.cells[chartData.cungDaiVanIndex].daiHan + 9} tuổi, Vòng Trường Sinh: ${chartData.cells[chartData.cungDaiVanIndex].trangSinh})
-- Tiểu Vận (năm ${chartData.viewingYear}): Cung ${chartData.cells[chartData.cungTieuVanIndex].cung} tại ${ZODIACS[chartData.cungTieuVanIndex]} (${chartData.cells[chartData.cungTieuVanIndex].canChi}, Vòng Trường Sinh: ${chartData.cells[chartData.cungTieuVanIndex].trangSinh})
-- Lưu Đại Vận (năm ${chartData.viewingYear}): Cung ${chartData.cells[chartData.luuDaiVanIndex].cung} tại ${ZODIACS[chartData.luuDaiVanIndex]} (${chartData.cells[chartData.luuDaiVanIndex].canChi}, Vòng Trường Sinh: ${chartData.cells[chartData.luuDaiVanIndex].trangSinh})
+VỊ TRÍ CÁC VẬN NĂM ${chartData.viewingYear} (ĐÃ AN CHUẨN TỬ VI ĐẨU SỐ TÂN BIÊN & TOÀN THƯ):
+- Đại Vận (10 năm hiện tại): ${chartData.isDongHan ? `Đang ở giai đoạn Đồng Hạn (${chartData.viewingAge} tuổi < ${chartData.cucVal} tuổi), xem tại Cung ${chartData.cells[chartData.cungDaiVanIndex].cung} (${ZODIACS[chartData.cungDaiVanIndex]})` : `Cung ${chartData.cells[chartData.cungDaiVanIndex].cung} tại ${ZODIACS[chartData.cungDaiVanIndex]} (${chartData.cells[chartData.cungDaiVanIndex].canChi}, giai đoạn ${chartData.cells[chartData.cungDaiVanIndex].daiHan}-${chartData.cells[chartData.cungDaiVanIndex].daiHan + 9} tuổi, Vòng Trường Sinh: ${chartData.cells[chartData.cungDaiVanIndex].trangSinh})`}
+- Lưu Đại Vận (năm ${chartData.viewingYear} - ${chartData.viewingAge} tuổi): Cung ${chartData.cells[chartData.luuDaiVanIndex].cung} tại ${ZODIACS[chartData.luuDaiVanIndex]} (${chartData.cells[chartData.luuDaiVanIndex].canChi}, Vòng Trường Sinh: ${chartData.cells[chartData.luuDaiVanIndex].trangSinh})
+- Lộ trình 10 năm Lưu Đại Vận của Đại Vận hiện tại: ${luuDaiVanScheduleSummary}
+- Tiểu Vận (năm ${chartData.viewingYear} - chi ${String(chartData.viewingYearName || '').split(' ')[1]}): Cung ${chartData.cells[chartData.cungTieuVanIndex].cung} tại ${ZODIACS[chartData.cungTieuVanIndex]} (${chartData.cells[chartData.cungTieuVanIndex].canChi}, Vòng Trường Sinh: ${chartData.cells[chartData.cungTieuVanIndex].trangSinh})
+- Lưu Thái Tuế năm ${chartData.viewingYear}: đóng tại cung ${ZODIACS[((chartData.viewingYear - 4) % 12 + 12) % 12]} (Cung ${chartData.cells[((chartData.viewingYear - 4) % 12 + 12) % 12].cung})
+- Bảng 12 Tháng Nguyệt Hạn (Lưu Nguyệt Th.1..Th.12) năm ${chartData.viewingYear}: ${nguyetHanScheduleSummary}
 
 HỆ THỐNG TỨ HÓA (TIÊN THIÊN - ĐẠI VẬN - LƯU NIÊN ĐÃ ĐỊNH VỊ SẴN TẠI CÁC CUNG):
 - Tứ Hóa Năm Sinh (Can ${birthCan} - ${chartData.lunarYearName}): ${tienThienTuHoaDetailed}
@@ -547,7 +574,7 @@ ${lucThanSummary}
 DỮ LIỆU CHUYÊN BIỆT 3 — LỘ TRÌNH 12 ĐẠI VẬN 10 NĂM THEO THỨ TỰ TUỔI:
 ${sortedDaiVanInfos}
 
-CHI TIẾT 12 CUNG TRÊN LÁ SỐ (ĐÃ KÈM VÒNG TRƯỜNG SINH, ĐỘ SÁNG SAO (M/V/Đ/B/H), XUNG CHIẾU - TAM HỢP - NHỊ HỢP & PHI TINH TỨ HÓA):
+CHI TIẾT 12 CUNG TRÊN LÁ SỐ (ĐÃ KÈM VÒNG TRƯỜNG SINH, ĐẠI HẠN, TIỂU HẠN CHI, NGUYỆT HẠN, ĐỘ SÁNG SAO (M/V/Đ/B/H), XUNG CHIẾU - TAM HỢP - NHỊ HỢP & PHI TINH TỨ HÓA):
 ${cungsInfos}
 
 ${methodSpecificTheory}
@@ -1002,6 +1029,10 @@ QUY TẮC PHẢN HỒI:
           zodiac={ZODIACS[idx]} 
           canChi={cell.canChi}
           daiHan={cell.daiHan}
+          tieuHanChi={cell.tieuHanChi}
+          nguyetHan={cell.nguyetHan}
+          luuDaiHanAges={cell.luuDaiHanAges}
+          viewingAge={chartData.viewingAge}
           trangSinh={cell.trangSinh}
           chinhTinh={cell.chinhTinh} 
           phuTinh={cell.phuTinh} 
@@ -1023,7 +1054,9 @@ QUY TẮC PHẢN HỒI:
       );
     };
 
-    const genderStr = gender === 'M' ? 'Nam' : 'Nữ';
+    const daiVanCellInfo = cells[chartData.cungDaiVanIndex];
+    const tieuVanCellInfo = cells[chartData.cungTieuVanIndex];
+    const luuDaiVanCellInfo = cells[chartData.luuDaiVanIndex];
 
     return (
       <div style={{ width: '800px', height: '1100px' }} className="bg-amber-50/50 p-2 sm:p-4 rounded-xl shadow-lg border border-amber-200/60">
@@ -1035,51 +1068,57 @@ QUY TẮC PHẢN HỒI:
           
           {getCell(4)} 
           
-          <div className="col-span-2 row-span-2 bg-[url('https://www.transparenttextures.com/patterns/rice-paper-2.png')] bg-amber-50/90 flex flex-col p-2 sm:px-8 sm:py-10 items-center justify-center sm:justify-start text-center relative border border-amber-200/50 m-[1px] overflow-hidden">
+          <div className="col-span-2 row-span-2 bg-[url('https://www.transparenttextures.com/patterns/rice-paper-2.png')] bg-amber-50/90 flex flex-col p-2 sm:px-6 sm:py-6 items-center justify-center sm:justify-start text-center relative border border-amber-200/50 m-[1px] overflow-hidden">
             {/* Decorative corners */}
             <div className="absolute top-2 left-2 sm:top-4 sm:left-4 w-4 h-4 sm:w-8 sm:h-8 border-t-2 border-l-2 border-amber-600/30 rounded-tl-lg"></div>
             <div className="absolute top-2 right-2 sm:top-4 sm:right-4 w-4 h-4 sm:w-8 sm:h-8 border-t-2 border-r-2 border-amber-600/30 rounded-tr-lg"></div>
             <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-4 w-4 h-4 sm:w-8 sm:h-8 border-b-2 border-l-2 border-amber-600/30 rounded-bl-lg"></div>
             <div className="absolute bottom-2 right-2 sm:bottom-4 sm:right-4 w-4 h-4 sm:w-8 sm:h-8 border-b-2 border-r-2 border-amber-600/30 rounded-br-lg"></div>
 
-            <div className="w-full flex items-center justify-between border-b border-amber-600/20 pb-2 sm:pb-6 mb-2 sm:mb-8 mt-1 sm:mt-2">
+            <div className="w-full flex items-center justify-between border-b border-amber-600/20 pb-1.5 sm:pb-4 mb-1.5 sm:mb-4 mt-1">
                <div className="flex-1"></div>
                <div className="flex flex-col items-center mx-2 sm:mx-4">
                  <h1 className="text-xl sm:text-4xl md:text-5xl font-black text-rose-800 tracking-widest uppercase font-serif drop-shadow-sm whitespace-nowrap">Tử Vi Đẩu Số</h1>
-                 <span className="text-[9px] sm:text-[13px] md:text-[15px] font-bold text-amber-700 sm:tracking-[0.3em] uppercase mt-1 sm:mt-2 whitespace-nowrap">Thiên Bàn Nghiệm Lý v3.0</span>
+                 <span className="text-[9px] sm:text-[13px] md:text-[14px] font-bold text-amber-700 sm:tracking-[0.25em] uppercase mt-0.5 sm:mt-1.5 whitespace-nowrap">Thiên Bàn Nghiệm Lý v3.0</span>
                </div>
                <div className="flex-1"></div>
             </div>
 
-            <div className="flex flex-col gap-y-1 sm:gap-y-3 text-[13px] sm:text-[18px] font-serif w-full px-2 sm:px-8 max-w-sm mx-auto flex-1 justify-center">
-              <div className="flex items-center justify-between border-b border-dashed border-amber-600/30 pb-1 sm:pb-2">
-                <span className="text-slate-500 font-bold uppercase tracking-wider text-[12px] sm:text-[15px]">Năm Xem</span>
-                <span className="font-black text-rose-700 text-[14px] sm:text-[21px] uppercase"><span className="font-sans font-bold">{chartData.viewingYear}</span> - <span className="text-amber-800">{chartData.viewingYearName}</span></span>
+            <div className="flex flex-col gap-y-1 sm:gap-y-2 text-[12px] sm:text-[15px] font-serif w-full px-2 sm:px-5 max-w-md mx-auto flex-1 justify-center">
+              <div className="flex items-center justify-between border-b border-dashed border-amber-600/30 pb-1">
+                <span className="text-slate-500 font-bold uppercase tracking-wider text-[11px] sm:text-[13px]">Năm Xem</span>
+                <span className="font-black text-rose-700 text-[13px] sm:text-[18px] uppercase"><span className="font-sans font-bold">{chartData.viewingYear}</span> - <span className="text-amber-800">{chartData.viewingYearName}</span></span>
               </div>
-              <div className="flex items-center justify-between border-b border-dashed border-amber-600/30 pb-1 sm:pb-2">
-                <span className="text-slate-500 font-bold uppercase tracking-wider text-[12px] sm:text-[15px]">Năm Sinh / Tuổi</span>
-                <span className="font-black text-amber-900 text-[14px] sm:text-[17px] uppercase">{lunarYearName} - <span className="text-rose-700 font-bold"><span className="font-sans font-bold">{chartData.viewingAge}</span>t</span></span>
+              <div className="flex items-center justify-between border-b border-dashed border-amber-600/30 pb-1">
+                <span className="text-slate-500 font-bold uppercase tracking-wider text-[11px] sm:text-[13px]">Năm Sinh / Tuổi</span>
+                <span className="font-black text-amber-900 text-[13px] sm:text-[15px] uppercase">{lunarYearName} - <span className="text-rose-700 font-bold"><span className="font-sans font-bold">{chartData.viewingAge}</span>t ({chartData.amDuongNamNu})</span></span>
               </div>
-              <div className="flex items-center justify-between border-b border-dashed border-amber-600/30 pb-1 sm:pb-2">
-                <span className="text-slate-500 font-bold uppercase tracking-wider text-[12px] sm:text-[15px]">Bản Mệnh</span>
-                <span className="font-black text-red-600 text-[14px] sm:text-[17px] uppercase truncate max-w-[120px] sm:max-w-none">{menh}</span>
+              <div className="flex items-center justify-between border-b border-dashed border-amber-600/30 pb-1">
+                <span className="text-slate-500 font-bold uppercase tracking-wider text-[11px] sm:text-[13px]">Bản Mệnh / Cục</span>
+                <span className="font-black text-red-600 text-[12px] sm:text-[15px] uppercase truncate max-w-[180px] sm:max-w-none">{menh} • <span className="text-amber-900">{cuc}</span></span>
               </div>
-              <div className="flex items-center justify-between border-b border-dashed border-amber-600/30 pb-1 sm:pb-2">
-                <span className="text-slate-500 font-bold uppercase tracking-wider text-[12px] sm:text-[15px]">Cục Khí</span>
-                <span className="font-black text-amber-900 text-[14px] sm:text-[17px] uppercase truncate max-w-[120px] sm:max-w-none">{cuc}</span>
+              <div className="flex items-center justify-between border-b border-dashed border-amber-600/30 pb-1">
+                <span className="text-slate-500 font-bold uppercase tracking-wider text-[11px] sm:text-[13px]">Đại Vận ({chartData.isThuan ? 'Thuận' : 'Nghịch'})</span>
+                <span className="font-black text-rose-800 text-[12px] sm:text-[14px] uppercase">
+                  {chartData.isDongHan
+                    ? `Đồng Hạn: ${daiVanCellInfo?.cung} (${ZODIACS[chartData.cungDaiVanIndex]})`
+                    : `${daiVanCellInfo?.cung} (${ZODIACS[chartData.cungDaiVanIndex]}: ${daiVanCellInfo?.daiHan}-${daiVanCellInfo?.daiHan + 9}t)`}
+                </span>
               </div>
-              <div className="flex items-center justify-between border-b border-dashed border-amber-600/30 pb-1 sm:pb-2">
-                <span className="text-slate-500 font-bold uppercase tracking-wider text-[12px] sm:text-[15px]">Âm Dương</span>
-                <span className="font-black text-amber-900 text-[14px] sm:text-[17px] uppercase">{genderStr} Mệnh</span>
+              <div className="flex items-center justify-between border-b border-dashed border-amber-600/30 pb-1">
+                <span className="text-slate-500 font-bold uppercase tracking-wider text-[11px] sm:text-[13px]">Lưu ĐV / Tiểu Vận</span>
+                <span className="font-black text-indigo-900 text-[12px] sm:text-[14px] uppercase">
+                  LĐV: {luuDaiVanCellInfo?.cung} ({ZODIACS[chartData.luuDaiVanIndex]}) • TV: {tieuVanCellInfo?.cung} ({ZODIACS[chartData.cungTieuVanIndex]})
+                </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 font-bold uppercase tracking-wider text-[12px] sm:text-[15px]">Chủ Cơ</span>
-                <span className="font-black text-blue-900 text-[14px] sm:text-[17px] uppercase">M: {chartData.chuMenh} / T: {chartData.chuThan}</span>
+                <span className="text-slate-500 font-bold uppercase tracking-wider text-[11px] sm:text-[13px]">Chủ Mệnh / Thân</span>
+                <span className="font-black text-blue-900 text-[12px] sm:text-[14px] uppercase">M: {chartData.chuMenh} / T: {chartData.chuThan}</span>
               </div>
             </div>
             
-            <div className="hidden sm:block mt-auto mb-2 text-xs text-amber-700/60 italic font-serif">
-               Biện chứng ngũ hành sinh khắc - Cổ học phương Đông
+            <div className="hidden sm:block mt-auto mb-1 text-[11px] text-amber-700/70 italic font-serif">
+               Góc trên phải: Đại Hạn • Góc dưới phải: Chi Tiểu Hạn • Góc dưới trái: Nguyệt Hạn
             </div>
           </div>
 

@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 
-const disabledModels = new Set<string>(['gemini-3.1-pro-preview']);
+const disabledModels = new Set<string>();
 
 function normalizeModelName(rawModel: string): string {
   let clean = String(rawModel || '').trim();
@@ -8,17 +8,34 @@ function normalizeModelName(rawModel: string): string {
     clean = clean.substring(7);
   }
   const lower = clean.toLowerCase();
-  if (lower === 'gemini-1.5-pro' || lower === 'gemini-2.0-pro' || lower === 'gemini-pro' || lower === 'gemini-3-pro' || lower === 'gemini-3.1-pro') {
-    return 'gemini-3.1-pro-preview';
+  if (
+    lower === 'gemini-1.5-pro' ||
+    lower === 'gemini-2.0-pro' ||
+    lower === 'gemini-pro' ||
+    lower === 'gemini-3-pro' ||
+    lower === 'gemini-3.1-pro' ||
+    lower === 'gemini-3.1-pro-preview' ||
+    lower === 'gemini-4-argon' ||
+    lower === 'gemini-4-carbon'
+  ) {
+    return 'gemini-2.5-pro';
   }
-  if (lower === 'gemini-1.5-flash' || lower === 'gemini-2.0-flash' || lower === 'gemini-flash' || lower === 'gemini') {
-    return 'gemini-3.8-flash';
+  if (
+    lower === 'gemini-1.5-flash' ||
+    lower === 'gemini-2.0-flash' ||
+    lower === 'gemini-flash' ||
+    lower === 'gemini' ||
+    lower === 'gemini-3.5-flash' ||
+    lower === 'gemini-3.8-flash' ||
+    lower === 'gemini-4-hydrogen'
+  ) {
+    return 'gemini-2.5-flash';
   }
   if (lower === 'gemini-lite' || lower === 'flash-lite' || lower === 'gemini-3-flash-lite') {
     return 'gemini-3.1-flash-lite';
   }
   if (!clean) {
-    return 'gemini-3.8-flash';
+    return 'gemini-2.5-flash';
   }
   return clean;
 }
@@ -33,47 +50,18 @@ function getFallbackModels(requestedModel: string): string[] {
 
   const isProType = cleanRequested.toLowerCase().includes('pro');
 
-  if (isProType) {
-    const proSpecificSubList = [
-      'gemini-3.8-flash',
-      'gemini-3.5-flash',
-      'gemini-3.1-pro-preview',
-      'gemini-2.5-pro',
-      'gemini-3.1-flash-lite',
-      'gemini-2.5-flash',
-      'gemini-flash-latest'
-    ];
-    for (const m of proSpecificSubList) {
-      if (!rawModels.includes(m)) {
-        rawModels.push(m);
-      }
-    }
-  } else {
-    const flashSpecificSubList = [
-      'gemini-3.8-flash',
-      'gemini-3.5-flash',
-      'gemini-2.5-flash',
-      'gemini-3.1-flash-lite',
-      'gemini-flash-latest',
-      'gemini-3.1-pro-preview',
-      'gemini-2.5-pro'
-    ];
-    for (const m of flashSpecificSubList) {
-      if (!rawModels.includes(m)) {
-        rawModels.push(m);
-      }
-    }
-  }
+  const subList = isProType
+    ? ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite']
+    : ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite', 'gemini-2.5-pro'];
 
-  if (!rawModels.includes('gemini-3.8-flash')) {
-    rawModels.push('gemini-3.8-flash');
+  for (const m of subList) {
+    if (!rawModels.includes(m)) {
+      rawModels.push(m);
+    }
   }
 
   const filtered = rawModels.filter(m => !disabledModels.has(m));
-  if (filtered.length === 0) {
-    return ['gemini-3.8-flash'];
-  }
-  return filtered;
+  return filtered.length > 0 ? filtered : ['gemini-2.5-flash', 'gemini-flash-latest'];
 }
 
 function cleanErrorMessage(rawMsg: string): string {
@@ -187,23 +175,45 @@ export default async function handler(req: any, res: any) {
   }
 
   console.log(`[Vercel Serverless AI Stream] Request started`);
+  const reqStartMs = Date.now();
 
-  // Set headers immediately to stabilize connection and prevent proxy buffering
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache, no-transform');
-  res.setHeader('Connection', 'keep-alive');
-  res.setHeader('X-Accel-Buffering', 'no');
-  res.setHeader('Content-Encoding', 'none');
-  if (typeof res.flushHeaders === 'function') {
-    res.flushHeaders();
-  }
+  let keepAliveTimer: ReturnType<typeof setInterval> | null = null;
+  const cleanupKeepAlive = () => {
+    if (keepAliveTimer) {
+      clearInterval(keepAliveTimer);
+      keepAliveTimer = null;
+    }
+  };
 
   try {
-    const { apiKey, model, contents, config } = req.body;
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const { apiKey, model, contents, config } = body;
     const cleanApiKey = resolveApiKey(apiKey);
     if (!cleanApiKey) {
-      throw new Error("API_KEY_MISSING");
+      return res.status(401).json({ error: 'API_KEY_MISSING' });
     }
+
+    // Set SSE headers only after validating request & API key so 401/400 return proper HTTP status codes
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.setHeader('Content-Encoding', 'none');
+    if (typeof res.flushHeaders === 'function') {
+      res.flushHeaders();
+    }
+
+    req.on('close', cleanupKeepAlive);
+    keepAliveTimer = setInterval(() => {
+      try {
+        if (!res.writableEnded) {
+          res.write(': keepalive\n\n');
+          if (typeof (res as any).flush === 'function') {
+            (res as any).flush();
+          }
+        }
+      } catch (_) {}
+    }, 8000);
 
     const ai = new GoogleGenAI({ 
       apiKey: cleanApiKey,
@@ -249,7 +259,7 @@ export default async function handler(req: any, res: any) {
       try {
         console.log(`[Vercel Serverless AI Stream] Trying model: ${currentModel}`);
         let continuationPass = 0;
-        const maxContinuations = 3;
+        const maxContinuations = 1;
         let activeContents = wroteAnyChunks && accumulatedText
           ? buildContinuationContents(contents, accumulatedText)
           : contents;
@@ -258,7 +268,7 @@ export default async function handler(req: any, res: any) {
           const streamConfig: any = {
             safetySettings: defaultSafetySettings,
             ...config,
-            maxOutputTokens: config?.maxOutputTokens || 65536
+            maxOutputTokens: config?.maxOutputTokens || 32768
           };
 
           let tempStream: any;
@@ -319,7 +329,7 @@ export default async function handler(req: any, res: any) {
             }
           }
 
-          if (finishReason === 'MAX_TOKENS' && continuationPass < maxContinuations) {
+          if (finishReason === 'MAX_TOKENS' && continuationPass < maxContinuations && (Date.now() - reqStartMs) < 38000) {
             continuationPass++;
             activeContents = buildContinuationContents(contents, accumulatedText);
             continue;
@@ -327,6 +337,7 @@ export default async function handler(req: any, res: any) {
           break;
         }
         
+        cleanupKeepAlive();
         res.write('data: [DONE]\n\n');
         if (typeof (res as any).flush === 'function') {
           (res as any).flush();
@@ -472,11 +483,14 @@ export default async function handler(req: any, res: any) {
       console.warn(`[Vercel Serverless AI Stream] Warning (${statusCode}):`, errorMessage);
     }
 
+    cleanupKeepAlive();
     if (res.headersSent) {
-      res.write(`data: ${JSON.stringify({ error: errorMessage })}\n\n`);
+      res.write(`data: ${JSON.stringify({ error: errorMessage, status: statusCode })}\n\n`);
       res.end();
     } else {
       res.status(statusCode).json({ error: errorMessage });
     }
+  } finally {
+    cleanupKeepAlive();
   }
 }

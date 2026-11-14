@@ -51,9 +51,8 @@ export const handleAIError = (error: unknown, onRequireApiKey?: () => void): str
     // 1.1 MODEL NOT FOUND (404)
     if (rawErrorString.includes("not found") || rawErrorString.includes("404") || rawErrorString.includes("not supported for generatecontent")) {
         if (rawErrorString.includes("model") || rawErrorString.includes("gemini")) {
-            return "⚠️ MODEL KHÔNG TỒN TẠI HOẶC BỊ ĐỔI TÊN.\n\n" +
-                   "Model AI (ví dụ: AI-2.0-flash) đã cũ hoặc không còn tồn tại trên server. " +
-                   "Hệ thống khuyên bạn nên vào phần Cài Đặt và chọn 'AI 3.5 Flash' để tiếp tục.";
+            return "⚠️ MODEL KHÔNG TỒN TẠI HOẶC CHƯA ĐƯỢC HỖ TRỢ.\n\n" +
+                   "Model AI hiện chọn không khả dụng với API Key này. Vui lòng vào Cài Đặt và chọn 'Gemini 2.5 Flash' hoặc 'Gemini 4 Flash'.";
         }
     }
 
@@ -118,7 +117,8 @@ export const handleAIError = (error: unknown, onRequireApiKey?: () => void): str
         lowerErr.includes("api key not valid") ||
         lowerErr.includes("api key not found")
     ) {
-        return "⚠️ HỆ THỐNG AI MÁY CHỦ ĐANG KHỞI ĐỘNG LẠI HOẶC PHẢN HỒI CHẬM.\n\nVui lòng bấm thử lại sau giây lát hoặc chọn model AI khác trong phần Cài Đặt.";
+        if (onRequireApiKey) onRequireApiKey();
+        return "⚠️ CHƯA CÓ HOẶC SAI API KEY AI.\n\nNếu bạn đang chạy trên Vercel, hãy vào Vercel Project Settings → Environment Variables thêm biến GEMINI_API_KEY (rồi Redeploy), hoặc nhập Gemini API Key cá nhân trực tiếp trong phần Cài Đặt của ứng dụng.";
     }
 
     // 3. INVALID API KEY / HEADER FORMAT
@@ -151,6 +151,15 @@ export const handleAIError = (error: unknown, onRequireApiKey?: () => void): str
         return "### ⚠️ HỆ THỐNG AI ĐANG XỬ LÝ LƯỢT YÊU CẦU CAO (503)\n\n" +
                "Hệ thống AI hiện đang tiếp nhận nhiều lượt luận giải cùng lúc. Ứng dụng đã tích hợp sẵn API tự động.\n\n" +
                "👉 **Bạn chỉ cần bấm nút 'Thử lại' hoặc 'Gửi lại' sau vài giây để tiếp tục nhận bản luận giải trọn vẹn!**";
+    }
+
+    if (
+        rawErrorString.includes("504") ||
+        rawErrorString.includes("timeout") ||
+        rawErrorString.includes("timed out") ||
+        rawErrorString.includes("function_invocation_timeout")
+    ) {
+        return "⚠️ MÁY CHỦ PHẢN HỒI QUÁ LÂU (TIMEOUT).\n\nBài luận quá dài vượt ngưỡng thời gian chờ của máy chủ Vercel. Vui lòng bấm 'Luận giải tiếp phần còn thiếu' hoặc chia nhỏ câu hỏi để nhận kết quả nhanh hơn.";
     }
 
     // 5.1 NETWORK / SERVER ERROR

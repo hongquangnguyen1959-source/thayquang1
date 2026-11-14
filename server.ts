@@ -314,7 +314,7 @@ app.post('/api/analyze-palm', async (req, res) => {
     
     const ai = createGenAI(cleanApiKey);
 
-    const model = 'gemini-3.8-flash';
+    const model = 'gemini-4-hydrogen';
     
     const basePrompt = `Bạn là một Đại Sư Chiêm Tinh Học kiêm Học Giả Sinh Trắc Học Chỉ Tay (Palmistry & Biometric Reader) danh tiếng, tinh thông hơn 120 bộ cổ thư Đông - Tây (Ma Y Thần Tướng, Phong Thần Chỉ Mệnh, Tây Phương Sinh Trắc Học Cheiro, Benham).
 Hãy lập bài luận đoán chi tiết, chuẩn xác, sắc bén và sâu sắc nhất về bàn tay của đương sự dựa trên hình ảnh và các thông số sinh trắc khảo sát bên dưới.
@@ -392,7 +392,7 @@ Hãy dùng văn phong uy nghiêm, sâu sắc, vừa mang triết lý cổ phong 
     let lastError: any = null;
     let fallbackResponse: any = null;
     const hasCustomKey = !!(apiKey && apiKey.trim() && apiKey.trim() !== process.env.GEMINI_API_KEY);
-    const modelAttempts = getFallbackModels('gemini-3.8-flash', hasCustomKey);
+    const modelAttempts = getFallbackModels('gemini-4-hydrogen', hasCustomKey);
     
     let success = false;
     for (const currentModel of modelAttempts) {
@@ -547,7 +547,7 @@ Xin hãy phân tích hình ảnh này một cách cực kỳ chi tiết, sắc b
     let lastError: any = null;
     let fallbackResponse: any = null;
     const hasCustomKey = !!(apiKey && apiKey.trim() && apiKey.trim() !== process.env.GEMINI_API_KEY);
-    const modelAttempts = getFallbackModels('gemini-3.8-flash', hasCustomKey);
+    const modelAttempts = getFallbackModels('gemini-4-hydrogen', hasCustomKey);
 
     let success = false;
     for (const currentModel of modelAttempts) {
@@ -672,11 +672,10 @@ function disableModel(modelName: string, reason: string, cooldownMs: number = 30
   console.warn(`[disableModel] Model ${cleanModel} disabled temporarily for ${Math.round(cooldownMs / 1000)}s. Reason: ${reason}`);
 
   // Safeguard: make sure we don't end up having all main fallback models disabled
-  const activeMain = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'].filter(m => !isModelCurrentlyDisabled(m));
+  const activeMain = ['gemini-4-hydrogen', 'gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'].filter(m => !isModelCurrentlyDisabled(m));
   if (activeMain.length === 0) {
     console.warn(`[disableModel] All main fallback models are on cooldown. Resetting cooldowns to ensure fallback works.`);
-    disabledModels.delete('gemini-3.8-flash');
-    disabledModels.delete('gemini-3.5-flash');
+    disabledModels.delete('gemini-4-hydrogen');
     disabledModels.delete('gemini-2.5-flash');
     disabledModels.delete('gemini-3.1-flash-lite');
     disabledModels.delete('gemini-flash-latest');
@@ -689,17 +688,17 @@ function normalizeModelName(rawModel: string): string {
     clean = clean.substring(7);
   }
   const lower = clean.toLowerCase();
-  if (lower === 'gemini-1.5-pro' || lower === 'gemini-2.0-pro' || lower === 'gemini-pro' || lower === 'gemini-3-pro' || lower === 'gemini-3.1-pro') {
-    return 'gemini-3.1-pro-preview';
+  if (lower === 'gemini-1.5-pro' || lower === 'gemini-2.0-pro' || lower === 'gemini-pro' || lower === 'gemini-3-pro' || lower === 'gemini-3.1-pro' || lower === 'gemini-3.1-pro-preview') {
+    return 'gemini-4-argon';
   }
-  if (lower === 'gemini-1.5-flash' || lower === 'gemini-2.0-flash' || lower === 'gemini-flash' || lower === 'gemini') {
-    return 'gemini-3.8-flash';
+  if (lower === 'gemini-1.5-flash' || lower === 'gemini-2.0-flash' || lower === 'gemini-flash' || lower === 'gemini' || lower === 'gemini-3.8-flash' || lower === 'gemini-3.5-flash') {
+    return 'gemini-4-hydrogen';
   }
   if (lower === 'gemini-lite' || lower === 'flash-lite' || lower === 'gemini-3-flash-lite') {
     return 'gemini-3.1-flash-lite';
   }
   if (!clean) {
-    return 'gemini-3.8-flash';
+    return 'gemini-4-hydrogen';
   }
   return clean;
 }
@@ -712,16 +711,15 @@ function getFallbackModels(requestedModel: string, hasCustomKey: boolean = false
     rawModels.push(cleanRequested);
   }
 
-  const isProType = cleanRequested.toLowerCase().includes('pro');
+  const isProType = cleanRequested.toLowerCase().includes('pro') || cleanRequested.toLowerCase().includes('argon') || cleanRequested.toLowerCase().includes('carbon');
 
   if (isProType) {
     const proSpecificSubList = [
-      'gemini-3.8-flash',
-      'gemini-3.5-flash',
-      'gemini-3.1-pro-preview',
+      'gemini-4-argon',
+      'gemini-4-hydrogen',
       'gemini-2.5-pro',
-      'gemini-3.1-flash-lite',
       'gemini-2.5-flash',
+      'gemini-3.1-flash-lite',
       'gemini-flash-latest'
     ];
     for (const m of proSpecificSubList) {
@@ -731,12 +729,11 @@ function getFallbackModels(requestedModel: string, hasCustomKey: boolean = false
     }
   } else {
     const flashSpecificSubList = [
-      'gemini-3.8-flash',
-      'gemini-3.5-flash',
+      'gemini-4-hydrogen',
       'gemini-2.5-flash',
       'gemini-3.1-flash-lite',
       'gemini-flash-latest',
-      'gemini-3.1-pro-preview',
+      'gemini-4-argon',
       'gemini-2.5-pro'
     ];
     for (const m of flashSpecificSubList) {
@@ -746,8 +743,8 @@ function getFallbackModels(requestedModel: string, hasCustomKey: boolean = false
     }
   }
 
-  if (!rawModels.includes('gemini-3.8-flash')) {
-    rawModels.push('gemini-3.8-flash');
+  if (!rawModels.includes('gemini-4-hydrogen')) {
+    rawModels.push('gemini-4-hydrogen');
   }
 
   // If a custom API key is supplied, we let the user access all listed models with no server-side fallback filtering
@@ -763,7 +760,7 @@ function getFallbackModels(requestedModel: string, hasCustomKey: boolean = false
   const filtered = [...healthy, ...onCooldown];
 
   if (filtered.length === 0) {
-    return ['gemini-3.8-flash'];
+    return ['gemini-4-hydrogen'];
   }
   return filtered;
 }
