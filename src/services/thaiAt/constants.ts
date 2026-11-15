@@ -366,3 +366,202 @@ export const HEXAGRAMS_64: HexagramDef[] = [
   { number: 63, name: 'Thủy Hỏa Ký Tế', upperTrigram: 'Khảm', lowerTrigram: 'Ly', element: 'Thủy', meaning: 'Mọi việc đã thành tựu viên mãn, âm dương điều hòa. Cần đề phòng chủ quan lúc cuối để giữ thành quả.' },
   { number: 64, name: 'Hỏa Thủy Vị Tế', upperTrigram: 'Ly', lowerTrigram: 'Khảm', element: 'Hỏa', meaning: 'Chưa hoàn thành trọn vẹn, mở ra chu kỳ mới. Cần cẩn trọng phân biệt vị trí và kiên trì hoàn thiện.' },
 ];
+
+// Bát Quái 3 hào từ dưới lên trên (1 = Dương, 0 = Âm) để biến hào Quẻ Dịch (trang 233-236)
+export const TRIGRAM_BITS: Record<string, [number, number, number]> = {
+  'Càn': [1, 1, 1],
+  'Đoài': [1, 1, 0],
+  'Ly': [1, 0, 1],
+  'Chấn': [1, 0, 0],
+  'Tốn': [0, 1, 1],
+  'Khảm': [0, 1, 0],
+  'Cấn': [0, 0, 1],
+  'Khôn': [0, 0, 0],
+};
+
+export const LINE_POS_NAMES = ['Sơ', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Thượng'];
+
+// Bảng Khí Vượng Tướng 9 Cung theo 8 Tiết Khí chuẩn Thái Ất Thần Kinh (trang 109)
+export const SOLAR_TERM_8_LIST = [
+  'Lập Xuân', 'Xuân Phân', 'Lập Hạ', 'Hạ Chí',
+  'Lập Thu', 'Thu Phân', 'Lập Đông', 'Đông Chí',
+] as const;
+
+export const SOLAR_TERM_QI_RING = [8, 3, 4, 9, 2, 7, 6, 1];
+
+export const QI_STATE_ORDER: ('Vượng' | 'Tướng' | 'Thai' | 'Một' | 'Tù' | 'Tử' | 'Hưu' | 'Phế')[] = [
+  'Vượng', 'Tướng', 'Thai', 'Một', 'Tù', 'Tử', 'Hưu', 'Phế',
+];
+
+export const NINE_PALACE_QI_MEANINGS: Record<'Vượng' | 'Tướng' | 'Thai' | 'Một' | 'Tù' | 'Tử' | 'Hưu' | 'Phế', string> = {
+  'Vượng': 'Chủ việc cũ trở lại mới, khí lực sung mãn, mở mang và thành công rõ rệt.',
+  'Tướng': 'Chủ có cạnh tranh, tranh chấp quyền lợi hoặc thi thố quyết liệt để vươn lên.',
+  'Thai': 'Chủ thai nghén, ấp ủ mưu tính kế hoạch mới, âm thầm chuẩn bị lực lượng.',
+  'Một': 'Chủ lo âu, suy yếu khí lực, dễ chùn bước hoặc hao tâm tổn trí.',
+  'Tù': 'Chủ bị kiềm tỏa, hình cấm, vướng thủ tục hoặc thế bị giam hãm khó xoay xở.',
+  'Tử': 'Chủ bế khí, suy bại, dễ ứng tang chế, chấm dứt việc cũ hoặc tổn hại nặng.',
+  'Hưu': 'Chủ đình trệ, tật bệnh kéo dài khó dứt, nên nghỉ ngơi điều dưỡng.',
+  'Phế': 'Chủ phế bỏ việc cũ, thay đổi đột ngột, dễ lo sợ bất an hoặc mất vị trí.',
+};
+
+// Luận Ngũ Âm của Toán Chủ (trang 204-207)
+export const NGU_AM_TOAN_MEANINGS: Record<string, { domain: string; concreteRisk: string }> = {
+  'Cung (Thổ)': {
+    domain: 'Cha mẹ, cấp trên, lãnh đạo, danh vị và uy tín chính thống',
+    concreteRisk: 'Dễ phát sinh biến động về chức vụ, mâu thuẫn với cấp trên/cha mẹ hoặc thay đổi người đứng đầu; khi đắc cát tinh chủ thăng chức, nắm ấn tín.',
+  },
+  'Chủy (Hỏa)': {
+    domain: 'Gia trạch, tông tộc, văn tự, giấy tờ pháp lý và bất động sản',
+    concreteRisk: 'Dễ phát sinh việc tu sửa nhà cửa, chuyển chỗ ở, tranh chấp hợp đồng/giấy tờ đất đai hoặc việc hiếu hỉ trong họ hàng.',
+  },
+  'Vũ (Thủy)': {
+    domain: 'Hôn nhân, tình cảm, thê tài, tiền bạc lưu thông và nội tâm',
+    concreteRisk: 'Dễ có sự kiện cưới hỏi, biến động tình cảm vợ chồng, hợp tác làm ăn hoặc thu chi khoản tiền lớn.',
+  },
+  'Thương (Kim)': {
+    domain: 'Tật ách, tai nạn kim khí, phẫu thuật, kiện tụng và tang chế',
+    concreteRisk: 'Cần phòng chấn thương, mổ xẻ, va chạm pháp lý, tranh cãi gay gắt hoặc tin buồn trong thân tộc.',
+  },
+  'Giốc (Mộc)': {
+    domain: 'Dịch chuyển, xuất hành xa, biến động nhân sự và môi trường bên ngoài',
+    concreteRisk: 'Dễ đi xa, đổi môi trường làm việc, tách nhóm cộng sự hoặc chịu tác động từ dịch bệnh, thị trường bên ngoài.',
+  },
+};
+
+// Luận Thủy Kích theo Can Năm (trang 250-252)
+export const THUY_KICH_CAN_NAM_MEANINGS: Record<string, string> = {
+  'Giáp': 'Thủy Kích năm Giáp dễ ứng biến động từ quy chế, tranh chấp với cấp trên hoặc áp lực cải tổ.',
+  'Ất': 'Thủy Kích năm Ất dễ có tranh chấp văn bản, cạnh tranh ngầm từ đồng nghiệp hoặc hao tài vì hợp đồng.',
+  'Bính': 'Thủy Kích năm Bính chủ hỏa khí xung thủy, dễ bùng phát mâu thuẫn nóng nảy, kiện tụng hoặc hỏa hoạn.',
+  'Đinh': 'Thủy Kích năm Đinh chủ biến động tình cảm, thị phi lời ăn tiếng nói hoặc bệnh tim mạch/huyết áp.',
+  'Mậu': 'Thủy Kích năm Mậu chủ áp lực đất đai, tài sản cố định, thuế phí hoặc cản trở từ hệ thống cũ.',
+  'Kỷ': 'Thủy Kích năm Kỷ chủ lo âu nội bộ, mâu thuẫn gia đình hoặc bất ổn trong hợp tác đầu tư.',
+  'Canh': 'Thủy Kích năm Canh chủ va chạm kim khí, phẫu thuật, thay đổi đột ngột công việc hoặc cắt đứt quan hệ.',
+  'Tân': 'Thủy Kích năm Tân chủ thị phi pháp lý, sai sót sổ sách tài chính hoặc bệnh đường hô hấp.',
+  'Nhâm': 'Thủy Kích năm Nhâm chủ thủy thế mạnh, dễ hao tán tiền bạc, di chuyển liên tục hoặc thủy tai.',
+  'Quý': 'Thủy Kích năm Quý chủ lo nghĩ ngầm, hao tổn tinh thần, bệnh thận/tiết niệu hoặc tiểu nhân gièm pha.',
+};
+
+// Luận Tạng Phủ & Khí Hậu Ngũ Vận theo Can Năm (trang 172-177)
+export const NGU_VAN_HEALTH_BY_CAN: Record<string, { climate: string; organRisk: string; advice: string }> = {
+  'Giáp': {
+    climate: 'Thái Cung (Thổ vận Thái Quá) — mưa ẩm, thấp khí nặng.',
+    organRisk: 'Tạng Tỳ Vị dễ bị thấp tà lấn, cẩn trọng đầy bụng, tiêu hóa kém, đau nhức khớp và thận thủy suy.',
+    advice: 'Kiêng đồ sống lạnh béo ngọt, giữ ấm vùng bụng và kiện tỳ trừ thấp.',
+  },
+  'Kỷ': {
+    climate: 'Thiếu Cung (Thổ vận Bất Cập) — phong khí lấn át, đất khô.',
+    organRisk: 'Mộc vượng khắc Tỳ, dễ đau dạ dày, sụt cân, rối loạn tiêu hóa và đau tức mạng sườn.',
+    advice: 'Điều hòa tinh thần tránh giận dữ hại can khắc tỳ, ăn uống thanh đạm đúng giờ.',
+  },
+  'Canh': {
+    climate: 'Thái Thương (Kim vận Thái Quá) — khí táo hanh lạnh sắc.',
+    organRisk: 'Phế Kim quá thịnh khắc Can Mộc, dễ đau đầu, đau vai gáy, khô họng, ho khan và tổn thương gân cơ.',
+    advice: 'Dưỡng âm nhuận phế, bổ sung nước ấm, tránh làm việc quá sức gây căng cơ.',
+  },
+  'Ất': {
+    climate: 'Thiếu Thương (Kim vận Bất Cập) — hỏa khí bốc lên lấn kim.',
+    organRisk: 'Dễ viêm đường hô hấp, ho nhiệt, lở miệng, bệnh da liễu và rối loạn đại tràng.',
+    advice: 'Thanh nhiệt giải độc, hạn chế đồ cay nóng, chú ý chất lượng không khí.',
+  },
+  'Bính': {
+    climate: 'Thái Vũ (Thủy vận Thái Quá) — hàn khí thịnh, lạnh ẩm.',
+    organRisk: 'Thủy khắc Tâm Hỏa, dễ lạnh tay chân, đau lưng mỏi gối, rối loạn nhịp tim và huyết áp.',
+    advice: 'Giữ ấm thận và bàn chân, tăng cường vận động nhẹ giúp khí huyết lưu thông.',
+  },
+  'Tân': {
+    climate: 'Thiếu Vũ (Thủy vận Bất Cập) — thấp thổ lấn thủy, âm khí suy.',
+    organRisk: 'Dễ suy nhược thận âm, đau thắt lưng, phù nề nhẹ, tiểu đêm hoặc sỏi tiết niệu.',
+    advice: 'Ngủ nghỉ điều độ tránh thức khuya, bồi bổ thận tinh, uống đủ nước.',
+  },
+  'Nhâm': {
+    climate: 'Thái Giác (Mộc vận Thái Quá) — phong khí mạnh, biến đổi nhanh.',
+    organRisk: 'Can Mộc quá vượng khắc Tỳ Vị, dễ hoa mắt chóng mặt, tăng huyết áp, nóng gan và đau dạ dày.',
+    advice: 'Giữ tâm bình khí hòa, hạn chế rượu bia và thức khuya làm vượng can hỏa.',
+  },
+  'Đinh': {
+    climate: 'Thiếu Giác (Mộc vận Bất Cập) — táo kim lấn mộc, gió thu sớm.',
+    organRisk: 'Can huyết bất túc, dễ mỏi mắt, chuột rút, tê bì chân tay, mất ngủ và sườn ngực đầy tức.',
+    advice: 'Dưỡng can bổ huyết, tránh làm việc mắt quá lâu về đêm.',
+  },
+  'Mậu': {
+    climate: 'Thái Chủy (Hỏa vận Thái Quá) — nắng nóng cực độ, hỏa khí thịnh.',
+    organRisk: 'Hỏa vượng khắc Phế Kim, dễ sốt cao, tăng huyết áp, tim đập nhanh, mất ngủ và viêm phế quản.',
+    advice: 'Tránh phơi nắng gắt, giữ tinh thần thư thái, ăn thực phẩm thanh mát.',
+  },
+  'Quý': {
+    climate: 'Thiếu Chủy (Hỏa vận Bất Cập) — hàn thủy lấn tâm hỏa.',
+    organRisk: 'Tâm dương suy yếu, dễ lạnh bụng, hồi hộp, thiếu máu não, tuần hoàn kém và đau ngực âm ỉ.',
+    advice: 'Ôn dương bổ khí, tập thở sâu buổi sáng và giữ ấm vùng ngực bụng.',
+  },
+};
+
+// Diễn giải sự kiện cụ thể khi hung/cát tinh hội chiếu 12 Cung Phụ
+export const CUNG_PHU_EVENT_TEMPLATES: Record<string, { cat: string; hung: string; category: 'Sự nghiệp & Công danh' | 'Tài lộc & Đầu tư' | 'Hôn nhân & Gia đạo' | 'Sức khỏe & Tai ách' | 'Điền trạch & Di chuyển' | 'Pháp lý & Thị phi' }> = {
+  'Quan Lộc': {
+    category: 'Sự nghiệp & Công danh',
+    cat: 'Đắc thời thăng chức, mở rộng quyền hạn, ký kết dự án trọng điểm hoặc có quý nhân cấp trên đề bạt.',
+    hung: 'Biến động vị trí công tác, áp lực KPI hoặc mâu thuẫn với lãnh đạo/cơ quan quản lý, dễ đổi việc.',
+  },
+  'Tài Bạch': {
+    category: 'Tài lộc & Đầu tư',
+    cat: 'Thu nhập tăng vọt, trúng hợp đồng lớn, thu hồi công nợ hoặc có khoản thưởng/đầu tư sinh lời rõ rệt.',
+    hung: 'Hao tài đột xuất, kẹt vốn, mất tiền vì đầu tư sai hoặc phải chi khoản lớn ngoài dự kiến.',
+  },
+  'Điền Trạch': {
+    category: 'Điền trạch & Di chuyển',
+    cat: 'Mua bán nhà đất, nhận bàn giao tài sản cố định, sửa sang cơ ngơi hoặc ổn định nơi cư trú.',
+    hung: 'Chuyển chỗ ở/văn phòng bất đắc dĩ, sửa chữa tốn kém hoặc vướng tranh chấp giấy tờ nhà đất.',
+  },
+  'Thê Thiếp': {
+    category: 'Hôn nhân & Gia đạo',
+    cat: 'Gặp nhân duyên tốt, đính hôn/cưới hỏi, hòa giải khúc mắc hoặc vợ giúp đỡ đắc lực về tài chính.',
+    hung: 'Xung đột quan điểm vợ chồng, xa cách do công việc hoặc phát sinh người thứ ba gây bất hòa.',
+  },
+  'Phu Quân': {
+    category: 'Hôn nhân & Gia đạo',
+    cat: 'Gặp lương duyên, tiến tới hôn nhân, gia đạo ấm êm hoặc người phối ngẫu thăng tiến.',
+    hung: 'Căng thẳng tình cảm lứa đôi, bất đồng định hướng sống hoặc lo âu cho sức khỏe người bạn đời.',
+  },
+  'Tử Tức': {
+    category: 'Hôn nhân & Gia đạo',
+    cat: 'Tin vui con cái (sinh nở, thi cử đỗ đạt) hoặc thành tựu từ thế hệ kế cận, học trò.',
+    hung: 'Lo lắng về sức khỏe, học hành hoặc sự bướng bỉnh của con cái; dự án ấp ủ gặp trắc trở.',
+  },
+  'Tật Ách': {
+    category: 'Sức khỏe & Tai ách',
+    cat: 'Tìm đúng thầy đúng thuốc, vượt qua bệnh cũ, phục hồi thể trạng nhanh chóng.',
+    hung: 'Dễ phát sinh ốm đau phải nhập viện, phẫu thuật, chấn thương khi đi lại hoặc suy nhược thần kinh.',
+  },
+  'Phụ Mẫu': {
+    category: 'Hôn nhân & Gia đạo',
+    cat: 'Cha mẹ khỏe mạnh, nhận hỗ trợ tài sản/kinh nghiệm từ bậc trưởng bối hoặc cấp trên.',
+    hung: 'Cha mẹ suy yếu sức khỏe cần chăm sóc, có tin buồn thân tộc hoặc bất đồng với bậc bề trên.',
+  },
+  'Phúc Đức': {
+    category: 'Hôn nhân & Gia đạo',
+    cat: 'Tinh thần an lạc, được âm phúc tổ tiên che chở hóa giải nguy nan, làm việc thiện sinh lộc.',
+    hung: 'Tâm lý bất an, mất ngủ suy nghĩ nhiều hoặc phát sinh việc tu bổ mồ mả, gia tộc.',
+  },
+  'Huynh Đệ': {
+    category: 'Pháp lý & Thị phi',
+    cat: 'Anh em, bạn bè thân thiết hợp tác làm ăn thuận lợi, cùng chia sẻ cơ hội.',
+    hung: 'Tranh chấp lợi ích với bạn bè, đồng nghiệp, anh em hoặc vướng bảo lãnh vay mượn.',
+  },
+  'Nô Bộc': {
+    category: 'Pháp lý & Thị phi',
+    cat: 'Tuyển được cộng sự giỏi, đối tác uy tín, khách hàng mở rộng.',
+    hung: 'Bị cấp dưới hoặc đối tác phản bội, kiện tụng hợp đồng lao động, tiểu nhân gièm pha.',
+  },
+  'Mệnh': {
+    category: 'Sự nghiệp & Công danh',
+    cat: 'Bước ngoặt lớn làm thay đổi vị thế bản thân theo hướng tích cực, tự chủ lập nghiệp thành công.',
+    hung: 'Áp lực đa chiều đổ dồn lên bản thân, dễ kiệt sức hoặc phải thay đổi hướng đi cuộc đời.',
+  },
+  'Tướng Mạo': {
+    category: 'Sự nghiệp & Công danh',
+    cat: 'Khí sắc tươi tắn, phong thái đĩnh đạc, dễ tạo ấn tượng mạnh khi đàm phán, diễn thuyết.',
+    hung: 'Diện mạo tiều tụy do lao lực, dễ va quẹt vùng đầu mặt hoặc mất tự tin khi giao tiếp.',
+  },
+};
+

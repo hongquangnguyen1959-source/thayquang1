@@ -9,6 +9,7 @@ export interface ThaiAtInput {
   isLeapMonth?: boolean;
   gender: 'nam' | 'nu';
   timezone?: number; // default +7
+  viewingYear?: number; // Năm muốn xem vận hạn chi tiết (mặc định năm hiện tại)
 }
 
 export interface ThaiAtStar {
@@ -16,7 +17,7 @@ export interface ThaiAtStar {
   name: string;
   type: 'chinh' | 'phu' | 'du'; // Chính tinh / Phụ tinh / Du tinh
   palaceId: string; // ID của 1 trong 16 cung hoặc 'trung'
-  state?: string; // Miếu, Vượng, Tướng, Hưu, Tù, Tử, Phế...
+  state?: string; // Vượng, Tướng, Thai, Một, Tù, Tử, Hưu, Phế...
   description?: string;
 }
 
@@ -57,6 +58,133 @@ export interface ThaiAtHexagramInfo {
   meaning: string;
   movingLine?: number; // Hào động (1-6) nếu có
   changedHexagramName?: string;
+}
+
+export interface ThaiAtMovingLineInfo {
+  lineNumber: number; // 1..6 (Sơ .. Thượng)
+  yinYang: 'Dương' | 'Âm';
+  lineLabel: string; // Ví dụ: Hào 5 (Cửu Ngũ) hoặc Hào 2 (Lục Nhị)
+  changedHexagramNumber: number;
+  changedHexagramName: string;
+  changedHexagramElement: string;
+  changedHexagramMeaning: string;
+  timingMeaning: string; // Đầu năm / Giữa năm / Cuối năm / Nội bộ / Đối ngoại
+  isCorrectPosition: boolean; // Đắc vị / Đắc trung
+}
+
+export interface ThaiAtKyBienPeriod {
+  kyIndex: number; // 1..6 (hoặc tới 12)
+  startAge: number;
+  endAge: number;
+  lineNumber: number;
+  lineLabel: string;
+  yearsPerLine: number; // 9 (hào Dương) hoặc 6 (hào Âm)
+  hexagramNumber: number;
+  hexagramName: string;
+  meaning: string;
+  changedHexagramNumber: number;
+  changedHexagramName: string;
+  changedMeaning: string;
+}
+
+export interface ThaiAtMonthlyForecast {
+  month: number; // 1..12 Âm lịch
+  monthCanChi: string;
+  cucThang: number;
+  nguyenThang: number;
+  thaiAtThangCung: string;
+  hexagram: ThaiAtHexagramInfo;
+  movingLine: ThaiAtMovingLineInfo;
+  batMonThang: string;
+  actionAdvice: string;
+  luckTag: 'Đại Cát' | 'Thuận Lợi' | 'Bình Hòa' | 'Cẩn Trọng' | 'Bất Lợi';
+  summary: string;
+}
+
+export interface ThaiAtAnnualEventSignal {
+  category:
+    | 'Sự nghiệp & Công danh'
+    | 'Tài lộc & Đầu tư'
+    | 'Hôn nhân & Gia đạo'
+    | 'Sức khỏe & Tai ách'
+    | 'Điền trạch & Di chuyển'
+    | 'Pháp lý & Thị phi';
+  severity: 'Đại Cát' | 'Cát' | 'Trung Bình' | 'Cảnh Báo' | 'Đại Hung';
+  title: string;
+  cause: string;
+  concretePrediction: string;
+}
+
+export interface ThaiAtAnnualPrediction {
+  year: number; // Dương lịch
+  age: number; // Tuổi âm
+  yearGanZhi: string;
+  cucNam: number;
+  nguyenNam: number;
+  thaiAtNamCung: string;
+  vanXuongNamCung: string;
+  thuyKichNamCung: string;
+  keDinhNamCung: string;
+  phiPhuNamCung: string;
+  thaiTueNamCung: string;
+  thaiAmNamCung: string;
+  daiDuNamCung: string;
+  tieuDuNamCung: string;
+  chuToanNam: number;
+  khachToanNam: number;
+  dinhToanNam: number;
+  nguAmToanChu: string;
+  nguAmMeaning: string;
+  theThucNam: string[];
+  tuQuachCoDoNam: boolean;
+  batMonTrucSuNam: string;
+  batMonAtThaiAtCung: string;
+  daiHanPalaceId: string;
+  daiHanCungPhu: string;
+  tieuVanPalaceId: string;
+  tieuVanCungPhu: string;
+  hanDuongCuuLonPalaceId: string;
+  hanDuongCuuLonCungPhu: string;
+  hanDuongCuuNhoPalaceId: string;
+  hanDuongCuuNhoCungPhu: string;
+  hanBachLucLonPalaceId: string;
+  hanBachLucLonCungPhu: string;
+  hanBachLucNhoPalaceId: string;
+  hanBachLucNhoCungPhu: string;
+  isDuongCuuMilestone: boolean;
+  isBachLucMilestone: boolean;
+  isPhiLocMilestone: boolean;
+  isPhiMaMilestone: boolean;
+  isLocMaGiaoTriYear: boolean;
+  phiLocPalaceId?: string;
+  phiMaPalaceId?: string;
+  activeKyBien?: ThaiAtKyBienPeriod;
+  queLuuNien: ThaiAtHexagramInfo;
+  luuNienMovingLine: ThaiAtMovingLineInfo;
+  nguVanLucKhiNam: ThaiAtNguVanLucKhi;
+  healthOrganRisk: string;
+  thuyKichYearOmen: string;
+  convergedSignals: ThaiAtAnnualEventSignal[];
+  yearRating: 'Đại Vượng' | 'Hanh Thông' | 'Bình Hòa' | 'Biến Động' | 'Hung Hiểm';
+  keySummary: string;
+  peakMonths: number[];
+  cautionMonths: number[];
+}
+
+export interface ThaiAtLifetimeMilestone {
+  year: number;
+  age: number;
+  yearGanZhi: string;
+  type:
+    | 'Đỉnh Cao Tài Lộc & Công Danh'
+    | 'Bước Ngoặt Hôn Nhân & Gia Đạo'
+    | 'Đại Hạn Sức Khỏe & Tai Ách'
+    | 'Biến Động Tài Chính & Pháp Lý'
+    | 'Dịch Chuyển & Điền Sản';
+  headline: string;
+  triggers: string[];
+  concreteOutcome: string;
+  score: number;
 }
 
 export interface ThaiAtToanAnalysis {
@@ -101,6 +229,14 @@ export interface ThaiAtNguVanLucKhi {
   taiTuyen: string;
   vanKhiRelation: string; // Thuận Hóa / Tiểu Nghịch / Thiên Hình / Bất Hòa / Tương Đồng / Bình
   thienPhuType?: string; // Thiên Phù / Tuế Hội / Đồng Thiên Phù / Đồng Tuế Hội / Thái Ất Thiên Phù
+  healthProfile?: string; // Bệnh lý tạng phủ & khí hậu theo sách trang 172-177
+}
+
+export interface ThaiAtSolarTermQiState {
+  solarTermName: string;
+  palaceNum: number;
+  qiState: 'Vượng' | 'Tướng' | 'Thai' | 'Một' | 'Tù' | 'Tử' | 'Hưu' | 'Phế';
+  qiMeaning: string;
 }
 
 export interface ThaiAtChart {
@@ -110,6 +246,10 @@ export interface ThaiAtChart {
   isClockwise: boolean; // Dương Nam, Âm Nữ đi thuận
   fourPillars: ThaiAtPillarInfo[];
   tichTrungCo: number;
+
+  // Năm xem hạn
+  viewingYear: number;
+  viewingAge: number;
 
   // Tuế Kể (Năm)
   tichTue: number;
@@ -154,14 +294,19 @@ export interface ThaiAtChart {
   thaiAmCung: string;
   phiPhuCung: string;
 
-  // Cửa & Tướng Phát & 13 Thể thức
+  // Cửa & Tướng Phát & 13 Thể thức & Khí Vượng Tướng 9 Cung
   batMonTrucSu: string;
   cuaDuTuongPhat: string[];
   cuuTinhTrucPhu: { star: string; palaceId: string; lucNghi: string }[];
+  natalSolarTermState: ThaiAtSolarTermQiState;
+  tuQuachCoDo: boolean;
+  starInteractions: string[];
 
-  // Quẻ Dịch & Ngày Chịu Khí
+  // Quẻ Dịch & Ngày Chịu Khí & Hào Động & 6 Kỳ Biến Quẻ
   queDungNghiep: ThaiAtHexagramInfo;
+  sixKyBienQue: ThaiAtKyBienPeriod[];
   queLuuNien: ThaiAtHexagramInfo;
+  queLuuNienMovingLine: ThaiAtMovingLineInfo;
   ngayChiuKhi: string;
   soChiuKhi: number;
 
@@ -186,6 +331,11 @@ export interface ThaiAtChart {
   // Vận hạn
   daiVan: { startAge: number; endAge: number; palaceId: string; chi?: string }[];
   tieuVan: { year: number; age?: number; palaceId: string; chi?: string }[];
+
+  // Dự báo định thời cụ thể theo từng năm, từng tháng & các mốc trọng đại cả đời
+  monthlyForecasts: ThaiAtMonthlyForecast[];
+  annualTimeline: ThaiAtAnnualPrediction[];
+  lifetimeMilestones: ThaiAtLifetimeMilestone[];
 
   // Thể thức và Luận Giải
   theThuc: string[];

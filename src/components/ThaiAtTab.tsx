@@ -26,6 +26,10 @@ import {
   X,
   FileDown,
   ZoomIn,
+  Calendar,
+  TrendingUp,
+  Clock,
+  Activity,
 } from "lucide-react";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
@@ -77,6 +81,8 @@ export const ThaiAtTab: React.FC<ThaiAtTabProps> = ({ date, lunarInfo, onRequire
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [validationWarning, setValidationWarning] = useState<string | null>(null);
+  const [viewingYear, setViewingYear] = useState<number>(() => new Date().getFullYear());
+  const [activeForecastTab, setActiveForecastTab] = useState<"year" | "months" | "milestones" | "kybien">("year");
   const reportRef = useRef<HTMLDivElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
@@ -195,23 +201,22 @@ export const ThaiAtTab: React.FC<ThaiAtTabProps> = ({ date, lunarInfo, onRequire
       }
 
       if (!isInitialAnalysis) {
-        instructionParts.push(`**CHUẨN MỰC TRẢ LỜI CÂU HỎI HỘI THOẠI (BẮT BUỘC TUÂN THỦ NGHIÊM NGẶT):**
-1. **TRẢ LỜI ĐÚNG TRỌNG TÂM - ĐẦY ĐỦ - SÂU SẮC - ĐÚNG CHUYÊN MÔN THÁI ẤT:**
-   - Tập trung 100% vào bản chất câu hỏi của người dùng (dù là câu hỏi triết lý nhân sinh, hỏi về sự nghiệp, tài vận, tình duyên, định hướng cuộc sống hay học thuật toán số Thái Ất).
-   - Vận dụng lăng kính biện chứng, uyên thâm của Thái Ất Thần Kinh: **Thời - Thế - Lực - Cơ**, **Chủ - Khách**, **Đắc Toán - Vô Toán**, **Biến Dịch & Định Vị Điểm Rơi**.
-   - Phân tích sắc bén, ngôn từ chuẩn mực, trí tuệ sâu sắc, có tính ứng dụng cao, luận giải rành mạch từ nguyên lý đến hành động.
+        instructionParts.push(`**CHUẨN MỰC TRẢ LỜI CÂU HỎI HỘI THOẠI (BẮT BUỘC TUYỆT ĐỐI):**
+1. **TRẢ LỜI ĐÚNG TRỌNG TÂM - CHỐT CỤ THỂ NĂM / THÁNG / SỰ KIỆN:**
+   - Tập trung 100% vào bản chất câu hỏi của người dùng.
+   - KHI NGƯỜI DÙNG HỎI VỀ THỜI ĐIỂM HOẶC SỰ VIỆC ("năm nào", "khi nào", "tháng nào", "sắp tới thế nào", "có biến cố gì", "tài lộc / tình duyên / sức khỏe / công việc / đất đai ra sao"): BẮT BUỘC trích đúng dữ liệu **Dự báo từng năm (annualTimeline), Các năm trọng đại cả đời (lifetimeMilestones), Quẻ 12 Tháng (monthlyForecasts), 6 Kỳ Biến Quẻ, Phi Lộc/Phi Mã, Hạn Dương Cửu/Bách Lục** đã tính sẵn để **CHỐT ĐÍCH DANH NĂM DƯƠNG LỊCH + CAN CHI + TUỔI ÂM + THÁNG ÂM LỊCH + SỰ VIỆC CỤ THỂ SẼ XẢY RA** và nêu rõ cơ sở (Quẻ gì -> Hào động mấy -> Quẻ biến gì, Thái Ất/Thủy Kích/Phi Phù/Tiểu Vận đóng cung Phụ nào, Ngũ Âm Toán Chủ nào).
+   - TUYỆT ĐỐI CẤM trả lời mơ hồ, nước đôi, né tránh năm/tháng cụ thể (không viết kiểu "trong thời gian tới có thể gặp biến động").
+   - Nếu câu hỏi mang tính triết lý hoặc học thuật: Trả lời sắc bén, uyên thâm đúng nguyên lý Thái Ất Thần Kinh.
 
-2. **TUYỆT ĐỐI KHÔNG DÀI DÒNG, KHÔNG LAN MAN Ý NGOÀI LỀ:**
-   - TUYỆT ĐỐI KHÔNG tự chêm vào các nội dung không liên quan (như phong thủy đặt đồ đạc phòng ốc, chuông xoay, bùa chú, thủ ấn Mật Tông, hay tự động suy diễn sang các năm khác nếu người dùng không hỏi).
-   - TUYỆT ĐỐI KHÔNG tự động vẽ lại bảng Cửu Cung hay liệt kê lại 12 cung nếu câu hỏi không yêu cầu.
-   - Tránh mở đầu chào hỏi rườm rà ("Chào bạn", "Như đã nói ở trên..."), hãy đi thẳng vào vấn đề.
-   - Khi đã giải đáp trọn vẹn và sâu sắc câu hỏi thì KẾT THÚC DỨT KHOÁT, không kéo dài hay lặp lại các ý đã trình bày.
+2. **KHÔNG LAN MAN Ý NGOÀI LỀ:**
+   - TUYỆT ĐỐI KHÔNG tự chêm nội dung không liên quan (phong thủy đặt đồ đạc, chuông xoay, bùa chú, thủ ấn Mật Tông).
+   - TUYỆT ĐỐI KHÔNG tự động vẽ lại bảng Cửu Cung hay liệt kê đủ 12 cung nếu câu hỏi không yêu cầu.
+   - Đi thẳng vào vấn đề, không chào hỏi rườm rà. Khi đã giải đáp trọn vẹn thì kết thúc dứt khoát.
 
 3. **MẠCH HỘI THOẠI:**
-   - Nếu câu hỏi nối tiếp chủ đề trước: Phân tích sâu hơn vào khía cạnh người dùng quan tâm, không lặp lại phần tổng quan.
-   - Nếu câu hỏi sang chủ đề mới hoặc câu hỏi triết lý: Trả lời độc lập, cô đọng, khúc chiết, chuẩn chuyên môn.`);
+   - Nếu nối tiếp chủ đề trước: Đi sâu hơn vào chi tiết tháng/hành động cụ thể, không lặp lại phần tổng quan.`);
       } else {
-        instructionParts.push("Hãy đưa ra bài luận giải lá số Thái Ất toàn diện, uyên thâm, chuẩn xác theo nguyên tác Thái Ất Thần Kinh, giàu tính biện chứng và thực tiễn cao. Tránh sự hời hợt, không chỉ nêu tên sao mà phải phân tích rõ khí tiết, thế trận Nội Trợ Chủ - Ngoại Trợ Khách, 4 Góc Thông Thần, Toán Hòa/Bất Hòa, 13 Thể thức biến, Quẻ Dựng Nghiệp/Lưu Niên, Ngày Chịu Khí, Phi Lộc - Phi Mã, Hạn Dương Cửu/Bách Lục, Ngũ Vận Lục Khí và định hướng chuyển hóa.");
+        instructionParts.push("Hãy đưa ra bài luận giải lá số Thái Ất toàn diện, uyên thâm, SẮC BÉN VÀ CỤ THỂ ĐẾN TỪNG NĂM - TỪNG THÁNG - TỪNG SỰ KIỆN theo đúng 278 trang nguyên tác Thái Ất Thần Kinh. TUYỆT ĐỐI TRÁNH NÓI CHUNG CHUNG: mọi nhận định về vận hạn phải chốt đích danh Năm (Dương lịch + Can Chi + Tuổi âm), Tháng Âm lịch trọng điểm, Cơ sở Quẻ/Hào Động/Quẻ Biến/Cung Phụ/Thần Sát/Ngũ Âm/Hạn Dương Cửu-Bách Lục/Ngũ Vận Lục Khí và mô tả rõ SỰ VIỆC THỰC TẾ sẽ xảy ra.");
         instructionParts.push(THAI_AT_CLASSICS_DOCTRINES);
         
         if (baguaContext) {
@@ -219,13 +224,13 @@ export const ThaiAtTab: React.FC<ThaiAtTabProps> = ({ date, lunarInfo, onRequire
         }
 
         instructionParts.push("**CẤU TRÚC BÀI LUẬN GIẢI TOÀN DIỆN LÁ SỐ THÁI ẤT THẦN KINH:**");
-        instructionParts.push("  1. **Tổng Quan Tứ Kể, Nạp Giáp & Cốt Cách Bản Mệnh:** Phân tích sự hài hòa giữa Tuế Kể, Nguyệt Kể, Nhật Kể Nhân Mệnh (Khối Dương), Thời Kế (Khối Dương/Âm), Mệnh/Thân và điểm Nạp Giáp Nạp Âm của 4 trụ.");
-        instructionParts.push("  2. **Cục Diện Toán Chủ - Khách - Định, Tam Tài & 13 Thể Thức Biến:** Đánh giá thắng/bại giữa Chủ Toán, Khách Toán, Định Toán, tính Hòa/Bất Hòa, Vô Thiên/Vô Địa/Vô Nhân, Đại/Tham Tướng, Cửa Đủ & Tướng Phát, và các thế Yểm, Tù, Bách, Đối xung.");
-        instructionParts.push("  3. **Luận Giải Chuyên Sâu 12 Cung Phụ:** Phân tích sắc sảo từng cung (Mệnh, Huynh Đệ, Thê Thiếp/Phu Quân, Tử Tức, Tài Bạch, Điền Trạch, Quan Lộc, Nô Bộc, Tật Ách, Phúc Đức, Tướng Mạo, Phụ Mẫu) dựa trên chính tinh, phụ tinh, du cơ tinh, Bát Môn và cung thông góc/đối xung.");
-        instructionParts.push("  4. **Thế Trận Thần Sát, Bát Môn Trực Sử & Cửu Tinh Trực Phù:** Luận giải vai trò của Thái Ất, Văn Xương, Thần Kể, Thủy Kích, Kể Định, Bộ Tứ Thần, Quân Cơ/Thần Cơ/Dân Cơ, Đại Du/Tiểu Du, Phi Phù.");
-        instructionParts.push("  5. **Quẻ Dựng Nghiệp, Quẻ Lưu Niên & Ngày Chịu Khí:** Ý nghĩa quẻ Kinh Dịch gốc bản mệnh, quẻ lưu niên năm nay và sinh khí từ Ngày Chịu Khí.");
-        instructionParts.push("  6. **Phi Lộc - Phi Mã, Hạn Dương Cửu / Bách Lục, Đại Hạn & Ngũ Vận Lục Khí:** Đọc vị lộ trình tài lộc (năm Lộc Mã giao trì, Lộc Chủ), các mốc hạn sức khỏe/tai ách và thể chất theo Ngũ Vận Lục Khí.");
-        instructionParts.push("  7. **Chiến Lược Dụng Thời & Đạo Cải Mệnh:** Phương pháp thuận thời nhi động, tích tụ nội lực, chuyển hóa thách thức thành thời cơ bằng trí tuệ Thái Ất.");
+        instructionParts.push("  1. **Tổng Quan Tứ Kể, Khí Tiết Khí Cửu Cung, Nạp Giáp & Cốt Cách Bản Mệnh:** Phân tích Tuế/Nguyệt/Nhật (Khối Dương)/Thời (Khối Dương/Âm), Trạng thái Khí Vượng-Tướng-Thai-Một-Tù-Tử-Hưu-Phế tại cung Thái Ất lúc sinh, Mệnh/Thân và Tổng Số Kể 4 trụ.");
+        instructionParts.push("  2. **Cục Diện Toán Chủ - Khách - Định, Ngũ Âm, Tam Tài & 13 Thể Thức Biến:** Đánh giá thắng/bại giữa Chủ/Khách/Định Toán, tính Hòa/Bất Hòa, Vô Thiên/Vô Địa/Vô Nhân, Ngũ Âm Toán Chủ (chỉ rõ lĩnh vực ứng nghiệm), Đại/Tham Tướng, Cửa Đủ/Tướng Phát và 13 thể thức (Yểm, Tù, Bách, Chặn, Kích, Cắp, Chấp Đề, Đề Cách, Tứ Quách Cố Đổ...).");
+        instructionParts.push("  3. **Luận Giải Chuyên Sâu 12 Cung Phụ:** Phân tích sắc sảo đủ 12 cung (Mệnh, Huynh Đệ, Thê Thiếp/Phu Quân, Tử Tức, Tài Bạch, Điền Trạch, Quan Lộc, Nô Bộc, Tật Ách, Phúc Đức, Tướng Mạo, Phụ Mẫu) dựa trên sao đóng cung, Bát Môn, 4 góc thông thần và cung đối xung — nêu rõ các sự kiện đời thực tương ứng.");
+        instructionParts.push("  4. **Thế Trận Thần Sát, Bát Môn Trực Sử & Cửu Tinh Trực Phù:** Phân tích sâu cơ chế tương tác giữa Thái Ất, Văn Xương, Thần Kể, Thủy Kích, Kể Định, Bộ Tứ Thần, Quân Cơ/Thần Cơ/Dân Cơ, Ngũ Phúc, Đại/Tiểu Du, Phi Phù và Cửa Trực Sử.");
+        instructionParts.push(`  5. **Quẻ Dựng Nghiệp (6 Kỳ Biến Quẻ), Quẻ Lưu Niên Năm ${viewingYear} (Hào Động -> Quẻ Biến) & Lộ Trình 12 Tháng Âm Lịch Năm ${viewingYear}:** Giải mã chi tiết 6 Kỳ biến đổi theo từng chặng 6–9 năm, phân tích Hào vào việc & Quẻ Biến năm ${viewingYear}, đồng thời ĐIỂM TÊN CỤ THỂ từng tháng tốt nhất / tháng nguy hiểm nhất trong 12 tháng Âm lịch năm ${viewingYear} và việc gì sẽ xảy ra.`);
+        instructionParts.push(`  6. **Định Thời Chính Xác Các Năm Trọng Đại Nhất Cả Đời & Từng Năm Giai Đoạn ${thaiAtChart?.annualTimeline?.[0]?.year || viewingYear}–${thaiAtChart?.annualTimeline?.[thaiAtChart.annualTimeline.length - 1]?.year || viewingYear + 10}:** Dựa trên Phi Lộc - Phi Mã (Lộc Mã Giao Trì), Hạn Dương Cửu / Bách Lục (Lớn 10 năm & Nhỏ 1 năm), Đại Hạn, Tiểu Vận, Thủy Kích theo Can Năm, Ngũ Âm Toán Chủ năm và Ngũ Vận Lục Khí tạng phủ: PHẢI CHỐT ĐÍCH DANH NĂM NÀO (Dương lịch + Can Chi + Tuổi âm) XẢY RA SỰ VIỆC GÌ CỤ THỂ (Tài lộc/Công danh, Hôn nhân/Gia đạo, Nhà đất/Di chuyển, Sức khỏe/Tai ách tạng phủ, Kiện tụng/Hao tài).`);
+        instructionParts.push("  7. **Chiến Lược Dụng Thời & Đạo Cải Mệnh:** Phương pháp tiến thoái đúng năm đúng tháng, bảo vệ tạng phủ dễ bệnh và chuyển hóa hung sát bằng trí tuệ Thái Ất.");
         
         instructionParts.push("- Vẽ **Đồ bản Cửu Cung Thái Ất 3x3** chuẩn Biệt số (Tốn 9, Ngọ 2, Khôn 7 / Mão 4, Trung 5, Dậu 6 / Cấn 3, Tý 8, Càn 1) bằng mã HTML:");
         instructionParts.push('<table class="w-full border-collapse text-center border-2 border-amber-700 bg-amber-50 mb-4">\n  <tbody>\n    <tr>\n      <td class="w-1/3 border border-amber-600 p-2 align-top text-[11px]"><b>Tốn(9)</b><br>[Sao: ...]</td>\n      <td class="w-1/3 border border-amber-600 p-2 align-top text-[11px]"><b>Ngọ(2)</b><br>[Sao: ...]</td>\n      <td class="w-1/3 border border-amber-600 p-2 align-top text-[11px]"><b>Khôn(7)</b><br>[Sao: ...]</td>\n    </tr>\n    <tr>\n      <td class="border border-amber-600 p-2 align-top text-[11px]"><b>Mão(4)</b><br>[Sao: ...]</td>\n      <td class="border border-amber-600 p-2 align-top text-[11px]"><b>Trung(5)</b><br>[Sao: ...]</td>\n      <td class="border border-amber-600 p-2 align-top text-[11px]"><b>Dậu(6)</b><br>[Sao: ...]</td>\n    </tr>\n    <tr>\n      <td class="border border-amber-600 p-2 align-top text-[11px]"><b>Cấn(3)</b><br>[Sao: ...]</td>\n      <td class="border border-amber-600 p-2 align-top text-[11px]"><b>Tý(8)</b><br>[Sao: ...]</td>\n      <td class="border border-amber-600 p-2 align-top text-[11px]"><b>Càn(1)</b><br>[Sao: ...]</td>\n    </tr>\n  </tbody>\n</table>');
@@ -243,7 +248,7 @@ export const ThaiAtTab: React.FC<ThaiAtTabProps> = ({ date, lunarInfo, onRequire
       instructionParts.push("- TUYỆT ĐỐI KHÔNG xuất bất kỳ câu cảnh báo, lưu ý kỹ thuật hoặc tuyên bố miễn trừ trách nhiệm nào. Hãy bắt đầu trực tiếp vào nội dung theo cấu trúc yêu cầu.");
       
       instructionParts.push("**THÔNG TIN NỀN TẢNG:**");
-      instructionParts.push("- Năm hiện tại: " + currentYear + " (Tuổi âm: " + currentAge + ")");
+      instructionParts.push("- Năm hiện tại thực tế: " + currentYear + " | Năm đang chọn xem vận hạn chi tiết: " + viewingYear + " (Tuổi âm: " + (thaiAtChart?.viewingAge || currentAge) + ")");
       instructionParts.push("- NGƯỜI LẬP: " + (fullName || "Ẩn danh") + " (" + (gender === "nam" ? "Nam" : "Nữ") + ", Chiều hành vận 12 cung: " + (thaiAtChart?.isClockwise ? "Thuận (Dương Nam / Âm Nữ)" : "Nghịch (Âm Nam / Dương Nữ)") + ")");
       instructionParts.push("- NGÀY SINH: " + (isNoDate ? "Không có" : (inputDay + "/" + inputMonth + "/" + inputYear + " (" + (isLunarInput ? "Âm lịch" : "Dương lịch") + "), Giờ " + birthTime + ":00")));
 
@@ -252,11 +257,12 @@ export const ThaiAtTab: React.FC<ThaiAtTabProps> = ({ date, lunarInfo, onRequire
           thaiAtChart.fourPillars.map((p: any) => `  + Trụ ${p.label}: ${p.ganZhi} (${p.napAm} - ${p.napAmElement}) => Can(${p.canScore}) + Chi(${p.chiScore}) + Nạp Âm(${p.napAmScore}) = ${p.totalScore}`).join("\n") +
           `\n  + TỔNG SỐ KỂ 4 TRỤ = ${thaiAtChart.tongSoKe} (Ngày+Giờ = ${thaiAtChart.ngayGioScore})`);
 
-        instructionParts.push(`- HỆ THỐNG TỨ KỂ:
+        instructionParts.push(`- HỆ THỐNG TỨ KỂ & KHÍ TIẾT KHÍ CỬU CUNG:
   + Tuế Kể (Năm): Tích Tuế ${thaiAtChart.tichTue}, Kỷ Dư ${thaiAtChart.kyDu}, ${thaiAtChart.kyName} - Cục ${thaiAtChart.cuc}, Tích Trung Cổ ${thaiAtChart.tichTrungCo}
   + Nguyệt Kể (Tháng): Tích Tháng ${thaiAtChart.tichThang}, Kỷ Dư ${thaiAtChart.nguyetKyDu}, Nguyên ${thaiAtChart.nguyenThang} - Cục ${thaiAtChart.cucThang}
   + Nhật Kể Nhân Mệnh (Ngày - Khối Dương): Khởi từ ngày Giáp Tý sau Đông Chí ${thaiAtChart.ngaySoGiapTySauDongChi}, Kỷ Dư Ngày ${thaiAtChart.nhatKeKyDu}, Nguyên ${thaiAtChart.nguyenNgay} - Cục ${thaiAtChart.cucNgay}
-  + Thời Kế (Giờ - ${thaiAtChart.isYangTime ? "Khối Dương" : "Khối Âm"}): Tích Giờ ${thaiAtChart.tichGio}, Cục Giờ ${thaiAtChart.cucGio}, Thái Ất Thời Kế tại ${thaiAtChart.palaces[thaiAtChart.thoiKeThaiAtCung]?.name || ""}`);
+  + Thời Kế (Giờ - ${thaiAtChart.isYangTime ? "Khối Dương" : "Khối Âm"}): Tích Giờ ${thaiAtChart.tichGio}, Cục Giờ ${thaiAtChart.cucGio}, Thái Ất Thời Kế tại ${thaiAtChart.palaces[thaiAtChart.thoiKeThaiAtCung]?.name || ""}
+  + Khí Cửu Cung lúc sinh (Bảng trang 109): Tiết ${thaiAtChart.natalSolarTermState.solarTermName}, cung Thái Ất số ${thaiAtChart.natalSolarTermState.palaceNum} đạt trạng thái **${thaiAtChart.natalSolarTermState.qiState}** (${thaiAtChart.natalSolarTermState.qiMeaning})`);
 
         instructionParts.push(`- TỌA ĐỘ CHÍNH TINH & MỆNH THÂN:
   + Mệnh tại: ${thaiAtChart.palaces[thaiAtChart.menhCung]?.name || ""} (${thaiAtChart.menhCung}) | Thân tại: ${thaiAtChart.palaces[thaiAtChart.thanCung]?.name || ""} (${thaiAtChart.thanCung})
@@ -265,35 +271,49 @@ export const ThaiAtTab: React.FC<ThaiAtTabProps> = ({ date, lunarInfo, onRequire
   + Thái Tuế: ${thaiAtChart.palaces[thaiAtChart.thaiTueCung]?.name || ""} | Thần Hợp: ${thaiAtChart.palaces[thaiAtChart.thanHopCung]?.name || ""} | Thái Âm: ${thaiAtChart.palaces[thaiAtChart.thaiAmCung]?.name || ""} | Phi Phù: ${thaiAtChart.palaces[thaiAtChart.phiPhuCung]?.name || ""}`);
 
         const ta = thaiAtChart.toanAnalysis;
-        instructionParts.push(`- TOÁN CHỦ - KHÁCH - ĐỊNH & TAM TÀI:
+        instructionParts.push(`- TOÁN CHỦ - KHÁCH - ĐỊNH, TAM TÀI & 13 THỂ THỨC BIẾN:
   + Chủ Toán: ${ta.chuToan} (${ta.chuNature}, Ngũ Âm ${ta.nguAmChu})
   + Khách Toán: ${ta.khachToan} (${ta.khachNature}, Ngũ Âm ${ta.nguAmKhach})
   + Định Toán: ${ta.dinhToan} (${ta.dinhNature})
   + Kết luận Toán số: ${ta.winnerSummary}
   + Cảnh báo Tam Tài: ${ta.tamTaiWarnings.length > 0 ? ta.tamTaiWarnings.join(" | ") : "Không phạm khuyết lớn"}
   + Cửa Đủ & Tướng Phát: ${thaiAtChart.cuaDuTuongPhat.join(" | ")}
-  + Thể thức Biến: ${thaiAtChart.theThuc.join(" | ")}`);
+  + Thể thức Biến: ${thaiAtChart.theThuc.join(" | ")}
+  + Tứ Quách Cố Đổ: ${thaiAtChart.tuQuachCoDo ? "PHẠM TỨ QUÁCH CỐ ĐỔ (Cấm mạo hiểm, phải giữ nền tảng)" : "Không phạm"}
+  + Tương tác sao đặc biệt: ${thaiAtChart.starInteractions.join(" | ") || "Bình hòa"}`);
 
-        instructionParts.push(`- BÁT MÔN, QUẺ DỊCH & NGÀY CHỊU KHÍ:
+        instructionParts.push(`- BÁT MÔN, QUẺ DỊCH, 6 KỲ BIẾN QUẺ & NGÀY CHỊU KHÍ:
   + Bát Môn Trực Sử: Cửa ${thaiAtChart.batMonTrucSu} (${BAT_MON_INFO[thaiAtChart.batMonTrucSu]?.type || ""} - ${BAT_MON_INFO[thaiAtChart.batMonTrucSu]?.desc || ""})
   + Cửu Tinh Trực Phù: ${thaiAtChart.cuuTinhTrucPhu.map((c: any) => `${c.star}(${c.lucNghi})->${thaiAtChart.palaces[c.palaceId]?.name || c.palaceId}`).join(", ")}
-  + Quẻ Dựng Nghiệp: Số ${thaiAtChart.queDungNghiep.number} - ${thaiAtChart.queDungNghiep.name} (Hành ${thaiAtChart.queDungNghiep.element}): ${thaiAtChart.queDungNghiep.meaning}
-  + Quẻ Lưu Niên (${currentAge} tuổi): Số ${thaiAtChart.queLuuNien.number} - ${thaiAtChart.queLuuNien.name} (Hành ${thaiAtChart.queLuuNien.element}): ${thaiAtChart.queLuuNien.meaning}
+  + Quẻ Dựng Nghiệp: Số ${thaiAtChart.queDungNghiep.number} - ${thaiAtChart.queDungNghiep.name} (${thaiAtChart.queDungNghiep.element}): ${thaiAtChart.queDungNghiep.meaning}
+  + Chu kỳ 6 Kỳ Biến Quẻ (Hào Dương 9 năm / Hào Âm 6 năm):
+${thaiAtChart.sixKyBienQue.slice(0, 8).map((k: any) => `    * Kỳ ${k.kyIndex} (${k.startAge}-${k.endAge}t, ${k.yearsPerLine} năm): ${k.hexagramName} động ${k.lineLabel} -> Biến ${k.changedHexagramName}${thaiAtChart.viewingAge >= k.startAge && thaiAtChart.viewingAge <= k.endAge ? " [ĐANG HÀNH KỲ NÀY]" : ""}`).join("\n")}
+  + Quẻ Lưu Niên năm ${thaiAtChart.viewingYear} (${thaiAtChart.viewingAge}t): Số ${thaiAtChart.queLuuNien.number} - ${thaiAtChart.queLuuNien.name} (${thaiAtChart.queLuuNien.element}): ${thaiAtChart.queLuuNien.meaning}
+  + Hào Vào Việc & Quẻ Biến năm ${thaiAtChart.viewingYear}: ${thaiAtChart.queLuuNienMovingLine.lineLabel} -> Quẻ Biến số ${thaiAtChart.queLuuNienMovingLine.changedHexagramNumber} ${thaiAtChart.queLuuNienMovingLine.changedHexagramName} (${thaiAtChart.queLuuNienMovingLine.timingMeaning}) -> Ý nghĩa kết cục: ${thaiAtChart.queLuuNienMovingLine.changedHexagramMeaning}
   + Ngày Chịu Khí: ${thaiAtChart.ngayChiuKhi} (Số Chịu Khí = ${thaiAtChart.soChiuKhi})`);
+
+        instructionParts.push(`- LỘ TRÌNH 12 THÁNG ÂM LỊCH NĂM ${thaiAtChart.viewingYear} (QUẺ THÁNG + HÀO ĐỘNG + BÁT MÔN):
+${thaiAtChart.monthlyForecasts.map((mf: any) => `  + Tháng ${mf.month} (${mf.monthCanChi}, Cục ${mf.cucThang}) [${mf.luckTag}]: ${mf.summary} Khuyến nghị: ${mf.actionAdvice}`).join("\n")}`);
 
         instructionParts.push(`- PHI LỘC - PHI MÃ, HẠN DƯƠNG CỬU / BÁCH LỤC & ĐẠI HẠN:
   + Lộc Chủ (Can Năm ${thaiAtChart.phiLocMaInfo.canTuoi}): ${thaiAtChart.locChu}
-  + Lịch trình Phi Lộc (thuận): ${thaiAtChart.phiLoc.slice(0, 8).map((x: any) => `${x.age}t(${x.chi})`).join(", ")}
-  + Lịch trình Phi Mã (nghịch): ${thaiAtChart.phiMa.slice(0, 8).map((x: any) => `${x.age}t(${x.chi})`).join(", ")}
-  + Hạn Dương Cửu (Can Ngày): ${thaiAtChart.hanDuongCuu.slice(0, 7).map((x: any) => `${x.age}t(${x.chi})`).join(", ")}
-  + Hạn Bách Lục (Can Ngày Chịu Khí): ${thaiAtChart.hanBachLuc.slice(0, 7).map((x: any) => `${x.age}t(${x.chi})`).join(", ")}
-  + Đại Hạn hiện tại (${currentAge} tuổi): tại cung ${thaiAtChart.palaces[currentDaiVan?.palaceId]?.name || ""} (${currentDaiVan?.startAge}-${currentDaiVan?.endAge} tuổi); Đại Hạn kế tiếp tại cung ${thaiAtChart.palaces[nextDaiVan?.palaceId]?.name || ""}`);
+  + Lịch trình Phi Lộc (thuận): ${thaiAtChart.phiLoc.slice(0, 9).map((x: any) => `${x.age}t(${x.chi}-${thaiAtChart.palaces[x.palaceId]?.cungPhu || ""})`).join(", ")}
+  + Lịch trình Phi Mã (nghịch): ${thaiAtChart.phiMa.slice(0, 9).map((x: any) => `${x.age}t(${x.chi}-${thaiAtChart.palaces[x.palaceId]?.cungPhu || ""})`).join(", ")}
+  + Hạn Dương Cửu (Can Ngày, Lớn 10 năm): ${thaiAtChart.hanDuongCuu.slice(0, 8).map((x: any) => `${x.age}t(${x.chi}-${thaiAtChart.palaces[x.palaceId]?.cungPhu || ""})`).join(", ")}
+  + Hạn Bách Lục (Can Ngày Chịu Khí, Lớn 10 năm): ${thaiAtChart.hanBachLuc.slice(0, 8).map((x: any) => `${x.age}t(${x.chi}-${thaiAtChart.palaces[x.palaceId]?.cungPhu || ""})`).join(", ")}
+  + Đại Hạn đang xem (${thaiAtChart.viewingAge} tuổi): tại cung ${thaiAtChart.palaces[currentDaiVan?.palaceId]?.name || ""} (${thaiAtChart.palaces[currentDaiVan?.palaceId]?.cungPhu || ""}) (${currentDaiVan?.startAge}-${currentDaiVan?.endAge} tuổi)`);
+
+        instructionParts.push(`- CÁC NĂM TRỌNG ĐẠI NHẤT CẢ ĐỜI (HỘI TỤ ĐA LỚP 18–80 TUỔI):
+${thaiAtChart.lifetimeMilestones.map((ms: any) => `  + Năm ${ms.year} (${ms.yearGanZhi}, ${ms.age} tuổi) [${ms.type}]: ${ms.headline} | Cơ sở: ${ms.triggers.join(", ")} | Sự việc cụ thể: ${ms.concreteOutcome}`).join("\n")}`);
+
+        instructionParts.push(`- DỰ BÁO HỘI TỤ CHI TIẾT TỪNG NĂM (${thaiAtChart.annualTimeline[0]?.year}–${thaiAtChart.annualTimeline[thaiAtChart.annualTimeline.length - 1]?.year}):
+${thaiAtChart.annualTimeline.map((yr: any) => `  + Năm ${yr.year} (${yr.yearGanZhi}, ${yr.age}t) [${yr.yearRating}]: Thái Ất tại ${thaiAtChart.palaces[yr.thaiAtNamCung]?.name}(${thaiAtChart.palaces[yr.thaiAtNamCung]?.cungPhu || ""}), Cửa ${yr.batMonAtThaiAtCung}; Thủy Kích tại ${thaiAtChart.palaces[yr.thuyKichNamCung]?.name}(${thaiAtChart.palaces[yr.thuyKichNamCung]?.cungPhu || ""}); Tiểu Vận ${yr.tieuVanCungPhu}, Đại Hạn ${yr.daiHanCungPhu}; Quẻ ${yr.queLuuNien.name} động H${yr.luuNienMovingLine.lineNumber}->${yr.luuNienMovingLine.changedHexagramName}; Toán Chủ ${yr.chuToanNam} (${yr.nguAmToanChu}); Vận Khí: ${yr.nguVanLucKhiNam.trungVan} (${yr.nguVanLucKhiNam.vanKhiRelation}); Tín hiệu: ${yr.convergedSignals.map((s: any) => `[${s.category}/${s.severity}] ${s.title}: ${s.concretePrediction}`).join(" || ")}${yr.peakMonths.length ? ` | Tháng tốt: T${yr.peakMonths.join(",T")}` : ""}${yr.cautionMonths.length ? ` | Tháng xấu: T${yr.cautionMonths.join(",T")}` : ""}`).join("\n")}`);
 
         const nv = thaiAtChart.nguVanLucKhi;
-        instructionParts.push(`- NGŨ VẬN LỤC KHÍ (${nv.yearCanChi}):
+        instructionParts.push(`- NGŨ VẬN LỤC KHÍ GỐC NĂM SINH (${nv.yearCanChi}):
   + Trung Vận: ${nv.trungVan} - ${nv.thaiThieu} (${nv.vanStatus})
   + Tư Thiên: ${nv.tuThien} | Tại Tuyền: ${nv.taiTuyen}
-  + Tương quan Vận - Khí: ${nv.vanKhiRelation}${nv.thienPhuType ? ` | Đặc cách: ${nv.thienPhuType}` : ""}`);
+  + Tương quan Vận - Khí: ${nv.vanKhiRelation}${nv.thienPhuType ? ` | Đặc cách: ${nv.thienPhuType}` : ""}${nv.healthProfile ? `\n  + Thể chất & Tạng phủ: ${nv.healthProfile}` : ""}`);
 
         instructionParts.push("- CHI TIẾT 12 CUNG PHỤ:");
         const cungPhuStr = Object.entries(thaiAtChart.palaces)
@@ -316,7 +336,7 @@ export const ThaiAtTab: React.FC<ThaiAtTabProps> = ({ date, lunarInfo, onRequire
           {
             phaseIndex: 1,
             phaseLabelText: "🔮 1/2. Đang lập Cửu Cung, Toán Chủ-Khách & Luận 12 Cung Phụ...",
-            prompt: `Bạn là Đại Tông Sư Thái Ất Thần Kinh. Hãy thực hiện PHẦN 1/2 của bài luận giải chuyên sâu tuyệt đối (100% tiếng Việt thuần túy, không dùng chữ Hán).
+            prompt: `Bạn là Đại Tông Sư Thái Ất Thần Kinh. Hãy thực hiện PHẦN 1/2 của bài luận giải chuyên sâu tuyệt đối (100% tiếng Việt thuần túy, không dùng chữ Hán, không dùng ký hiệu toán học LaTeX).
 PHẦN 1 này bắt buộc trình bày đầy đủ và chi tiết các mục sau:
 - Tiêu đề lớn: **<span style="color: #d97706; font-size: 20px; font-weight: bold; margin-bottom: 12px; display: block; border-bottom: 2px solid #d97706; padding-bottom: 4px;">Thái Ất Thần Kinh - Diễn Toán Cơ Trời</span>**
 - Vẽ **Đồ bản Cửu Cung Thái Ất 3x3** chuẩn Biệt số (Tốn 9, Ngọ 2, Khôn 7 / Mão 4, Trung 5, Dậu 6 / Cấn 3, Tý 8, Càn 1) bằng bảng HTML điền đúng sao từ dữ liệu lá số:
@@ -339,19 +359,25 @@ PHẦN 1 này bắt buộc trình bày đầy đủ và chi tiết các mục sa
     </tr>
   </tbody>
 </table>
-- **1. Tổng Quan Tứ Kể, Nạp Giáp & Cốt Cách Bản Mệnh:** Phân tích chi tiết Tuế Kể, Nguyệt Kể, Nhật Kể Nhân Mệnh (Khối Dương), Thời Kế (Khối Dương/Âm), Mệnh/Thân và Tổng Số Kể 4 trụ.
-- **2. Cục Diện Toán Chủ - Khách - Định, Tam Tài & 13 Thể Thức Biến:** Luận sâu Chủ Toán, Khách Toán, Định Toán, tính Hòa/Bất Hòa, Vô Thiên/Vô Địa/Vô Nhân, Đại/Tham Tướng, Cửa Đủ & Tướng Phát, và các thế Yểm, Tù, Bách, Đối xung tác động vào cung Mệnh/Thân.
-- **3. Luận Giải Chuyên Sâu 12 Cung Phụ:** Luận sâu từng cung một trong đủ 12 cung (Mệnh, Huynh Đệ, Thê Thiếp/Phu Quân, Tử Tức, Tài Bạch, Điền Trạch, Quan Lộc, Nô Bộc, Tật Ách, Phúc Đức, Tướng Mạo, Phụ Mẫu), phân tích tương tác chính tinh - phụ tinh - Bát Môn - 4 góc thông thần và cung đối xung. KHÔNG bỏ sót cung nào.`
+- **1. Tổng Quan Tứ Kể, Khí Tiết Khí Cửu Cung, Nạp Giáp & Cốt Cách Bản Mệnh:** Phân tích chi tiết Tuế Kể, Nguyệt Kể, Nhật Kể Nhân Mệnh (Khối Dương), Thời Kế (Khối Dương/Âm), Trạng thái Khí (Vượng-Tướng-Thai-Một-Tù-Tử-Hưu-Phế) của cung Thái Ất theo Tiết Khí sinh, Mệnh/Thân và Tổng Số Kể 4 trụ.
+- **2. Cục Diện Toán Chủ - Khách - Định, Ngũ Âm, Tam Tài & 13 Thể Thức Biến:** Luận sâu Chủ/Khách/Định Toán, Ngũ Âm Toán Chủ (lĩnh vực ứng nghiệm cụ thể), tính Hòa/Bất Hòa, Vô Thiên/Vô Địa/Vô Nhân, Đại/Tham Tướng, Cửa Đủ/Tướng Phát, 13 Thể thức (Yểm, Tù, Bách, Chặn, Cắp, Chấp Đề, Đề Cách, Tứ Quách Cố Đổ...).
+- **3. Luận Giải Chuyên Sâu 12 Cung Phụ:** Luận sâu đủ 12 cung (Mệnh, Huynh Đệ, Thê Thiếp/Phu Quân, Tử Tức, Tài Bạch, Điền Trạch, Quan Lộc, Nô Bộc, Tật Ách, Phúc Đức, Tướng Mạo, Phụ Mẫu), phân tích tương tác chính tinh - phụ tinh - Bát Môn - 4 góc thông thần - cung đối xung và SỰ KIỆN ĐỜI THỰC ứng với từng cung.`
           },
           {
             phaseIndex: 2,
-            phaseLabelText: "🔮 2/2. Đang luận Quẻ Dịch, Phi Lộc - Phi Mã, Vận Hạn & Đạo Cải Mệnh...",
-            prompt: `Hãy thực hiện PHẦN 2/2 (hoàn thiện trọn vẹn bài luận Thái Ất Thần Kinh, 100% tiếng Việt thuần túy, không dùng chữ Hán).
-Kiểm tra phần cuối bài trước: nếu có ý đang dở hãy viết nối liền mạch ngay, sau đó trình bày chi tiết và sâu sắc 4 mục cuối:
-- **4. Thế Trận Thần Sát, Bát Môn Trực Sử & Cửu Tinh Trực Phù:** Phân tích sâu cơ chế tương tác giữa Thái Ất, Văn Xương, Thần Kể, Thủy Kích, Kể Định, Bộ Tứ Thần (Tứ Thần, Thiên Ất, Địa Ất, Trực Phù), Bộ Cơ Tinh (Quân Cơ, Thần Cơ, Dân Cơ), Đại/Tiểu Du, Phi Phù và ý nghĩa cửa Trực Sử.
-- **5. Quẻ Dựng Nghiệp, Quẻ Lưu Niên & Ngày Chịu Khí:** Giải mã sâu sắc Quẻ Dựng Nghiệp trọn đời, Quẻ Lưu Niên năm nay và điểm tựa sinh khí từ Ngày Chịu Khí.
-- **6. Phi Lộc - Phi Mã, Hạn Dương Cửu / Bách Lục, Đại Hạn & Ngũ Vận Lục Khí:** Phân tích lộ trình tài lộc theo Phi Lộc - Phi Mã, Lộc Chủ, các mốc Hạn Dương Cửu & Hạn Bách Lục, vận trình Đại Hạn - Tiểu Vận hiện tại, đồng thời luận thể chất & bệnh lý tiềm ẩn theo Ngũ Vận Lục Khí (Trung Vận, Tư Thiên, Tại Tuyền).
-- **7. Chiến Lược Dụng Thời & Đạo Cải Mệnh:** Đưa ra lời khuyên thực tiễn sắc bén về hướng đi sự nghiệp, tài chính, giữ gìn sức khỏe, chọn thời điểm tiến thoái và cách tu dưỡng tâm trí thuận theo cơ trời Thái Ất.`
+            phaseLabelText: "🔮 2/2. Đang chốt Quẻ Dịch, Lộ Trình 12 Tháng & Chính Xác Năm Xảy Ra Sự Việc...",
+            prompt: `Hãy thực hiện PHẦN 2/2 (hoàn thiện trọn vẹn bài luận Thái Ất Thần Kinh, 100% tiếng Việt thuần túy, TUYỆT ĐỐI KHÔNG NÓI CHUNG CHUNG).
+Kiểm tra phần cuối bài trước: nếu có ý đang dở hãy viết nối liền mạch ngay, sau đó trình bày sắc bén 4 mục cuối:
+- **4. Thế Trận Thần Sát, Bát Môn Trực Sử & Cửu Tinh Trực Phù:** Phân tích cơ chế tương tác thực tế của Thái Ất, Văn Xương, Thần Kể, Thủy Kích, Kể Định, Bộ Tứ Thần, Quân Cơ/Thần Cơ/Dân Cơ, Ngũ Phúc, Đại/Tiểu Du, Phi Phù và Cửa Trực Sử.
+- **5. Quẻ Dựng Nghiệp (6 Kỳ Biến Quẻ), Quẻ Lưu Niên Năm ${viewingYear} & Lộ Trình 12 Tháng Âm Lịch Năm ${viewingYear}:** Phân tích từng chặng 6–9 năm trong 6 Kỳ Biến Quẻ, giải mã Quẻ Lưu Niên + Hào Động + Quẻ Biến của năm ${viewingYear}, đồng thời ĐIỂM TÊN CỤ THỂ các tháng Âm lịch vượng nhất và các tháng hung hiểm nhất trong 12 tháng của năm ${viewingYear} (kèm sự việc dễ phát sinh từng tháng).
+- **6. Định Thời Chính Xác Các Năm Trọng Đại Cả Đời & Từng Năm Giai Đoạn ${thaiAtChart?.annualTimeline?.[0]?.year || viewingYear}–${thaiAtChart?.annualTimeline?.[thaiAtChart.annualTimeline.length - 1]?.year || viewingYear + 10}:** Dựa chặt chẽ vào dữ liệu hội tụ đã tính sẵn (Phi Lộc/Phi Mã, Lộc Mã Giao Trì, Hạn Dương Cửu/Bách Lục lớn và nhỏ, Tiểu Vận, Đại Hạn, Ngũ Âm Toán Chủ, Thủy Kích theo Can Năm, Ngũ Vận Lục Khí), PHẢI CHỐT ĐÍCH DANH:
+  + Năm nào (Dương lịch + Can Chi + Tuổi âm) bùng nổ Tài lộc / Thăng chức / Ký hợp đồng lớn (và tháng nào rõ nhất)?
+  + Năm nào có Hỷ tín Hôn nhân / Sinh con hoặc Rạn nứt gia đạo?
+  + Năm nào Mua bán nhà đất / Xây dựng / Chuyển chỗ ở hoặc Đi làm ăn xa?
+  + Năm nào gặp Hạn Sức khỏe / Phẫu thuật / Tai nạn / Tang chế (chỉ rõ tạng phủ dễ mắc theo Ngũ Vận Lục Khí)?
+  + Năm nào Tranh chấp pháp lý / Kiện tụng / Hao tài?
+  + Điểm qua từng năm từ ${thaiAtChart?.annualTimeline?.[0]?.year || viewingYear} đến ${thaiAtChart?.annualTimeline?.[thaiAtChart.annualTimeline.length - 1]?.year || viewingYear + 10} — mỗi năm ghi rõ 1–2 sự kiện cụ thể nhất và tháng trọng điểm.
+- **7. Chiến Lược Dụng Thời & Đạo Cải Mệnh:** Lời khuyên hành động cụ thể theo đúng mốc năm/tháng đã chốt ở trên.`
           }
         ];
 
@@ -715,16 +741,17 @@ Kiểm tra phần cuối bài trước: nếu có ý đang dở hãy viết nố
         lunarMonth: lMonth,
         lunarDay: lDay,
         gender: gender,
+        viewingYear: viewingYear,
       };
       return ThaiAtEngine.calculateChart(input);
     } catch (e) {
       console.error("Error calculating ThaiAtChart", e);
       return getEmptyChart();
     }
-  }, [inputDay, inputMonth, inputYear, birthTime, gender, isLunarInput]);
+  }, [inputDay, inputMonth, inputYear, birthTime, gender, isLunarInput, viewingYear]);
 
   const currentYear = new Date().getFullYear();
-  const currentAge = inputYear ? currentYear - Number(inputYear) + 1 : 1;
+  const currentAge = thaiAtChart?.viewingAge || (inputYear ? Math.max(1, viewingYear - Number(inputYear) + 1) : 1);
   const currentDaiVan =
     thaiAtChart?.daiVan.find(
       (v: any) => currentAge >= v.startAge && currentAge <= v.endAge,
@@ -739,6 +766,14 @@ Kiểm tra phần cuối bài trước: nếu có ý đang dở hãy viết nố
     nextDaiVanIndex < thaiAtChart.daiVan.length
       ? thaiAtChart.daiVan[nextDaiVanIndex]
       : null;
+
+  const activeAnnualPrediction = useMemo(() => {
+    if (!thaiAtChart?.annualTimeline?.length) return null;
+    return (
+      thaiAtChart.annualTimeline.find((y: any) => y.year === viewingYear) ||
+      thaiAtChart.annualTimeline[0]
+    );
+  }, [thaiAtChart, viewingYear]);
 
   const thaiAtPalace = useMemo(() => {
     if (!thaiAtChart) return null;
@@ -997,6 +1032,20 @@ Kiểm tra phần cuối bài trước: nếu có ý đang dở hãy viết nố
               placeholder="Năm"
               className="px-1.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm flex-[1.5] min-w-0 outline-none focus:ring-2 focus:ring-amber-500/20 text-center font-bold"
             />
+            <div className="flex flex-col shrink-0 w-20">
+              <input
+                type="number"
+                value={viewingYear}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value);
+                  if (!isNaN(val) && val > 1900 && val < 2200) setViewingYear(val);
+                  else if (e.target.value === "") setViewingYear(new Date().getFullYear());
+                }}
+                title="Năm xem vận hạn chi tiết"
+                placeholder="Năm xem"
+                className="px-1.5 py-1.5 bg-amber-50 border border-amber-300 text-amber-950 rounded-lg text-sm w-full outline-none focus:ring-2 focus:ring-amber-500/30 text-center font-bold"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -1218,15 +1267,23 @@ Kiểm tra phần cuối bài trước: nếu có ý đang dở hãy viết nố
                 <p><strong className="text-slate-700">Tuế Kể:</strong> {thaiAtChart.kyName} · Cục {thaiAtChart.cuc} (Kỷ dư {thaiAtChart.kyDu})</p>
                 <p><strong className="text-slate-700">Nhật Kể (Khối Dương):</strong> Nguyên {thaiAtChart.nguyenNgay} · Cục {thaiAtChart.cucNgay}</p>
                 <p><strong className="text-slate-700">Chủ / Khách / Định:</strong> {thaiAtChart.chuToan} ({thaiAtChart.toanAnalysis.chuNature}) / {thaiAtChart.khachToan} / {thaiAtChart.dinhToan}</p>
-                <p className="text-[11px] text-amber-900 font-medium pt-0.5">{thaiAtChart.toanAnalysis.winnerSummary}</p>
+                {thaiAtChart.natalSolarTermState && (
+                  <p className="text-[11px] text-amber-900 font-medium pt-0.5">
+                    Tiết <strong>{thaiAtChart.natalSolarTermState.solarTermName}</strong> · Cung {thaiAtChart.natalSolarTermState.palaceNum} khí <strong>{thaiAtChart.natalSolarTermState.qiState}</strong>
+                  </p>
+                )}
               </div>
 
               <div className="bg-white/85 rounded-2xl p-3 border border-amber-200/80 shadow-xs space-y-1">
-                <div className="font-bold text-amber-950 uppercase text-[11px] tracking-wide border-b border-amber-100 pb-1">Quẻ Dịch & Ngày Chịu Khí</div>
-                <p><strong className="text-slate-700">Quẻ Dựng Nghiệp:</strong> Số {thaiAtChart.queDungNghiep.number} - <span className="font-bold text-amber-900">{thaiAtChart.queDungNghiep.name}</span> ({thaiAtChart.queDungNghiep.element})</p>
-                <p><strong className="text-slate-700">Quẻ Lưu Niên ({currentAge}t):</strong> Số {thaiAtChart.queLuuNien.number} - <span className="font-bold text-blue-800">{thaiAtChart.queLuuNien.name}</span></p>
-                <p><strong className="text-slate-700">Ngày Chịu Khí:</strong> {thaiAtChart.ngayChiuKhi} (Số {thaiAtChart.soChiuKhi})</p>
-                <p><strong className="text-slate-700">Bát Môn Trực Sử:</strong> Môn {thaiAtChart.batMonTrucSu} ({BAT_MON_INFO[thaiAtChart.batMonTrucSu]?.type || ""})</p>
+                <div className="font-bold text-amber-950 uppercase text-[11px] tracking-wide border-b border-amber-100 pb-1">Quẻ Dịch & Hào Động ({viewingYear})</div>
+                <p><strong className="text-slate-700">Quẻ Dựng Nghiệp:</strong> Số {thaiAtChart.queDungNghiep.number} - <span className="font-bold text-amber-900">{thaiAtChart.queDungNghiep.name}</span></p>
+                <p><strong className="text-slate-700">Quẻ Lưu Niên ({currentAge}t):</strong> <span className="font-bold text-blue-800">{thaiAtChart.queLuuNien.name}</span></p>
+                {thaiAtChart.queLuuNienMovingLine && (
+                  <p className="text-[11px] text-emerald-800 font-semibold">
+                    Động {thaiAtChart.queLuuNienMovingLine.lineLabel} → <strong>{thaiAtChart.queLuuNienMovingLine.changedHexagramName}</strong>
+                  </p>
+                )}
+                <p><strong className="text-slate-700">Ngày Chịu Khí:</strong> {thaiAtChart.ngayChiuKhi} · Bát Môn: {thaiAtChart.batMonTrucSu}</p>
               </div>
 
               <div className="bg-white/85 rounded-2xl p-3 border border-amber-200/80 shadow-xs space-y-1">
@@ -1234,17 +1291,208 @@ Kiểm tra phần cuối bài trước: nếu có ý đang dở hãy viết nố
                 <p><strong className="text-slate-700">Lộc Chủ:</strong> {thaiAtChart.locChu}</p>
                 <p><strong className="text-slate-700">Phi Lộc:</strong> {thaiAtChart.phiLoc.slice(0, 4).map((x: any) => `${x.age}t(${x.chi})`).join(", ")}...</p>
                 <p><strong className="text-slate-700">Phi Mã:</strong> {thaiAtChart.phiMa.slice(0, 4).map((x: any) => `${x.age}t(${x.chi})`).join(", ")}...</p>
-                <p><strong className="text-slate-700">Đại Hạn ({currentAge}t):</strong> Cung {thaiAtChart.palaces[currentDaiVan?.palaceId]?.name || ""} ({currentDaiVan?.startAge}-{currentDaiVan?.endAge}t)</p>
+                <p><strong className="text-slate-700">Đại Hạn ({currentAge}t):</strong> {thaiAtChart.palaces[currentDaiVan?.palaceId]?.name || ""} ({thaiAtChart.palaces[currentDaiVan?.palaceId]?.cungPhu || ""})</p>
               </div>
 
               <div className="bg-white/85 rounded-2xl p-3 border border-amber-200/80 shadow-xs space-y-1">
                 <div className="font-bold text-amber-950 uppercase text-[11px] tracking-wide border-b border-amber-100 pb-1">Thể Thức & Ngũ Vận Lục Khí</div>
-                <p><strong className="text-slate-700">Trung Vận:</strong> {thaiAtChart.nguVanLucKhi.trungVan} · {thaiAtChart.nguVanLucKhi.thaiThieu} ({thaiAtChart.nguVanLucKhi.vanStatus})</p>
+                <p><strong className="text-slate-700">Trung Vận:</strong> {thaiAtChart.nguVanLucKhi.trungVan} · {thaiAtChart.nguVanLucKhi.thaiThieu}</p>
                 <p><strong className="text-slate-700">Tư Thiên / Tại Tuyền:</strong> {thaiAtChart.nguVanLucKhi.tuThien} / {thaiAtChart.nguVanLucKhi.taiTuyen}</p>
-                <p><strong className="text-slate-700">Quan hệ Vận Khí:</strong> {thaiAtChart.nguVanLucKhi.vanKhiRelation}</p>
-                <p className="text-[11px] text-rose-800 font-medium pt-0.5">{thaiAtChart.theThuc[0]}</p>
+                <p><strong className="text-slate-700">Vận Khí:</strong> {thaiAtChart.nguVanLucKhi.vanKhiRelation}</p>
+                <p className={"text-[11px] font-medium pt-0.5 " + (thaiAtChart.tuQuachCoDo ? "text-red-700 font-bold" : "text-rose-800")}>{thaiAtChart.theThuc[0]}</p>
               </div>
             </div>
+
+            {activeAnnualPrediction && (
+              <div className="bg-white/90 rounded-2xl p-3 sm:p-4 border border-amber-300/80 shadow-sm space-y-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-amber-200/70">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-amber-700" />
+                    <span className="font-bold text-amber-950 uppercase tracking-wide text-xs sm:text-sm">
+                      Định Thời Sự Kiện Cụ Thể • Năm {viewingYear} ({activeAnnualPrediction.yearGanZhi}, {activeAnnualPrediction.age} tuổi âm)
+                    </span>
+                    <span className={"px-2 py-0.5 rounded-full text-[10px] font-bold uppercase " + (
+                      activeAnnualPrediction.yearRating === "Đại Vượng" || activeAnnualPrediction.yearRating === "Hanh Thông"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : activeAnnualPrediction.yearRating === "Hung Hiểm" || activeAnnualPrediction.yearRating === "Biến Động"
+                          ? "bg-rose-100 text-rose-800"
+                          : "bg-amber-100 text-amber-900"
+                    )}>
+                      {activeAnnualPrediction.yearRating}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setViewingYear((y) => Math.max(1920, y - 1))}
+                      className="px-2 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg font-bold text-amber-900 cursor-pointer"
+                    >
+                      −1 năm
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewingYear(new Date().getFullYear())}
+                      className="px-2 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg font-bold text-amber-900 cursor-pointer"
+                    >
+                      Năm nay
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewingYear((y) => y + 1)}
+                      className="px-2 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg font-bold text-amber-900 cursor-pointer"
+                    >
+                      +1 năm
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { id: "year", label: `Chi tiết năm ${viewingYear}`, icon: Crosshair },
+                    { id: "months", label: `12 Tháng ÂL năm ${viewingYear}`, icon: Clock },
+                    { id: "milestones", label: "Các năm trọng đại cả đời", icon: TrendingUp },
+                    { id: "kybien", label: "6 Kỳ Biến Quẻ & Khí cung", icon: Activity },
+                  ].map((tab) => {
+                    const IconComp = tab.icon;
+                    const active = activeForecastTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveForecastTab(tab.id as any)}
+                        className={"flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer " + (
+                          active
+                            ? "bg-amber-800 text-white shadow-sm"
+                            : "bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100"
+                        )}
+                      >
+                        <IconComp className="w-3.5 h-3.5" />
+                        <span>{tab.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {activeForecastTab === "year" && (
+                  <div className="space-y-2.5">
+                    <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/70 text-amber-950 font-medium leading-relaxed">
+                      {activeAnnualPrediction.keySummary}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {activeAnnualPrediction.convergedSignals.map((sig: any, idx: number) => (
+                        <div
+                          key={idx}
+                          className={"p-2.5 rounded-xl border space-y-1 " + (
+                            sig.severity === "Đại Cát" || sig.severity === "Cát"
+                              ? "bg-emerald-50/60 border-emerald-200"
+                              : sig.severity === "Đại Hung" || sig.severity === "Cảnh Báo"
+                                ? "bg-rose-50/60 border-rose-200"
+                                : "bg-slate-50 border-slate-200"
+                          )}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-bold text-slate-800">{sig.category}</span>
+                            <span className={"text-[10px] font-bold px-1.5 py-0.5 rounded " + (
+                              sig.severity === "Đại Cát" || sig.severity === "Cát"
+                                ? "bg-emerald-200/70 text-emerald-900"
+                                : sig.severity === "Đại Hung" || sig.severity === "Cảnh Báo"
+                                  ? "bg-rose-200/70 text-rose-900"
+                                  : "bg-slate-200 text-slate-700"
+                            )}>{sig.severity}</span>
+                          </div>
+                          <div className="font-semibold text-amber-950">{sig.title}</div>
+                          <div className="text-[11px] text-slate-600"><strong>Cơ sở:</strong> {sig.cause}</div>
+                          <div className="text-[11.5px] text-slate-800 font-medium"><strong>Sự việc cụ thể:</strong> {sig.concretePrediction}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activeForecastTab === "months" && thaiAtChart.monthlyForecasts && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {thaiAtChart.monthlyForecasts.map((mf: any) => (
+                      <div key={mf.month} className="p-2.5 rounded-xl border border-amber-200/70 bg-[#fffcf5] space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-amber-950">Tháng {mf.month} ÂL ({mf.monthCanChi})</span>
+                          <span className={"text-[10px] font-bold px-1.5 py-0.5 rounded " + (
+                            mf.luckTag === "Đại Cát" || mf.luckTag === "Thuận Lợi"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : mf.luckTag === "Bất Lợi" || mf.luckTag === "Cẩn Trọng"
+                                ? "bg-rose-100 text-rose-800"
+                                : "bg-amber-100 text-amber-900"
+                          )}>{mf.luckTag}</span>
+                        </div>
+                        <div className="text-[11px] text-slate-700 font-medium">{mf.summary}</div>
+                        <div className="text-[11px] text-slate-600">{mf.actionAdvice}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeForecastTab === "milestones" && thaiAtChart.lifetimeMilestones && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {thaiAtChart.lifetimeMilestones.map((ms: any, idx: number) => (
+                      <div key={idx} className="p-2.5 rounded-xl border border-amber-200 bg-[#fffcf5] space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-amber-950">
+                            Năm {ms.year} ({ms.yearGanZhi} • {ms.age} tuổi)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setViewingYear(ms.year);
+                              setActiveForecastTab("year");
+                            }}
+                            className="text-[10px] font-bold px-2 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-md cursor-pointer"
+                          >
+                            Xem năm này
+                          </button>
+                        </div>
+                        <div className="text-[11px] font-bold text-blue-800">{ms.type} — {ms.headline}</div>
+                        <div className="text-[11px] text-slate-600"><strong>Cơ sở hội tụ:</strong> {ms.triggers.join(", ")}</div>
+                        <div className="text-[11px] text-slate-800 font-medium">{ms.concreteOutcome}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeForecastTab === "kybien" && thaiAtChart.sixKyBienQue && (
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                      {thaiAtChart.sixKyBienQue.slice(0, 6).map((kb: any) => {
+                        const isActiveKy = currentAge >= kb.startAge && currentAge <= kb.endAge;
+                        return (
+                          <div
+                            key={kb.kyIndex}
+                            className={"p-2.5 rounded-xl border space-y-1 " + (
+                              isActiveKy ? "bg-amber-100/70 border-amber-500 ring-1 ring-amber-400" : "bg-[#fffcf5] border-amber-200"
+                            )}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-amber-950">Kỳ {kb.kyIndex} ({kb.startAge}–{kb.endAge} tuổi)</span>
+                              <span className="text-[10px] font-semibold text-amber-800">{kb.yearsPerLine} năm</span>
+                            </div>
+                            <div className="text-[11px] font-semibold text-blue-900">
+                              {kb.hexagramName} động {kb.lineLabel} → <strong>{kb.changedHexagramName}</strong>
+                            </div>
+                            <div className="text-[11px] text-slate-600">{kb.changedMeaning}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {thaiAtChart.starInteractions?.length > 0 && (
+                      <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-[11px] text-slate-800 space-y-1">
+                        <div className="font-bold text-amber-950">Tương tác bộ sao đặc biệt trong lá số:</div>
+                        {thaiAtChart.starInteractions.map((txt: string, i: number) => (
+                          <div key={i}>• {txt}</div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </Fragment>
       )}
