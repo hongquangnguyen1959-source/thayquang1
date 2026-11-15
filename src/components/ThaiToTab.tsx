@@ -27,6 +27,7 @@ import { setupSpeechSynthesis, cancelSpeech, speakText as speakTextHelper } from
 import { getAI } from "../services/aiService";
 import { getGeminiModel, PRO_MODEL, ensureAiDisclaimer, stripAiDisclaimer, AI_DISCLAIMER_HEADER } from "../constants/ai";
 import { LucThanCalculator } from "./LucThanCalculator";
+import { LinhPhuongDiagram } from "./LinhPhuongDiagram";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -4583,7 +4584,7 @@ ${pulseDetails}`;
 
       <LucThanCalculator />
 
-
+      <LinhPhuongDiagram />
 
       <AnimatePresence>
         {medicalInfo && (
