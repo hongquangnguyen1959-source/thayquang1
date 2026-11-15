@@ -15,41 +15,30 @@ import {
   CustomSvgBorderOverlay,
   BorderPresetThumbnail,
 } from "./LinhPhuongBorders";
+import {
+  LINH_PHUONG_TEMPLATES,
+  LinhPhuongTemplateId,
+  HexagramBars,
+  RadialArmState,
+  CornerHexState,
+  getTemplatePreset,
+} from "./LinhPhuongTemplates";
 
-type HexagramBars = [boolean, boolean, boolean, boolean, boolean, boolean];
-
-interface RadialArmState {
-  id: string;
-  label: string;
-  angle: number;
-  inner: HexagramBars;
-  outer: HexagramBars;
-}
-
-interface CornerHexState {
-  id: "tl" | "tr" | "bl" | "br";
-  label: string;
-  cx: number;
-  width: number;
-  hasDot: boolean;
-  upperBars: boolean[];
-  lowerBars: boolean[];
-}
-
-interface LinhPhuongState {
+interface TemplateInstanceState {
   title: string;
   borderStyle: BorderStyleId;
   radials: RadialArmState[];
   corners: CornerHexState[];
 }
 
-const DEFAULT_TITLE = "LINH PHƯƠNG RẰM THÁNG GIÊNG 2027";
-const BASE_IMAGE_URL = "/assets/linh-phuong-base-v5.png";
-const STORAGE_KEY_V3 = "linh_phuong_diagram_v3";
-const STORAGE_KEY_V2 = "linh_phuong_diagram_v2";
+interface LinhPhuongMultiState {
+  activeTemplateId: LinhPhuongTemplateId;
+  templates: Record<LinhPhuongTemplateId, TemplateInstanceState>;
+}
 
-const RADIAL_CX = 815;
-const RADIAL_CY = 1190;
+const STORAGE_KEY_V4 = "linh_phuong_diagram_v4";
+const STORAGE_KEY_V3 = "linh_phuong_diagram_v3";
+
 const INNER_RADIAL_D = [-329, -308, -288, -267, -246, -226] as const;
 const OUTER_RADIAL_D = [-502, -476, -450, -416, -390, -364] as const;
 
@@ -57,108 +46,25 @@ const OUTER_RADIAL_D = [-502, -476, -450, -416, -390, -364] as const;
 const CORNER_BAR_HEIGHT = 15.5;
 const CORNER_BAR_STEP = 20;
 
-const createDefaultState = (): LinhPhuongState => ({
-  title: DEFAULT_TITLE,
-  borderStyle: "classic",
-  radials: [
-    {
-      id: "top",
-      label: "Bắc / Chính Thượng (12h)",
-      angle: 0,
-      inner: [false, false, false, false, false, false],
-      outer: [true, true, true, false, false, false],
-    },
-    {
-      id: "ne",
-      label: "Đông Bắc (1h30)",
-      angle: 45,
-      inner: [false, true, true, false, false, true],
-      outer: [true, false, false, false, false, true],
-    },
-    {
-      id: "right",
-      label: "Đông / Hữu (3h)",
-      angle: 90,
-      inner: [true, false, false, true, false, false],
-      outer: [true, true, false, true, false, false],
-    },
-    {
-      id: "se",
-      label: "Đông Nam (4h30)",
-      angle: 135,
-      inner: [false, false, true, false, true, false],
-      outer: [false, false, true, false, true, false],
-    },
-    {
-      id: "bottom",
-      label: "Nam / Chính Hạ (6h)",
-      angle: 180,
-      inner: [false, true, false, true, true, true],
-      outer: [false, true, true, true, true, true],
-    },
-    {
-      id: "sw",
-      label: "Tây Nam (7h30)",
-      angle: 225,
-      inner: [true, false, false, false, false, false],
-      outer: [false, false, false, false, false, false],
-    },
-    {
-      id: "left",
-      label: "Tây / Tả (9h)",
-      angle: 270,
-      inner: [true, true, false, true, false, true],
-      outer: [true, false, true, true, false, true],
-    },
-    {
-      id: "nw",
-      label: "Tây Bắc (10h30)",
-      angle: 315,
-      inner: [true, false, true, false, true, true],
-      outer: [false, true, false, false, true, true],
-    },
-  ],
-  corners: [
-    {
-      id: "tl",
-      label: "Quẻ Góc Trên Trái (▲)",
-      cx: 271,
-      width: 120,
-      hasDot: false,
-      upperBars: [true, true, true],
-      lowerBars: [false, true, false],
-    },
-    {
-      id: "tr",
-      label: "Quẻ Góc Trên Phải (▲)",
-      cx: 1363,
-      width: 120,
-      hasDot: false,
-      upperBars: [true, true, true],
-      lowerBars: [false, true, false],
-    },
-    {
-      id: "bl",
-      label: "Quẻ Góc Dưới Trái (▼)",
-      cx: 269,
-      width: 120,
-      hasDot: true,
-      upperBars: [false, true, true],
-      lowerBars: [false, true, false],
-    },
-    {
-      id: "br",
-      label: "Quẻ Góc Dưới Phải (▼)",
-      cx: 1363,
-      width: 120,
-      hasDot: true,
-      upperBars: [false, true, true],
-      lowerBars: [false, true, false],
-    },
-  ],
+const createTemplateInstance = (templateId: LinhPhuongTemplateId): TemplateInstanceState => {
+  const preset = getTemplatePreset(templateId);
+  return {
+    title: preset.defaultTitle,
+    borderStyle: "classic",
+    radials: preset.createDefaultRadials(),
+    corners: preset.createDefaultCorners(),
+  };
+};
+
+const createInitialMultiState = (): LinhPhuongMultiState => ({
+  activeTemplateId: "ram-2027",
+  templates: {
+    "ram-2027": createTemplateInstance("ram-2027"),
+    "ong-tao-2026": createTemplateInstance("ong-tao-2026"),
+    "giao-thua-2027": createTemplateInstance("giao-thua-2027"),
+    "tac-phuc-2027": createTemplateInstance("tac-phuc-2027"),
+  },
 });
-
-
 
 /** Single faceted crimson hào bar */
 const SvgHaoBar: React.FC<{
@@ -337,53 +243,89 @@ const SvgPlusMinusChip: React.FC<{
 );
 
 export const LinhPhuongDiagram: React.FC = () => {
-  const [state, setState] = useState<LinhPhuongState>(() => {
+  const [multiState, setMultiState] = useState<LinhPhuongMultiState>(() => {
+    const base = createInitialMultiState();
     try {
-      const savedV3 = localStorage.getItem(STORAGE_KEY_V3);
-      if (savedV3) {
-        const parsed = JSON.parse(savedV3);
-        if (
-          parsed &&
-          typeof parsed.title === "string" &&
-          Array.isArray(parsed.radials) &&
-          Array.isArray(parsed.corners) &&
-          parsed.corners[0]?.upperBars
-        ) {
-          const validPreset = BORDER_PRESETS.some((p) => p.id === parsed.borderStyle);
+      const savedV4 = localStorage.getItem(STORAGE_KEY_V4);
+      if (savedV4) {
+        const parsed = JSON.parse(savedV4);
+        if (parsed && parsed.templates) {
+          const mergedTemplates = { ...base.templates };
+          for (const tpl of LINH_PHUONG_TEMPLATES) {
+            const savedTpl = parsed.templates[tpl.id];
+            if (
+              savedTpl &&
+              typeof savedTpl.title === "string" &&
+              Array.isArray(savedTpl.radials) &&
+              Array.isArray(savedTpl.corners) &&
+              savedTpl.corners.length === 4 &&
+              typeof savedTpl.corners[0]?.upperBottomRowY === "number"
+            ) {
+              const validBorder = BORDER_PRESETS.some((p) => p.id === savedTpl.borderStyle);
+              mergedTemplates[tpl.id] = {
+                ...savedTpl,
+                borderStyle: validBorder ? savedTpl.borderStyle : "classic",
+              };
+            }
+          }
+          const validActive = LINH_PHUONG_TEMPLATES.some((t) => t.id === parsed.activeTemplateId);
           return {
-            ...parsed,
-            borderStyle: validPreset ? parsed.borderStyle : "classic",
+            activeTemplateId: validActive ? parsed.activeTemplateId : "ram-2027",
+            templates: mergedTemplates,
           };
         }
       }
-      const savedV2 = localStorage.getItem(STORAGE_KEY_V2);
-      if (savedV2) {
-        const parsed = JSON.parse(savedV2);
-        if (parsed && Array.isArray(parsed.corners) && parsed.corners.length === 4) {
-          const def = createDefaultState();
-          return {
-            ...def,
-            title: parsed.title || def.title,
-            radials: parsed.radials || def.radials,
-            corners: def.corners.map((c, idx) => {
-              const oldBars = parsed.corners[idx]?.bars;
-              if (Array.isArray(oldBars) && oldBars.length === 6) {
-                return {
-                  ...c,
-                  upperBars: oldBars.slice(0, 3),
-                  lowerBars: oldBars.slice(3, 6),
-                };
-              }
-              return c;
-            }),
+
+      const savedV3 = localStorage.getItem(STORAGE_KEY_V3);
+      if (savedV3) {
+        const parsedV3 = JSON.parse(savedV3);
+        if (
+          parsedV3 &&
+          typeof parsedV3.title === "string" &&
+          Array.isArray(parsedV3.radials) &&
+          Array.isArray(parsedV3.corners) &&
+          parsedV3.corners.length === 4
+        ) {
+          const defCorners = base.templates["ram-2027"].corners;
+          const validBorder = BORDER_PRESETS.some((p) => p.id === parsedV3.borderStyle);
+          base.templates["ram-2027"] = {
+            title: parsedV3.title,
+            borderStyle: validBorder ? parsedV3.borderStyle : "classic",
+            radials: parsedV3.radials,
+            corners: defCorners.map((dc, idx) => ({
+              ...dc,
+              upperBars: Array.isArray(parsedV3.corners[idx]?.upperBars)
+                ? parsedV3.corners[idx].upperBars
+                : dc.upperBars,
+              lowerBars: Array.isArray(parsedV3.corners[idx]?.lowerBars)
+                ? parsedV3.corners[idx].lowerBars
+                : dc.lowerBars,
+            })),
           };
         }
       }
     } catch {
       // ignore storage errors
     }
-    return createDefaultState();
+    return base;
   });
+
+  const activeTemplateId = multiState.activeTemplateId;
+  const activeTemplate = getTemplatePreset(activeTemplateId);
+  const state = multiState.templates[activeTemplateId];
+
+  const updateActiveTemplate = useCallback(
+    (updater: (prev: TemplateInstanceState) => TemplateInstanceState) => {
+      setMultiState((prev) => ({
+        ...prev,
+        templates: {
+          ...prev.templates,
+          [prev.activeTemplateId]: updater(prev.templates[prev.activeTemplateId]),
+        },
+      }));
+    },
+    []
+  );
 
   const [isEditingTitleInline, setIsEditingTitleInline] = useState(false);
   const [showBorderPicker, setShowBorderPicker] = useState(false);
@@ -441,11 +383,11 @@ export const LinhPhuongDiagram: React.FC = () => {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY_V4, JSON.stringify(multiState));
     } catch {
       // ignore storage errors
     }
-  }, [state]);
+  }, [multiState]);
 
   useEffect(() => {
     if (isEditingTitleInline && inlineInputRef.current) {
@@ -551,12 +493,19 @@ export const LinhPhuongDiagram: React.FC = () => {
     cb();
   };
 
+  const handleSelectTemplate = (templateId: LinhPhuongTemplateId) => {
+    clearCornerControls();
+    setIsEditingTitleInline(false);
+    setMeasuredTitleScaleX(null);
+    setMultiState((prev) => ({ ...prev, activeTemplateId: templateId }));
+  };
+
   const handleTitleChange = (nextTitle: string) => {
-    setState((prev) => ({ ...prev, title: nextTitle }));
+    updateActiveTemplate((prev) => ({ ...prev, title: nextTitle }));
   };
 
   const handleSelectBorder = (borderStyle: BorderStyleId) => {
-    setState((prev) => ({ ...prev, borderStyle }));
+    updateActiveTemplate((prev) => ({ ...prev, borderStyle }));
   };
 
   const handleBorderClick = () => {
@@ -573,7 +522,7 @@ export const LinhPhuongDiagram: React.FC = () => {
     (armIdx: number, ring: "inner" | "outer", barIdx: number) => {
       guardClick(() => {
         setActiveCornerIdx(null);
-        setState((prev) => {
+        updateActiveTemplate((prev) => {
           const nextRadials = prev.radials.map((arm, idx) => {
             if (idx !== armIdx) return arm;
             const nextBars: HexagramBars = [...arm[ring]] as HexagramBars;
@@ -585,13 +534,13 @@ export const LinhPhuongDiagram: React.FC = () => {
         setActiveBarKey(`radial-${armIdx}-${ring}-${barIdx}`);
       });
     },
-    []
+    [updateActiveTemplate]
   );
 
   const toggleCornerBar = useCallback(
     (cornerIdx: number, part: "upper" | "lower", barIdx: number) => {
       guardClick(() => {
-        setState((prev) => {
+        updateActiveTemplate((prev) => {
           const nextCorners = prev.corners.map((c, idx) => {
             if (idx !== cornerIdx) return c;
             const nextUpper = part === "upper" ? [...c.upperBars] : c.upperBars;
@@ -606,7 +555,7 @@ export const LinhPhuongDiagram: React.FC = () => {
         touchCornerControls(cornerIdx);
       });
     },
-    [touchCornerControls]
+    [touchCornerControls, updateActiveTemplate]
   );
 
   const adjustCornerHao = useCallback(
@@ -614,7 +563,7 @@ export const LinhPhuongDiagram: React.FC = () => {
       if (showOnCanvas || activeCornerIdx === cornerIdx) {
         touchCornerControls(cornerIdx);
       }
-      setState((prev) => {
+      updateActiveTemplate((prev) => {
         const nextCorners = prev.corners.map((c, idx) => {
           if (idx !== cornerIdx) return c;
           const targetArr = part === "upper" ? c.upperBars : c.lowerBars;
@@ -643,7 +592,7 @@ export const LinhPhuongDiagram: React.FC = () => {
         return { ...prev, corners: nextCorners };
       });
     },
-    [activeCornerIdx, touchCornerControls]
+    [activeCornerIdx, touchCornerControls, updateActiveTemplate]
   );
 
   const inspectRadial = (armIdx: number, ring: "inner" | "outer", barIdx: number) => {
@@ -655,9 +604,10 @@ export const LinhPhuongDiagram: React.FC = () => {
   };
 
   const handleReset = () => {
-    setState(createDefaultState());
+    updateActiveTemplate(() => createTemplateInstance(activeTemplateId));
     clearCornerControls();
     setIsEditingTitleInline(false);
+    setMeasuredTitleScaleX(null);
     setZoom(1);
     setPan({ x: 0, y: 0 });
   };
@@ -689,8 +639,8 @@ export const LinhPhuongDiagram: React.FC = () => {
           img.src = src;
         });
 
-      // 1. Draw clean base canvas
-      const baseImg = await loadImage(BASE_IMAGE_URL);
+      // 1. Draw clean base canvas for the active template
+      const baseImg = await loadImage(activeTemplate.baseImageUrl);
       ctx.drawImage(baseImg, 0, 0, W, H);
 
       // 2. If a non-classic sculpted frame PNG is active, composite it onto canvas
@@ -733,10 +683,10 @@ export const LinhPhuongDiagram: React.FC = () => {
     }
   };
 
-  const displayTitle = state.title.trim() ? state.title : DEFAULT_TITLE;
+  const displayTitle = state.title.trim() ? state.title : activeTemplate.defaultTitle;
   const charCount = displayTitle.length;
   const fallbackScaleX =
-    charCount <= 26 ? 0.8 : charCount <= 34 ? 0.64 : charCount <= 44 ? 0.54 : 0.44;
+    charCount <= 26 ? 0.8 : charCount <= 34 ? 0.64 : charCount <= 44 ? 0.52 : 0.43;
   const titleFontSize = charCount <= 42 ? 96 : 82;
 
   useLayoutEffect(() => {
@@ -747,7 +697,6 @@ export const LinhPhuongDiagram: React.FC = () => {
       if (!el) return;
       const bboxWidth = el.getBBox().width || el.getComputedTextLength();
       if (bboxWidth > 0) {
-        // Keep text strictly within x = 206..1426 (clear of rails & corner cloud curls)
         const maxAllowedWidth = 1220;
         const fitScale = Math.min(0.92, maxAllowedWidth / bboxWidth);
         setMeasuredTitleScaleX(Number(fitScale.toFixed(3)));
@@ -763,7 +712,7 @@ export const LinhPhuongDiagram: React.FC = () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [displayTitle, titleFontSize]);
+  }, [displayTitle, titleFontSize, activeTemplateId]);
 
   const titleScaleX = measuredTitleScaleX ?? fallbackScaleX;
 
@@ -781,7 +730,7 @@ export const LinhPhuongDiagram: React.FC = () => {
                 Đồ Hình Linh Phương
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                Chạm trực tiếp vào tiêu đề để sửa chữ, viền để đổi khung, và các hào để biến quẻ hoặc thêm/bớt hào.
+                Chọn mẫu Linh Phương bên dưới, rồi chạm trực tiếp vào tiêu đề để sửa chữ, viền để đổi khung, và các hào để biến quẻ hoặc thêm/bớt hào.
               </p>
             </div>
           </div>
@@ -843,7 +792,7 @@ export const LinhPhuongDiagram: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-900 bg-amber-100/90 hover:bg-amber-200/90 border border-amber-300/80 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Khôi phục mẫu 2027
+              Khôi phục mẫu
             </button>
             <button
               type="button"
@@ -855,6 +804,46 @@ export const LinhPhuongDiagram: React.FC = () => {
               {isExporting ? "Đang xuất ảnh..." : "Tải ảnh PNG"}
             </button>
           </div>
+        </div>
+
+        {/* 4 Linh Phương Templates Switcher */}
+        <div className="mt-3.5 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
+          {LINH_PHUONG_TEMPLATES.map((tpl) => {
+            const isSelected = tpl.id === activeTemplateId;
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => handleSelectTemplate(tpl.id)}
+                className={`flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                  isSelected
+                    ? "bg-red-50/90 border-red-600 ring-2 ring-red-500/25 shadow-sm"
+                    : "bg-white border-amber-200/90 hover:border-amber-400 hover:bg-amber-50/50"
+                }`}
+              >
+                <div className="w-10 h-13 rounded-md overflow-hidden shrink-0 border border-amber-300/90 bg-yellow-300 shadow-xs">
+                  <img
+                    src={tpl.previewImageUrl}
+                    alt={tpl.shortName}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <span className="min-w-0">
+                  <span
+                    className={`block text-xs sm:text-sm font-black truncate ${
+                      isSelected ? "text-red-900" : "text-slate-800"
+                    }`}
+                  >
+                    {tpl.shortName}
+                  </span>
+                  <span className="block text-[10px] sm:text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                    {tpl.subtitle}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Ornate Border Style Picker Gallery */}
@@ -935,7 +924,7 @@ export const LinhPhuongDiagram: React.FC = () => {
             >
               {/* Inline Title Edit Overlay */}
               {isEditingTitleInline && (
-                <div className="absolute inset-x-0 top-[7.5%] z-20 flex justify-center px-6 sm:px-10">
+                <div className="absolute inset-x-0 top-[7%] z-20 flex justify-center px-6 sm:px-10">
                   <div className="flex items-center gap-1.5 w-full max-w-[90%] bg-amber-100/95 backdrop-blur-sm border-2 border-red-600 rounded-lg px-3 py-1.5 shadow-lg">
                     <input
                       ref={inlineInputRef}
@@ -983,7 +972,7 @@ export const LinhPhuongDiagram: React.FC = () => {
                 {/* Base Artwork Layer (watermark-free) */}
                 <image
                   data-base-layer="true"
-                  href={BASE_IMAGE_URL}
+                  href={activeTemplate.baseImageUrl}
                   x={0}
                   y={0}
                   width={1632}
@@ -1050,7 +1039,7 @@ export const LinhPhuongDiagram: React.FC = () => {
                 >
                   <rect
                     x={120}
-                    y={142}
+                    y={activeTemplate.titleY - 106}
                     width={1392}
                     height={140}
                     rx={12}
@@ -1060,7 +1049,7 @@ export const LinhPhuongDiagram: React.FC = () => {
                     strokeWidth={3}
                     className="group-hover:fill-[rgba(255,255,255,0.16)] group-hover:stroke-[#dc2626] transition-all"
                   />
-                  <g transform={`translate(816, 248) scale(${titleScaleX}, 1.06)`}>
+                  <g transform={`translate(816, ${activeTemplate.titleY}) scale(${titleScaleX}, 1.06)`}>
                     <text
                       ref={titleTextRef}
                       x={0}
@@ -1085,7 +1074,7 @@ export const LinhPhuongDiagram: React.FC = () => {
                 {state.radials.map((arm, armIdx) => (
                   <g
                     key={arm.id}
-                    transform={`translate(${RADIAL_CX}, ${RADIAL_CY}) rotate(${arm.angle})`}
+                    transform={`translate(${activeTemplate.radialCx}, ${activeTemplate.radialCy}) rotate(${arm.angle})`}
                   >
                     {arm.inner.map((isYang, barIdx) => (
                       <SvgHaoBar
@@ -1125,16 +1114,9 @@ export const LinhPhuongDiagram: React.FC = () => {
                   const lowerCount = corner.lowerBars.length;
                   const isLeftSide = cornerIdx === 0 || cornerIdx === 2;
 
-                  // Anchor bottom of upper group cleanly so adding hào grows UPWARD at constant full bar size!
-                  // For TL/TR: default 3rd bar ends at y = 509 + 15.5 = 524.5 (bottom-up start: 509 - (upperCount - 1) * 20)
-                  // For BL/BR: default 3rd bar ends at y = 1796 + 15.5 = 1811.5 (bottom-up start: 1796 - (upperCount - 1) * 20)
-                  const upperBottomRowY = corner.hasDot ? 1796 : 509;
-                  const upperStart = upperBottomRowY - (upperCount - 1) * CORNER_BAR_STEP;
+                  const upperStart = corner.upperBottomRowY - (upperCount - 1) * CORNER_BAR_STEP;
+                  const lowerStart = corner.lowerStartY;
 
-                  // Anchor top of lower group cleanly so adding hào grows DOWNWARD at constant full bar size!
-                  const lowerStart = corner.hasDot ? 1852 : 542;
-
-                  // Dynamic triangle position right above top-most upper bar
                   const triangleBaseY = upperStart - 20;
                   const triangleTipY = upperStart - 60;
 
@@ -1144,11 +1126,12 @@ export const LinhPhuongDiagram: React.FC = () => {
                   const lastBarBottomY =
                     lowerStart + (lowerCount - 1) * CORNER_BAR_STEP + CORNER_BAR_HEIGHT;
 
+                  const dotCy = corner.dotY ?? corner.upperBottomRowY + 34;
                   const showCornerControls = activeCornerIdx === cornerIdx;
 
                   return (
                     <g key={corner.id}>
-                      {/* Dynamic Triangle Marker (▲ for top, ▼ for bottom) — click to show/toggle + / - hào */}
+                      {/* Dynamic Triangle Marker (▲ for top, ▼ for bottom) */}
                       <g
                         onClick={(e) => {
                           e.stopPropagation();
@@ -1189,7 +1172,7 @@ export const LinhPhuongDiagram: React.FC = () => {
                       {corner.hasDot && (
                         <circle
                           cx={corner.cx}
-                          cy={1830}
+                          cy={dotCy}
                           r={12.5}
                           fill="#e11d1d"
                           className="cursor-pointer"
