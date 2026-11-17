@@ -125,8 +125,6 @@ const ThaiToTab = lazyWithRetry(() => import("./components/ThaiToTab"));
 const KyMonTab = lazyWithRetry(() => import("./components/KyMonTab"));
 const PTDonGiapTab = lazyWithRetry(() => import("./components/PTDonGiapTab"));
 const ThaiAtTab = lazyWithRetry(() => import("./components/ThaiAtTab"));
-const TuTruTab = lazyWithRetry(() => import("./components/Tabs/TuTruTab"));
-const HonNhanTab = lazyWithRetry(() => import("./components/Tabs/HonNhanTab"));
 const ThanSoHocTab = lazyWithRetry(() => import("./components/Tabs/ThanSoHocTab"));
 const ChiTayTab = lazyWithRetry(() => import("./components/Tabs/ChiTayTab"));
 const NhanTuongTab = lazyWithRetry(() => import("./components/Tabs/NhanTuongTab"));
@@ -3234,6 +3232,16 @@ function AppContent() {
     | "tarot"
   >("lichBatQuai");
 
+  const [mountedTabs, setMountedTabs] = useState<Set<string>>(() => new Set([activeTab]));
+  useEffect(() => {
+    setMountedTabs((prev) => {
+      if (prev.has(activeTab)) return prev;
+      const next = new Set(prev);
+      next.add(activeTab);
+      return next;
+    });
+  }, [activeTab]);
+
   const navTabsRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -4341,8 +4349,8 @@ QUY TẮC:
       }
     };
 
+    const targetChatSetter = isManhPhai ? setBaziManhPhaiChat : setBaziTuBinhChat;
     try {
-      const targetChatSetter = isManhPhai ? setBaziManhPhaiChat : setBaziTuBinhChat;
       const currentSchoolChat = isManhPhai ? baziManhPhaiChat : baziTuBinhChat;
 
       const activeImage = imageToAnalyze !== undefined ? imageToAnalyze : baziImage;
@@ -4524,7 +4532,7 @@ QUY TẮC:
         return inters;
       };
 
-      const birthYear = parseInt(tuTruForm.year) || (lunar ? lunar.getYear() : 2026);
+      const birthYear = parseInt(String(tuTruForm.year), 10) || (lunar ? lunar.getYear() : 2026);
       const nowYear = new Date().getFullYear();
       const targetViewingYear = selectedLiuNian || nowYear;
 
@@ -4640,9 +4648,9 @@ QUY TẮC:
           };
         });
 
-        daYunStr = formattedDaYuns.map(item => `- ${item.label}`).join("\n");
-        daYunListPart1 = formattedDaYuns.slice(0, 5).map(item => `- ${item.label}`).join("\n");
-        daYunListPart2 = formattedDaYuns.slice(5, 10).map(item => `- ${item.label}`).join("\n");
+        daYunStr = formattedDaYuns.map((item: { label: string }) => `- ${item.label}`).join("\n");
+        daYunListPart1 = formattedDaYuns.slice(0, 5).map((item: { label: string }) => `- ${item.label}`).join("\n");
+        daYunListPart2 = formattedDaYuns.slice(5, 10).map((item: { label: string }) => `- ${item.label}`).join("\n");
 
         dys.forEach((dy: any, i: number) => {
           const startYearLabel = startYear + i * 10;
@@ -5612,7 +5620,7 @@ Dựa hoàn toàn vào danh sách [DỮ LIỆU PHÂN TÍCH TƯƠNG TÁC TỰ Đ�
             : l.isAmDong
               ? "Tĩnh (ÁM ĐỘNG)"
               : "Tĩnh";
-          return `- Hào ${l.lineNum} (${l.isYang ? "Dương" : "Âm"} | ${posTag}${moveTag} | Lục Thú: ${l.lucThu}): **${l.lucThan} ${l.chi} (${l.element})** -> Nguyệt Lệnh: ${l.monthImpact} [${l.monthElementState} Khí, Vòng Trường Sinh: ${l.truongSinhStage}] | Nhật Kiến: ${l.dayImpact} => Thực lực: **${l.strengthLevel} (${l.strengthScore}% lực)**`;
+          return `- Hào ${l.lineNum} (${l.isYang ? "Dương" : "Âm"} | ${posTag}${moveTag} | Lục Thú: ${l.lucThu}): **${l.lucThan} ${l.chi} (${l.element})** -> Nguyệt Lệnh: ${l.monthImpact} [${l.monthElementState} Khí] | Nhật Kiến: ${l.dayImpact} => Thực lực: **${l.strengthLevel} (${l.strengthScore}% lực)**`;
         })
         .join("\n");
 
@@ -6410,114 +6418,141 @@ Yêu cầu: Viết CHỈ 2 CÂU. Câu 1: Ý nghĩa quẻ. Câu 2: Lời khuyên/
       <main
         className={`${activeTab === "xemNgay" ? "flex" : "hidden"} flex-1 px-2 sm:px-4 py-2 max-w-6xl mx-auto w-full bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <XemNgayTab
-              onSwitchToKyMon={() => setActiveTab("kyMon")}
-              onRequireApiKey={() => setShowSettings(true)}
-              baguaDateStr={
-                (baguaDate.year && baguaDate.month && baguaDate.day)
-                  ? `${baguaDate.year}-${String(baguaDate.month).padStart(2, '0')}-${String(baguaDate.day).padStart(2, '0')}`
-                  : `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`
-              }
-              onDateChange={(newDateStr) => {
-                const parts = newDateStr.split('-');
-                if (parts.length === 3) {
-                  const year = parseInt(parts[0]);
-                  const month = parseInt(parts[1]);
-                  const day = parseInt(parts[2]);
-                  setBaguaDate((prev) => {
-                    if (Number(prev.year) === year && Number(prev.month) === month && Number(prev.day) === day) {
-                      return prev;
-                    }
-                    return { ...prev, year, month, day };
-                  });
+        {mountedTabs.has("xemNgay") && (
+          <TabSuspense>
+            <XemNgayTab
+                onSwitchToKyMon={() => setActiveTab("kyMon")}
+                onRequireApiKey={() => setShowSettings(true)}
+                baguaDateStr={
+                  (baguaDate.year && baguaDate.month && baguaDate.day)
+                    ? `${baguaDate.year}-${String(baguaDate.month).padStart(2, '0')}-${String(baguaDate.day).padStart(2, '0')}`
+                    : `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`
                 }
-              }}
-            />
-        </TabSuspense>
+                onDateChange={(newDateStr) => {
+                  const parts = newDateStr.split('-');
+                  if (parts.length === 3) {
+                    const year = parseInt(parts[0]);
+                    const month = parseInt(parts[1]);
+                    const day = parseInt(parts[2]);
+                    setBaguaDate((prev) => {
+                      if (Number(prev.year) === year && Number(prev.month) === month && Number(prev.day) === day) {
+                        return prev;
+                      }
+                      return { ...prev, year, month, day };
+                    });
+                  }
+                }}
+              />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "tuVi" ? "flex" : "hidden"} flex-1 px-0.5 py-2 sm:p-3 flex-col items-center justify-start max-w-7xl mx-auto w-full bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <TuViTab onRequireApiKey={() => setShowSettings(true)} />
-        </TabSuspense>
+        {mountedTabs.has("tuVi") && (
+          <TabSuspense>
+            <TuViTab onRequireApiKey={() => setShowSettings(true)} />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "tuViHoi" ? "flex" : "hidden"} flex-1 p-2 sm:p-3 flex-col items-center justify-start max-w-7xl mx-auto w-full bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <TuViHoiTab onRequireApiKey={() => setShowSettings(true)} />
-        </TabSuspense>
+        {mountedTabs.has("tuViHoi") && (
+          <TabSuspense>
+            <TuViHoiTab onRequireApiKey={() => setShowSettings(true)} />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "kyMon" ? "flex" : "hidden"} flex-1 p-2 sm:p-3 flex-col items-center justify-start max-w-6xl mx-auto w-full bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <KyMonTab onRequireApiKey={() => setShowSettings(true)} />
-        </TabSuspense>
+        {mountedTabs.has("kyMon") && (
+          <TabSuspense>
+            <KyMonTab onRequireApiKey={() => setShowSettings(true)} />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "ptDonGiap" ? "flex" : "hidden"} flex-1 p-1 sm:p-3 flex-col items-center justify-start max-w-6xl mx-auto w-full bg-[#FDFBF7] text-slate-900 overflow-y-auto overflow-x-hidden pb-4`}
       >
-        <TabSuspense>
-          <PTDonGiapTab />
-        </TabSuspense>
+        {mountedTabs.has("ptDonGiap") && (
+          <TabSuspense>
+            <PTDonGiapTab />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "huyenKhong" ? "flex" : "hidden"} flex-1 p-2 sm:p-3 flex-col items-center justify-start max-w-6xl mx-auto w-full bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <HuyenKhongTab onRequireApiKey={() => setShowSettings(true)} selectedModel={selectedModel} userApiKey={userApiKey} />
-        </TabSuspense>
+        {mountedTabs.has("huyenKhong") && (
+          <TabSuspense>
+            <HuyenKhongTab onRequireApiKey={() => setShowSettings(true)} selectedModel={selectedModel} userApiKey={userApiKey} />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "ptNha" ? "flex" : "hidden"} flex-1 p-1 sm:p-3 flex-col items-center justify-start max-w-6xl mx-auto w-full bg-[#FDFBF7] text-slate-900 overflow-y-auto overflow-x-hidden pb-4`}
       >
-        <TabSuspense>
-          <PTNhaTab
-            date={baguaDate}
-            lunarInfo={baguaLunarInfo}
-            onRequireApiKey={() => setShowSettings(true)}
-            selectedModel={selectedModel}
-            userApiKey={userApiKey}
-          />
-        </TabSuspense>
+        {mountedTabs.has("ptNha") && (
+          <TabSuspense>
+            <PTNhaTab
+              date={{
+                year: Number(baguaDate.year) || new Date().getFullYear(),
+                month: Number(baguaDate.month) || new Date().getMonth() + 1,
+                day: Number(baguaDate.day) || new Date().getDate(),
+                hour: Number(baguaDate.hour) || 0,
+              }}
+              lunarInfo={baguaLunarInfo}
+              onRequireApiKey={() => setShowSettings(true)}
+              selectedModel={selectedModel}
+              userApiKey={userApiKey}
+            />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "thaiAt" ? "flex" : "hidden"} flex-1 px-1 py-1.5 sm:p-3 flex-col items-center justify-start max-w-full sm:max-w-6xl mx-auto w-full bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <ThaiAtTab
-            date={baguaDate}
-            lunarInfo={baguaLunarInfo}
-            onRequireApiKey={() => setShowSettings(true)}
-          />
-        </TabSuspense>
+        {mountedTabs.has("thaiAt") && (
+          <TabSuspense>
+            <ThaiAtTab
+              date={{
+                year: String(baguaDate.year),
+                month: String(baguaDate.month),
+                day: String(baguaDate.day),
+              }}
+              lunarInfo={baguaLunarInfo}
+              onRequireApiKey={() => setShowSettings(true)}
+            />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "thaiTo" ? "flex" : "hidden"} flex-1 p-2 sm:p-3 flex-col items-center justify-start max-w-7xl mx-auto w-full bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <ThaiToTab
-              date={baguaDate}
-              lunarInfo={baguaLunarInfo}
-              manualYear={undefined}
-              onChange={handleBaguaInputChange}
-              onAutoUpdateChange={setIsBaguaAutoUpdate}
-              isAutoUpdate={isBaguaAutoUpdate}
-              renderColoredCanChi={renderColoredCanChi}
-              onRequireApiKey={() => setShowSettings(true)}
-            />
-        </TabSuspense>
+        {mountedTabs.has("thaiTo") && (
+          <TabSuspense>
+            <ThaiToTab
+                date={baguaDate}
+                lunarInfo={baguaLunarInfo}
+                manualYear={undefined}
+                onChange={handleBaguaInputChange}
+                onAutoUpdateChange={setIsBaguaAutoUpdate}
+                isAutoUpdate={isBaguaAutoUpdate}
+                renderColoredCanChi={renderColoredCanChi}
+                onRequireApiKey={() => setShowSettings(true)}
+              />
+          </TabSuspense>
+        )}
       </main>
 
       <main
@@ -9857,41 +9892,51 @@ Yêu cầu: Viết CHỈ 2 CÂU. Câu 1: Ý nghĩa quẻ. Câu 2: Lời khuyên/
       <main
         className={`${activeTab === "thanSoHoc" ? "flex" : "hidden"} flex-1 p-2 sm:p-3 flex-col items-start justify-start max-w-6xl mx-auto w-full gap-3 bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <ThanSoHocTab t={t} />
-        </TabSuspense>
+        {mountedTabs.has("thanSoHoc") && (
+          <TabSuspense>
+            <ThanSoHocTab t={t} />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "chiTay" ? "flex" : "hidden"} flex-1 p-2 sm:p-3 flex-col items-start justify-start max-w-6xl mx-auto w-full gap-3 bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <ChiTayTab t={t} />
-        </TabSuspense>
+        {mountedTabs.has("chiTay") && (
+          <TabSuspense>
+            <ChiTayTab t={t} />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "nhanTuong" ? "flex" : "hidden"} flex-1 p-2 sm:p-3 flex-col items-start justify-start max-w-6xl mx-auto w-full gap-3 bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <NhanTuongTab t={t} />
-        </TabSuspense>
+        {mountedTabs.has("nhanTuong") && (
+          <TabSuspense>
+            <NhanTuongTab t={t} />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "tarot" ? "flex" : "hidden"} flex-1 p-2 sm:p-3 flex-col items-start justify-start max-w-6xl mx-auto w-full gap-3 bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <TarotTab />
-        </TabSuspense>
+        {mountedTabs.has("tarot") && (
+          <TabSuspense>
+            <TarotTab />
+          </TabSuspense>
+        )}
       </main>
 
       <main
         className={`${activeTab === "muoiHaiHao" ? "flex" : "hidden"} flex-1 p-2 sm:p-3 flex-col items-start justify-start max-w-6xl mx-auto w-full gap-3 bg-[#FDFBF7] text-slate-900 overflow-auto pb-4`}
       >
-        <TabSuspense>
-          <MuoiHaiHaoTab t={t} />
-        </TabSuspense>
+        {mountedTabs.has("muoiHaiHao") && (
+          <TabSuspense>
+            <MuoiHaiHaoTab t={t} />
+          </TabSuspense>
+        )}
       </main>
 
       {showJieQiModal && typeof date.year === "number" && (

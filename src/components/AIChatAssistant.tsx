@@ -254,10 +254,7 @@ export const AIChatAssistant: React.FC<AIChatAssistantProps> = ({ userProfile, o
                         {speakingId === m.id ? <Square className="w-3.5 h-3.5 fill-current" /> : <Volume2 className="w-3.5 h-3.5" />}
                       </button>
                     )}
-                    <CopyableMarkdown 
-                      content={m.text} 
-                      enableParagraphCopy={m.role === 'assistant'} 
-                    />
+                    <CopyableMarkdown content={m.text} />
                   </div>
                 </div>
               ))}

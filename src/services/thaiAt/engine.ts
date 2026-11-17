@@ -196,7 +196,7 @@ export class ThaiAtEngine {
   static findFirstStemBranchOnOrAfter(
     solsticeUtc: number,
     targets: string[],
-  ): { solar: Solar; utc: number; ganZhiVi: string } {
+  ): { solar: InstanceType<typeof Solar>; utc: number; ganZhiVi: string } {
     for (let offset = 0; offset < 60; offset++) {
       const dt = new Date(solsticeUtc + offset * DAY_MS);
       const s = Solar.fromYmd(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
@@ -227,7 +227,7 @@ export class ThaiAtEngine {
       this.findSolsticeSolar(solarYear - 1, 'dong_chi'),
       this.findSolsticeSolar(solarYear - 2, 'dong_chi'),
     ];
-    let bestGiapTy: { solar: Solar; utc: number; ganZhiVi: string } | null = null;
+    let bestGiapTy: { solar: InstanceType<typeof Solar>; utc: number; ganZhiVi: string } | null = null;
     for (const dc of dongChis) {
       const gt = this.findFirstStemBranchOnOrAfter(dc.utc, ['甲子']);
       if (gt.utc <= birthUtc) {

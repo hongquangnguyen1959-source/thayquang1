@@ -467,12 +467,12 @@ TUYỆT ĐỐI KHÔNG xuất bất kỳ câu cảnh báo, lưu ý kỹ thuật h
         title: `SO SÁNH 2 LÁ SỐ TỬ VI: ${comparison.person1.name} & ${comparison.person2.name}`,
         category: `Tử Vi Tương Hợp • ${purpose === 'marriage' ? 'Hôn Nhân' : purpose === 'business' ? 'Đối Tác' : 'Hòa Hợp'}`,
         subtitle: `Điểm hòa hợp: ${comparison.totalScore}/100 (${comparison.grade}) • Lập ngày ${new Date().toLocaleDateString('vi-VN')}`,
-        metadata: {
-          'Đương số 1': `${comparison.person1.name} (${comparison.person1.lunarYearName} - ${comparison.person1.menh})`,
-          'Đương số 2': `${comparison.person2.name} (${comparison.person2.lunarYearName} - ${comparison.person2.menh})`,
-          'Mục đích': purpose === 'marriage' ? 'Hôn nhân & Phu thê' : purpose === 'business' ? 'Hợp tác kinh doanh' : 'Bình hòa gia đạo',
-          'Đánh giá': `${comparison.grade} (${comparison.totalScore}%)`,
-        },
+        metadata: [
+          { label: 'Đương số 1', value: `${comparison.person1.name} (${comparison.person1.lunarYearName} - ${comparison.person1.menh})` },
+          { label: 'Đương số 2', value: `${comparison.person2.name} (${comparison.person2.lunarYearName} - ${comparison.person2.menh})` },
+          { label: 'Mục đích', value: purpose === 'marriage' ? 'Hôn nhân & Phu thê' : purpose === 'business' ? 'Hợp tác kinh doanh' : 'Bình hòa gia đạo' },
+          { label: 'Đánh giá', value: `${comparison.grade} (${comparison.totalScore}%)` },
+        ],
         contentMarkdown: aiAnalysis,
         fileName: `SoSanh_TuVi_${comparison.person1.name}_${comparison.person2.name}.pdf`.replace(/\s+/g, '_'),
       });

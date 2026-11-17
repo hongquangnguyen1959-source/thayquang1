@@ -80,7 +80,7 @@ const HeadingBlock: React.FC<{ level: 1 | 2 | 3 | 4; children?: React.ReactNode 
     }
   };
 
-  const Tag = `h${level}` as keyof JSX.IntrinsicElements;
+  const Tag = `h${level}` as React.ElementType;
 
   return (
     <div className="relative group/heading mt-3 mb-1.5 flex items-center justify-between">

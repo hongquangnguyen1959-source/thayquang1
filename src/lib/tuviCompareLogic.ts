@@ -364,7 +364,7 @@ export function compareTwoCharts(
     status: elementStatus,
     title: `${napAmInfo1.napAm} (${hanh1}) vs ${napAmInfo2.napAm} (${hanh2})`,
     detail: elementDetail,
-    highlight: elementStatus === 'good' ? 'Tương Sinh Cát Lợi' : elementStatus === 'neutral' ? 'Tỷ Hòa Đồng Khí' : 'Tương Khắc Cần Điều Hòa',
+    highlight: elementStatus === 'good' ? 'Tương Sinh Cát Lợi' : 'Tương Khắc Cần Điều Hòa',
   });
 
   // 2. So sánh Thiên Can (Tối đa 20 điểm)

@@ -189,7 +189,8 @@ export async function createPaymentOrder(
   // Generate random unique order code, e.g. THUE7842
   const randNum = Math.floor(1000 + Math.random() * 9000);
   const orderId = `THUE${randNum}`;
-  const transferContent = `${orderId} ${user.email.split('@')[0]}`.toUpperCase().substring(0, 25);
+  const userHandle = user.email ? user.email.split('@')[0] : user.displayName || user.uid.slice(0, 6);
+  const transferContent = `${orderId} ${userHandle}`.toUpperCase().substring(0, 25);
 
   const amount = planOptions?.amount ?? (bankConfig.pricePerMonth || 300000);
   const durationDays = planOptions?.durationDays ?? 30;

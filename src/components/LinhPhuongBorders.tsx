@@ -26,7 +26,7 @@ export const BORDER_PRESETS: BorderPreset[] = [
     name: "Chu Sa Cổ Điển",
     subtitle: "Nguyên bản đỏ thẫm vân mây",
     frameImageUrl: null,
-    previewImageUrl: "/assets/linh-phuong-base-v5.png",
+    previewImageUrl: "/assets/frames/thumb-classic.jpg",
     railPattern: "none",
     accentGold: "#fde047",
   },
@@ -35,7 +35,7 @@ export const BORDER_PRESETS: BorderPreset[] = [
     name: "Huyền Vũ Hắc Kim",
     subtitle: "Đen tuyền khảm vàng Hồi Văn",
     frameImageUrl: "/assets/frames/obsidian-gold.png?v=5",
-    previewImageUrl: "/assets/frames/obsidian-gold.png?v=5",
+    previewImageUrl: "/assets/frames/thumb-obsidian-gold.jpg",
     railPattern: "hoivan",
     accentGold: "#fde047",
   },
@@ -44,7 +44,7 @@ export const BORDER_PRESETS: BorderPreset[] = [
     name: "Thanh Long Bích Ngọc",
     subtitle: "Ngọc bích cung đình vân vàng",
     frameImageUrl: "/assets/frames/jade-emerald.png?v=5",
-    previewImageUrl: "/assets/frames/jade-emerald.png?v=5",
+    previewImageUrl: "/assets/frames/thumb-jade-emerald.jpg",
     railPattern: "none",
     accentGold: "#fef08a",
   },
@@ -53,7 +53,7 @@ export const BORDER_PRESETS: BorderPreset[] = [
     name: "Thanh Hoa Lưu Ly",
     subtitle: "Lam ngọc hoàng triều nạm châu",
     frameImageUrl: "/assets/frames/sapphire-royal.png?v=5",
-    previewImageUrl: "/assets/frames/sapphire-royal.png?v=5",
+    previewImageUrl: "/assets/frames/thumb-sapphire-royal.jpg",
     railPattern: "beaded",
     accentGold: "#fef08a",
   },
@@ -62,7 +62,7 @@ export const BORDER_PRESETS: BorderPreset[] = [
     name: "Hoàng Kim Long Bào",
     subtitle: "Vàng hổ phách chạm Hồi Văn",
     frameImageUrl: "/assets/frames/imperial-gold.png?v=5",
-    previewImageUrl: "/assets/frames/imperial-gold.png?v=5",
+    previewImageUrl: "/assets/frames/thumb-imperial-gold.jpg",
     railPattern: "hoivan",
     accentGold: "#fef9c3",
   },
@@ -71,7 +71,7 @@ export const BORDER_PRESETS: BorderPreset[] = [
     name: "Tử Vi Cung Đình",
     subtitle: "Tím quý tộc hoa văn gấm",
     frameImageUrl: "/assets/frames/royal-plum.png?v=5",
-    previewImageUrl: "/assets/frames/royal-plum.png?v=5",
+    previewImageUrl: "/assets/frames/thumb-royal-plum.jpg",
     railPattern: "diamond",
     accentGold: "#fef08a",
   },
@@ -80,7 +80,7 @@ export const BORDER_PRESETS: BorderPreset[] = [
     name: "Chu Tước Đỏ Son",
     subtitle: "Son đỏ lễ hội vân mây vàng",
     frameImageUrl: "/assets/frames/vermilion-bright.png?v=5",
-    previewImageUrl: "/assets/frames/vermilion-bright.png?v=5",
+    previewImageUrl: "/assets/frames/thumb-vermilion-bright.jpg",
     railPattern: "none",
     accentGold: "#fef08a",
   },
@@ -89,7 +89,7 @@ export const BORDER_PRESETS: BorderPreset[] = [
     name: "Thanh Đồng Cổ Tự",
     subtitle: "Đồng cổ chạm khắc truyền thống",
     frameImageUrl: "/assets/frames/bronze-antique.png?v=5",
-    previewImageUrl: "/assets/frames/bronze-antique.png?v=5",
+    previewImageUrl: "/assets/frames/thumb-bronze-antique.jpg",
     railPattern: "diamond",
     accentGold: "#fcd34d",
   },
@@ -184,19 +184,14 @@ export const CustomSvgBorderOverlay: React.FC<{ preset: BorderPreset }> = ({ pre
   );
 };
 
-/** Live cropped top-left corner thumbnail directly showing the sculpted cloud & material of each preset */
+/** Lightweight cropped top-left corner thumbnail showing sculpted cloud & material of each preset */
 export const BorderPresetThumbnail: React.FC<{ preset: BorderPreset }> = ({ preset }) => (
   <div className="w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-amber-300/80 shadow-sm bg-[#fde047]">
-    <svg viewBox="0 0 380 300" className="w-full h-full block">
-      <rect x={0} y={0} width={380} height={300} fill="#fde047" />
-      <image
-        href={preset.previewImageUrl}
-        x={0}
-        y={0}
-        width={1632}
-        height={2184}
-        preserveAspectRatio="none"
-      />
-    </svg>
+    <img
+      src={preset.previewImageUrl}
+      alt={preset.name}
+      className="w-full h-full object-cover"
+      loading="lazy"
+    />
   </div>
 );

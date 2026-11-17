@@ -683,7 +683,7 @@ ${info}`;
   };
 
   const data = useMemo(() => {
-    let solar: Solar;
+    let solar: InstanceType<typeof Solar>;
     try {
       const parts = dateStr.split('-').map(Number);
       if (parts.length === 3 && parts[0] > 0 && parts[1] >= 1 && parts[1] <= 12 && parts[2] >= 1 && parts[2] <= 31) {
