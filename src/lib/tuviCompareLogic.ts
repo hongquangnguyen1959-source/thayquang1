@@ -405,37 +405,54 @@ export function compareTwoCharts(
   let branchStatus: 'good' | 'neutral' | 'bad' = 'neutral';
   let branchDetail = '';
 
-  const isTamHop = TAM_HOP_GROUPS.some(group => group.includes(chi1) && group.includes(chi2));
-  const isLucHop = LUC_HOP_PAIRS.some(([a, b]) => (a === chi1 && b === chi2) || (a === chi2 && b === chi1));
-  const isLucXung = LUC_XUNG_PAIRS.some(([a, b]) => (a === chi1 && b === chi2) || (a === chi2 && b === chi1));
-  const isLucHai = LUC_HAI_PAIRS.some(([a, b]) => (a === chi1 && b === chi2) || (a === chi2 && b === chi1));
+  const normalizeChi = (c: string) => (c === 'Tí' ? 'Tý' : c === 'Tị' ? 'Tỵ' : c);
+  const normChi1 = normalizeChi(chi1);
+  const normChi2 = normalizeChi(chi2);
+  const TU_HINH_CHI = ['Thìn', 'Ngọ', 'Dậu', 'Hợi'];
+
+  const isSameChi = normChi1 === normChi2;
+  const isTuHinh = isSameChi && TU_HINH_CHI.includes(normChi1);
+  const isTamHop = !isSameChi && TAM_HOP_GROUPS.some(group => group.includes(normChi1) && group.includes(normChi2));
+  const isLucHop = !isSameChi && LUC_HOP_PAIRS.some(([a, b]) => (a === normChi1 && b === normChi2) || (a === normChi2 && b === normChi1));
+  const isLucXung = !isSameChi && LUC_XUNG_PAIRS.some(([a, b]) => (a === normChi1 && b === normChi2) || (a === normChi2 && b === normChi1));
+  const isLucHai = !isSameChi && LUC_HAI_PAIRS.some(([a, b]) => (a === normChi1 && b === normChi2) || (a === normChi2 && b === normChi1));
 
   if (isTamHop) {
     branchScore = 20;
     branchStatus = 'good';
-    branchDetail = `Địa Chi ${chi1} và ${chi2} nằm trong vòng TAM HỢP cục. Vận hành hài hòa, cùng chung chí hướng và lối sống hòa quyện.`;
-    strengths.push(`Địa Chi Tam Hợp (${chi1} - ${chi2}): Gắn kết keo sơn, nền tảng sinh hoạt và lối ứng xử rất ăn ý.`);
+    branchDetail = `Địa Chi ${normChi1} và ${normChi2} nằm trong vòng TAM HỢP cục. Vận hành hài hòa, cùng chung chí hướng và lối sống hòa quyện.`;
+    strengths.push(`Địa Chi Tam Hợp (${normChi1} - ${normChi2}): Gắn kết keo sơn, nền tảng sinh hoạt và lối ứng xử rất ăn ý.`);
   } else if (isLucHop) {
     branchScore = 20;
     branchStatus = 'good';
-    branchDetail = `Địa Chi ${chi1} và ${chi2} đạt LỤC HỢP (Nhị hợp quý nhân). Gặp nhau như duyên định, hỗ trợ tài lộc và tình cảm bền chặt.`;
-    strengths.push(`Địa Chi Lục Hợp (${chi1} - ${chi2}): Quý nhân tương trợ, gặp hung hóa cát.`);
+    branchDetail = `Địa Chi ${normChi1} và ${normChi2} đạt LỤC HỢP (Nhị hợp quý nhân). Gặp nhau như duyên định, hỗ trợ tài lộc và tình cảm bền chặt.`;
+    strengths.push(`Địa Chi Lục Hợp (${normChi1} - ${normChi2}): Quý nhân tương trợ, gặp hung hóa cát.`);
   } else if (isLucXung) {
     branchScore = 5;
     branchStatus = 'bad';
-    branchDetail = `Địa Chi ${chi1} và ${chi2} phạm LỤC XUNG (đối xung trực tiếp). Thói quen sinh hoạt và tính cách có nhiều nét trái ngược.`;
-    challenges.push(`Địa Chi Lục Xung (${chi1} - ${chi2}): Khác biệt rõ rệt về thói quen, cách hành xử thường ngày, dễ va chạm chuyện nhỏ.`);
+    branchDetail = `Địa Chi ${normChi1} và ${normChi2} phạm LỤC XUNG (đối xung trực tiếp). Thói quen sinh hoạt và tính cách có nhiều nét trái ngược.`;
+    challenges.push(`Địa Chi Lục Xung (${normChi1} - ${normChi2}): Khác biệt rõ rệt về thói quen, cách hành xử thường ngày, dễ va chạm chuyện nhỏ.`);
     advices.push(`Hóa giải Lục Xung: Học cách 'đồng sàng dị mộng' tích cực - tôn trọng sự khác biệt cá nhân thay vì ép đối phương giống mình.`);
   } else if (isLucHai) {
     branchScore = 7;
     branchStatus = 'bad';
-    branchDetail = `Địa Chi ${chi1} và ${chi2} phạm LỤC HẠI. Dễ để bụng chuyện nhỏ nhặt hoặc nảy sinh nghi kỵ ngầm.`;
-    challenges.push(`Địa Chi Lục Hại (${chi1} - ${chi2}): Cần cởi mở tâm sự thường xuyên để tránh tích tụ bất mãn ngầm.`);
+    branchDetail = `Địa Chi ${normChi1} và ${normChi2} phạm LỤC HẠI. Dễ để bụng chuyện nhỏ nhặt hoặc nảy sinh nghi kỵ ngầm.`;
+    challenges.push(`Địa Chi Lục Hại (${normChi1} - ${normChi2}): Cần cởi mở tâm sự thường xuyên để tránh tích tụ bất mãn ngầm.`);
     advices.push(`Lời khuyên Lục Hại: Luôn thẳng thắn, không giữ uẩn khúc trong lòng, định kỳ chia sẻ tâm tư.`);
+  } else if (isTuHinh) {
+    branchScore = 8;
+    branchStatus = 'bad';
+    branchDetail = `Địa Chi đồng ${normChi1} phạm TỰ HÌNH (${normChi1} gặp ${normChi2}). Cả hai có cái tôi tương đồng nên khi gặp áp lực dễ cùng căng thẳng, tự gây áp lực cho nhau.`;
+    challenges.push(`Địa Chi Tự Hình (${normChi1} - ${normChi2}): Cần tránh cố chấp và học cách nhường nhịn khi tranh luận.`);
+    advices.push(`Lời khuyên Tự Hình: Phân công vai trò rõ ràng và giữ bình tĩnh trước khi đưa ra quyết định chung.`);
+  } else if (isSameChi) {
+    branchScore = 15;
+    branchStatus = 'good';
+    branchDetail = `Đồng Địa Chi ${normChi1} (Bình Hòa đồng khí). Hai người dễ thấu hiểu tâm lý, nhịp sống và sở thích tương đồng.`;
   } else {
     branchScore = 13;
     branchStatus = 'neutral';
-    branchDetail = `Địa Chi ${chi1} và ${chi2} không phạm xung hại, bình an tiến bước.`;
+    branchDetail = `Địa Chi ${normChi1} và ${normChi2} không phạm xung hại, bình an tiến bước.`;
   }
 
   criteria.push({
@@ -444,9 +461,9 @@ export function compareTwoCharts(
     score: branchScore,
     maxScore: 20,
     status: branchStatus,
-    title: `${chi1} vs ${chi2}`,
+    title: `${normChi1} vs ${normChi2}`,
     detail: branchDetail,
-    highlight: isTamHop ? 'Tam Hợp Cát Lợi' : isLucHop ? 'Lục Hợp Quý Nhân' : isLucXung ? 'Lục Xung Trực Diện' : isLucHai ? 'Lục Hại Cần Lưu Tâm' : 'Tự Nhiên Hòa Hợp',
+    highlight: isTamHop ? 'Tam Hợp Cát Lợi' : isLucHop ? 'Lục Hợp Quý Nhân' : isLucXung ? 'Lục Xung Trực Diện' : isLucHai ? 'Lục Hại Cần Lưu Tâm' : isTuHinh ? 'Tự Hình Cần Tiết Chế' : isSameChi ? 'Đồng Chi Bình Hòa' : 'Tự Nhiên Hòa Hợp',
   });
 
   // 4. So sánh Cung Phi Bát Trạch (Tối đa 15 điểm)

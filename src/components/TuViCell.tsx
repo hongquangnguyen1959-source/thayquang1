@@ -95,11 +95,11 @@ export const TuViCell: React.FC<TuViCellProps> = ({
 
   const getStarColor = (star: string) => {
     // Hỏa: Đỏ
-    if (['Thái Dương', 'Liêm Trinh', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Thiên Khôi', 'Thiên Việt', 'Hoa Cái', 'Thiên Mã', 'Thiên Hình', 'Hồng Loan', 'Cô Thần', 'Quả Tú', 'Kiếp Sát', 'Quan Phù', 'Tử Phù', 'Bệnh Phù', 'Điếu Khách', 'Phục Binh'].includes(star)) return 'text-red-600';
+    if (['Thái Dương', 'Liêm Trinh', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Thiên Khôi', 'Thiên Việt', 'Hoa Cái', 'Thiên Mã', 'Thiên Hình', 'Hồng Loan', 'Cô Thần', 'Quả Tú', 'Kiếp Sát', 'Quan Phù', 'Tử Phù', 'Bệnh Phù', 'Điếu Khách', 'Phục Binh', 'Thiên Giải', 'Thiên Đức', 'Nguyệt Đức'].includes(star)) return 'text-red-600';
     // Thủy: Đen
-    if (['Thiên Đồng', 'Thái Âm', 'Cự Môn', 'Thiên Tướng', 'Phá Quân', 'Hóa Kỵ', 'Văn Khúc', 'Thiên Diêu', 'Thiên Hỷ', 'Thiên Y', 'Lưu Hà', 'Phá Toái', 'Thiên Khốc', 'Thiên Hư', 'Đại Hao', 'Tiểu Hao', 'Thiên Không', 'Thiên Sứ', 'Thanh Long'].includes(star)) return 'text-slate-900';
+    if (['Thiên Đồng', 'Thái Âm', 'Cự Môn', 'Thiên Tướng', 'Phá Quân', 'Hóa Kỵ', 'Văn Khúc', 'Thiên Riêu', 'Thiên Diêu', 'Thiên Hỷ', 'Thiên Y', 'Lưu Hà', 'Phá Toái', 'Thiên Khốc', 'Thiên Hư', 'Đại Hao', 'Tiểu Hao', 'Thiên Không', 'Thiên Sứ', 'Thanh Long'].includes(star)) return 'text-slate-900';
     // Thổ: Vàng (Amber)
-    if (['Tử Vi', 'Thiên Phủ', 'Lộc Tồn', 'Hóa Lộc', 'Tả Phụ', 'Hữu Bật', 'Thiên Quan', 'Thiên Phúc', 'Đường Phù', 'Quốc Ấn', 'Thai Phụ', 'Phong Cáo', 'Tam Thai', 'Bát Tọa', 'Ân Quang', 'Thiên Quý', 'Thiên Tài', 'Thiên Thọ', 'Thiên Thương'].includes(star)) return 'text-amber-600';
+    if (['Tử Vi', 'Thiên Phủ', 'Lộc Tồn', 'Hóa Lộc', 'Tả Phụ', 'Hữu Bật', 'Thiên Quan', 'Thiên Phúc', 'Đường Phù', 'Quốc Ấn', 'Thai Phụ', 'Phong Cáo', 'Tam Thai', 'Bát Tọa', 'Ân Quang', 'Thiên Quý', 'Thiên Tài', 'Thiên Thọ', 'Thiên Thương', 'Địa Giải'].includes(star)) return 'text-amber-600';
     // Kim: Xám (Slate)
     if (['Vũ Khúc', 'Thất Sát', 'Kình Dương', 'Đà La', 'Văn Xương', 'Bạch Hổ', 'Tướng Quân', 'Phượng Các', 'Giải Thần', 'Đẩu Quân', 'Lực Sĩ'].includes(star)) return 'text-slate-500';
     // Mộc: Xanh lá (Green)
@@ -108,7 +108,7 @@ export const TuViCell: React.FC<TuViCellProps> = ({
     return 'text-slate-700';
   };
 
-  const goodStarsFull = ['Lộc Tồn', 'Thiên Khôi', 'Thiên Việt', 'Tả Phụ', 'Hữu Bật', 'Văn Xương', 'Văn Khúc', 'Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Ân Quang', 'Thiên Quý', 'Long Trì', 'Phượng Các', 'Thiên Quan', 'Thiên Phúc', 'Đường Phù', 'Quốc Ấn', 'Thai Phụ', 'Phong Cáo', 'Tam Thai', 'Bát Tọa', 'Hồng Loan', 'Thiên Hỷ', 'Đào Hoa', 'Hoa Cái', 'Thiên Mã', 'Giải Thần', 'Thanh Long', 'Thiếu Dương', 'Thiếu Âm', 'Long Đức', 'Phúc Đức', 'Hỷ Thần', 'Thiên Trù', 'Thiên Tài', 'Thiên Thọ', 'Bác Sĩ', 'Tấu Thư'];
+  const goodStarsFull = ['Lộc Tồn', 'Thiên Khôi', 'Thiên Việt', 'Tả Phụ', 'Hữu Bật', 'Văn Xương', 'Văn Khúc', 'Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Ân Quang', 'Thiên Quý', 'Long Trì', 'Phượng Các', 'Thiên Quan', 'Thiên Phúc', 'Đường Phù', 'Quốc Ấn', 'Thai Phụ', 'Phong Cáo', 'Tam Thai', 'Bát Tọa', 'Hồng Loan', 'Thiên Hỷ', 'Đào Hoa', 'Hoa Cái', 'Thiên Mã', 'Giải Thần', 'Thiên Giải', 'Địa Giải', 'Thiên Đức', 'Nguyệt Đức', 'Thanh Long', 'Thiếu Dương', 'Thiếu Âm', 'Long Đức', 'Phúc Đức', 'Hỷ Thần', 'Thiên Trù', 'Thiên Tài', 'Thiên Thọ', 'Bác Sĩ', 'Tấu Thư'];
   
   const goodPhuTinh = visiblePhuTinh.filter(s => goodStarsFull.includes(s));
   const badPhuTinh = visiblePhuTinh.filter(s => !goodStarsFull.includes(s));

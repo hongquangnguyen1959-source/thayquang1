@@ -1758,7 +1758,12 @@ export class ThaiAtEngine {
     const monthBranch = BRANCHES_12[(lunarMonth + 1) % 12]; // Tháng 1=Dần, Tháng 2=Mão, ..., Tháng 12=Sửu
     const monthPillar = this.buildPillarInfo('Tháng', `${monthStem} ${monthBranch}`);
     const dayPillar = this.buildPillarInfo('Ngày', lunar.getDayInGanZhi());
-    const hourPillar = this.buildPillarInfo('Giờ', lunar.getTimeInGanZhi());
+    const dayCanIdx = Math.max(0, STEMS_10.indexOf(dayPillar.can));
+    const firstHourStemIdx = ((dayCanIdx % 5) * 2) % 10; // Ngũ Thử Độn: Giáp Kỷ khởi Giáp Tý(0), Ất Canh khởi Bính Tý(2)...
+    const hourBranch = translateChi(lunar.getTimeZhi());
+    const hourBranchIdx = Math.max(0, BRANCHES_12.indexOf(hourBranch));
+    const hourStem = STEMS_10[(firstHourStemIdx + hourBranchIdx) % 10];
+    const hourPillar = this.buildPillarInfo('Giờ', `${hourStem} ${hourBranch}`);
     const fourPillars = [yearPillar, monthPillar, dayPillar, hourPillar];
 
     const canchi = `${yearPillar.ganZhi} / ${monthPillar.ganZhi} / ${dayPillar.ganZhi} / ${hourPillar.ganZhi}`;

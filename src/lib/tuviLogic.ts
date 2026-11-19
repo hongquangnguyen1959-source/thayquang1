@@ -169,6 +169,7 @@ export function calculateTuVi(
   const birthSolarDay = solar.getDay();
 
   const birthLunarYear = lunar.getYear();
+  const actualIsLeapMonth = isLeapMonth || lunar.getMonth() < 0;
   const lunarMonth = Math.abs(lunar.getMonth());
   const lunarDay = lunar.getDay();
   
@@ -201,9 +202,9 @@ export function calculateTuVi(
   const menhPos = mod12(monthPos - hourIndex);
   const thanPos = mod12(monthPos + hourIndex);
 
-  // Cục: Tính theo Can Chi của CUNG MỆNH
+  // Cục: Tính theo Can Chi của CUNG MỆNH (Ngũ Hổ Độn khởi Dần = 2; Tý cùng Can Dần, Sửu cùng Can Mão)
   const canOfDan = [2, 4, 6, 8, 0, 2, 4, 6, 8, 0][yearCan];
-  const menhCan = (canOfDan + menhPos - 2 + 10) % 10;
+  const menhCan = (canOfDan + mod12(menhPos - 2)) % 10;
   const menhCanChiName = `${STEMS[menhCan]} ${ZODIACS[menhPos]}`;
   
   const menhNapAmData = LUC_THAP_HOA_GIAP[menhCanChiName] || { napAm: 'Hải Trung Kim', hanh: 'Kim', cuc: { val: 4, name: 'Kim Tứ Cục' } };
@@ -263,9 +264,9 @@ export function calculateTuVi(
     cells[pos].daiHan = cuc.val + i * 10;
   }
 
-  // Can Chi cho từng cung (Tháng Dần là index 2 luôn luôn bắt đầu trước)
+  // Can Chi cho từng cung (Ngũ Hổ Độn khởi cung Dần = index 2; cung Tý cùng Can Dần, cung Sửu cùng Can Mão)
   for (let i = 0; i < 12; i++) {
-    const cungCanIndex = (canOfDan + i - 2 + 10) % 10;
+    const cungCanIndex = (canOfDan + mod12(i - 2)) % 10;
     cells[i].canChi = `${STEMS[cungCanIndex]} ${ZODIACS[i]}`;
   }
 
@@ -382,10 +383,14 @@ export function calculateTuVi(
   addStar(mod12(1 + lunarMonth - 1), 'Thiên Y', 'phuTinh');
   addStar(mod12(9 + lunarMonth - 1), 'Thiên Hình', 'phuTinh');
 
-  // Long Trì, Phượng Các, Giải Thần
+  // Long Trì, Phượng Các, Giải Thần, Thiên Giải, Địa Giải, Thiên Đức, Nguyệt Đức
   addStar(mod12(4 + yearChi), 'Long Trì', 'phuTinh');
   addStar(mod12(10 - yearChi), 'Phượng Các', 'phuTinh');
   addStar(mod12(10 - yearChi), 'Giải Thần', 'phuTinh');
+  addStar(mod12(8 + lunarMonth - 1), 'Thiên Giải', 'phuTinh'); // Tháng 1 khởi Thân(8) thuận
+  addStar(mod12(7 + lunarMonth - 1), 'Địa Giải', 'phuTinh');   // Tháng 1 khởi Mùi(7) thuận
+  addStar(mod12(9 + yearChi), 'Thiên Đức', 'phuTinh');          // Năm Tý khởi Dậu(9) thuận
+  addStar(mod12(5 + yearChi), 'Nguyệt Đức', 'phuTinh');         // Năm Tý khởi Tỵ(5) thuận
 
   // Thai Phụ, Phong Cáo
   const vanKhucPos = mod12(4 + hourIndex);
@@ -643,12 +648,12 @@ export function calculateTuVi(
     solarDay: birthSolarDay,
     solarMonth: birthSolarMonth,
     solarYear: birthSolarYear,
-    lunarDate: `${lunarDay.toString().padStart(2, '0')}/${lunarMonth.toString().padStart(2, '0')}/${birthLunarYear}`,
-    lunarInfo: `${lunarDay}/${lunarMonth}/${birthLunarYear} (Âm Lịch)`,
+    lunarDate: `${lunarDay.toString().padStart(2, '0')}/${lunarMonth.toString().padStart(2, '0')}${actualIsLeapMonth ? ' (Nhuận)' : ''}/${birthLunarYear}`,
+    lunarInfo: `${lunarDay}/${lunarMonth}${actualIsLeapMonth ? ' nhuận' : ''}/${birthLunarYear} (Âm Lịch)`,
     lunarDay,
     lunarMonth,
     lunarYear: birthLunarYear,
-    isLeapMonth,
+    isLeapMonth: actualIsLeapMonth,
     hourNum: hour,
     hourIndex,
     gioSinh: birthHourStr,
@@ -670,7 +675,7 @@ export function calculateTuVi(
     cungMenh: `Cung ${ZODIACS[menhPos]} (${menhCanChiName})`,
     cungThan: `Cung ${ZODIACS[thanPos]} (${thanCuStr})`,
     thanCuStr,
-    chuMenh: getChuMenh(yearChi),
+    chuMenh: getChuMenh(menhPos),
     chuThan: getChuThan(yearChi),
     viewingYear,
     viewingYearName: `${STEMS[viewingYearCan]} ${ZODIACS[viewingYearChi]}`,
@@ -695,29 +700,29 @@ function getChuThan(chi: number) {
 }
 
 export const STAR_BRIGHTNESS: Record<string, string[]> = {
-  // Ordered by index 0 (Tí) to 11 (Hợi)
-  "Tử Vi": ["B", "M", "M", "B", "M", "V", "M", "M", "M", "B", "M", "V"],
-  "Thiên Cơ": ["M", "H", "Đ", "M", "Đ", "H", "M", "H", "Đ", "M", "Đ", "H"],
-  "Thái Dương": ["H", "H", "V", "M", "V", "M", "M", "Đ", "Đ", "H", "H", "H"],
-  "Vũ Khúc": ["V", "M", "V", "H", "M", "Đ", "V", "M", "V", "H", "M", "Đ"],
-  "Thiên Đồng": ["V", "H", "Đ", "M", "H", "H", "H", "H", "Đ", "H", "H", "M"],
-  "Liêm Trinh": ["V", "M", "V", "H", "M", "H", "M", "M", "V", "H", "M", "H"],
-  "Thiên Phủ": ["M", "M", "M", "B", "M", "M", "M", "M", "M", "B", "M", "B"],
+  // Ordered by index 0 (Tí) to 11 (Hợi) — chuẩn Tử Vi Đẩu Số Tân Biên (Vân Đằng Thái Thứ Lang)
+  "Tử Vi": ["B", "M", "M", "B", "V", "V", "M", "M", "M", "B", "V", "V"],
+  "Thiên Cơ": ["M", "H", "Đ", "V", "V", "B", "M", "H", "Đ", "V", "V", "B"],
+  "Thái Dương": ["H", "H", "V", "M", "V", "V", "M", "Đ", "Đ", "H", "H", "H"],
+  "Vũ Khúc": ["V", "M", "V", "Đ", "M", "B", "V", "M", "V", "Đ", "M", "B"],
+  "Thiên Đồng": ["V", "H", "M", "Đ", "H", "M", "H", "H", "M", "H", "H", "M"],
+  "Liêm Trinh": ["V", "Đ", "M", "H", "V", "H", "V", "Đ", "M", "H", "V", "H"],
+  "Thiên Phủ": ["M", "M", "M", "B", "M", "Đ", "V", "M", "Đ", "B", "M", "Đ"],
   "Thái Âm": ["M", "M", "H", "H", "H", "H", "H", "H", "Đ", "V", "M", "M"],
   "Tham Lang": ["H", "M", "Đ", "H", "M", "H", "H", "M", "Đ", "H", "M", "H"],
-  "Cự Môn": ["V", "H", "V", "M", "H", "H", "V", "H", "M", "M", "H", "M"],
-  "Thiên Tướng": ["V", "M", "M", "H", "M", "Đ", "V", "M", "M", "H", "M", "Đ"],
-  "Thiên Lương": ["M", "M", "M", "M", "V", "H", "M", "M", "H", "Đ", "V", "H"],
-  "Thất Sát": ["M", "M", "M", "H", "M", "H", "M", "M", "M", "H", "M", "H"],
-  "Phá Quân": ["M", "M", "H", "H", "M", "H", "M", "M", "H", "H", "M", "H"],
+  "Cự Môn": ["V", "H", "M", "M", "H", "H", "V", "H", "Đ", "Đ", "H", "V"],
+  "Thiên Tướng": ["V", "Đ", "M", "H", "V", "Đ", "V", "Đ", "M", "H", "V", "Đ"],
+  "Thiên Lương": ["M", "Đ", "M", "V", "V", "H", "M", "Đ", "M", "H", "V", "H"],
+  "Thất Sát": ["M", "Đ", "M", "H", "H", "V", "M", "Đ", "M", "H", "H", "V"],
+  "Phá Quân": ["M", "V", "H", "H", "Đ", "H", "M", "V", "H", "H", "Đ", "H"],
 
   // Tứ cát/bại tinh, Lục sát tinh quan trọng có đắc hãm
-  "Kình Dương": ["H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H"], 
-  "Đà La": ["H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H"], 
-  "Địa Không": ["H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ"], 
-  "Địa Kiếp": ["H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ"], 
-  "Hỏa Tinh": ["H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ"], 
-  "Linh Tinh": ["H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ"], 
+  "Kình Dương": ["H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H"],
+  "Đà La": ["H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H"],
+  "Địa Không": ["H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ"],
+  "Địa Kiếp": ["H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ", "H", "H", "Đ"],
+  "Hỏa Tinh": ["H", "H", "Đ", "Đ", "Đ", "Đ", "Đ", "H", "H", "H", "H", "H"],
+  "Linh Tinh": ["H", "H", "Đ", "Đ", "Đ", "Đ", "Đ", "H", "H", "H", "H", "H"],
   "Văn Xương": ["H", "M", "H", "H", "Đ", "V", "H", "M", "H", "H", "Đ", "V"],
   "Văn Khúc": ["H", "M", "H", "H", "Đ", "V", "H", "M", "H", "H", "Đ", "V"]
 };
