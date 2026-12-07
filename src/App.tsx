@@ -72,66 +72,20 @@ import { ProcessedImage } from "./utils/imageUtils";
 import { setupSpeechSynthesis, cancelSpeech, speakText as speakTextHelper } from "./lib/speech";
 import { PWAInstallButton } from "./components/PWAInstallButton";
 
-function lazyWithRetry<T extends React.ComponentType<any>>(
-  importFunc: () => Promise<{ default: T } | { [key: string]: any }>
-): React.LazyExoticComponent<T> {
-  return React.lazy(async () => {
-    const maxRetries = 2;
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
-      try {
-        const module = await importFunc();
-        if ("default" in module && module.default) {
-          return { default: module.default as T };
-        }
-        const keys = Object.keys(module);
-        for (const key of keys) {
-          if (typeof (module as any)[key] === "function") {
-            return { default: (module as any)[key] as T };
-          }
-        }
-        return module as { default: T };
-      } catch (error) {
-        if (attempt < maxRetries) {
-          await new Promise((res) => setTimeout(res, (attempt + 1) * 600));
-          continue;
-        }
-        console.error("Dynamic import failed after retries:", error);
-        const errorMsg = (error && ((error as any).message || String(error))) || "";
-        const isChunkError =
-          errorMsg.includes("Failed to fetch") ||
-          errorMsg.includes("dynamically imported module") ||
-          errorMsg.includes("loading chunk") ||
-          errorMsg.includes("Importing a sell-out module");
-
-        if (isChunkError && typeof window !== "undefined") {
-          const reloadKey = "ais_last_chunk_reload";
-          const lastReload = parseInt(sessionStorage.getItem(reloadKey) || "0", 10);
-          if (Date.now() - lastReload > 15000) {
-            sessionStorage.setItem(reloadKey, String(Date.now()));
-            window.location.reload();
-          }
-        }
-        throw error;
-      }
-    }
-    throw new Error("Failed to load module");
-  });
-}
-
-const TuViTab = lazyWithRetry(() => import("./components/TuViTab"));
-const TuViHoiTab = lazyWithRetry(() => import("./components/Tabs/TuViHoiTab"));
-const XemNgayTab = lazyWithRetry(() => import("./components/XemNgayTab"));
-const ThaiToTab = lazyWithRetry(() => import("./components/ThaiToTab"));
-const KyMonTab = lazyWithRetry(() => import("./components/KyMonTab"));
-const PTDonGiapTab = lazyWithRetry(() => import("./components/PTDonGiapTab"));
-const ThaiAtTab = lazyWithRetry(() => import("./components/ThaiAtTab"));
-const ThanSoHocTab = lazyWithRetry(() => import("./components/Tabs/ThanSoHocTab"));
-const ChiTayTab = lazyWithRetry(() => import("./components/Tabs/ChiTayTab"));
-const NhanTuongTab = lazyWithRetry(() => import("./components/Tabs/NhanTuongTab"));
-const HuyenKhongTab = lazyWithRetry(() => import("./components/Tabs/HuyenKhongTab"));
-const PTNhaTab = lazyWithRetry(() => import("./components/Tabs/PTNhaTab"));
-const TarotTab = lazyWithRetry(() => import("./components/Tabs/TarotTab"));
-const MuoiHaiHaoTab = lazyWithRetry(() => import("./components/Tabs/MuoiHaiHaoTab"));
+import TuViTab from "./components/TuViTab";
+import TuViHoiTab from "./components/Tabs/TuViHoiTab";
+import XemNgayTab from "./components/XemNgayTab";
+import ThaiToTab from "./components/ThaiToTab";
+import KyMonTab from "./components/KyMonTab";
+import PTDonGiapTab from "./components/PTDonGiapTab";
+import ThaiAtTab from "./components/ThaiAtTab";
+import ThanSoHocTab from "./components/Tabs/ThanSoHocTab";
+import ChiTayTab from "./components/Tabs/ChiTayTab";
+import NhanTuongTab from "./components/Tabs/NhanTuongTab";
+import HuyenKhongTab from "./components/Tabs/HuyenKhongTab";
+import PTNhaTab from "./components/Tabs/PTNhaTab";
+import TarotTab from "./components/Tabs/TarotTab";
+import MuoiHaiHaoTab from "./components/Tabs/MuoiHaiHaoTab";
 
 import ProfileListModal from "./components/ProfileListModal";
 import BaziAiSection from "./components/BaziAiSection";
@@ -146,18 +100,7 @@ import {
 } from "./utils/lucHaoAnalysis";
 
 const TabSuspense: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  return (
-    <React.Suspense
-      fallback={
-        <div className="flex flex-col items-center justify-center p-12 min-h-[300px] w-full gap-3 text-amber-800 font-medium bg-[#FDFBF7]">
-          <div className="w-8 h-8 rounded-full border-4 border-amber-600/30 border-t-amber-700 animate-spin" />
-          <span className="text-xs uppercase tracking-widest text-[#a85507] opacity-80 font-semibold">Đang tải dữ liệu...</span>
-        </div>
-      }
-    >
-      {children}
-    </React.Suspense>
-  );
+  return <>{children}</>;
 };
 import { handleAIError } from "./utils/aiErrorHandler";
 import { sanitizeApiContents } from "./utils/aiHelpers";
