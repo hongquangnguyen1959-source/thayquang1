@@ -3150,7 +3150,114 @@ const FastInput = React.memo(
   },
 );
 
+const APP_PASSCODE = "Anhduy123";
+const APP_PASSCODE_STORAGE_KEY = "app_passcode_unlocked_v1";
+
 export default function App() {
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
+    try {
+      return (
+        typeof window !== "undefined" &&
+        localStorage.getItem(APP_PASSCODE_STORAGE_KEY) === APP_PASSCODE
+      );
+    } catch {
+      return false;
+    }
+  });
+  const [passwordInput, setPasswordInput] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleUnlockSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (passwordInput.trim() === APP_PASSCODE) {
+      try {
+        localStorage.setItem(APP_PASSCODE_STORAGE_KEY, APP_PASSCODE);
+      } catch {
+        // Ignore storage errors in restricted environments
+      }
+      setPasswordError("");
+      setIsUnlocked(true);
+    } else {
+      setPasswordError("Mật mã không chính xác. Vui lòng thử lại!");
+    }
+  };
+
+  if (!isUnlocked) {
+    return (
+      <div className="min-h-[100dvh] w-full bg-[#F5F5ED] flex items-center justify-center p-4 font-sans selection:bg-amber-200 selection:text-black relative overflow-hidden">
+        <div className="absolute -top-24 -left-24 w-80 h-80 bg-amber-300/20 blur-[100px] rounded-full pointer-events-none" />
+        <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-amber-500/15 blur-[100px] rounded-full pointer-events-none" />
+
+        <div className="w-full max-w-md bg-white/95 backdrop-blur-xl border border-amber-200/80 rounded-2xl shadow-xl p-6 sm:p-8 relative z-10">
+          <div className="flex flex-col items-center text-center mb-6">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white shadow-md border border-amber-300/50 mb-4">
+              <Lock className="w-7 h-7" />
+            </div>
+            <div className="flex items-center gap-1.5 mb-1">
+              <h1 className="font-serif font-black text-lg sm:text-xl tracking-tight text-slate-900 uppercase">
+                THÁI ẤT THẦN KINH
+              </h1>
+              <span className="px-1.5 py-0.5 rounded bg-gradient-to-br from-amber-500 to-amber-600 text-white text-[10px] font-black tracking-wider">
+                PRO
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-500 font-medium">
+              Nhập mật mã truy cập để mở khóa ứng dụng
+            </p>
+          </div>
+
+          <form onSubmit={handleUnlockSubmit} className="space-y-4">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                Mật mã truy cập
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={passwordInput}
+                  onChange={(e) => {
+                    setPasswordInput(e.target.value);
+                    if (passwordError) setPasswordError("");
+                  }}
+                  placeholder="Nhập mật mã..."
+                  autoFocus
+                  autoComplete="current-password"
+                  className="w-full px-4 py-3 pr-20 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-slate-900 font-medium text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-bold text-slate-500 hover:text-amber-700 transition-colors cursor-pointer select-none"
+                >
+                  {showPassword ? "Ẩn" : "Hiện"}
+                </button>
+              </div>
+              {passwordError && (
+                <p className="mt-2 text-xs font-bold text-red-600 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{passwordError}</span>
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold text-sm uppercase tracking-wider shadow-md hover:shadow-lg active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <KeyRound className="w-4 h-4" />
+              <span>Mở Khóa Ứng Dụng</span>
+            </button>
+          </form>
+
+          <p className="mt-4 text-center text-[11px] text-slate-400">
+            Chỉ cần nhập 1 lần duy nhất trên thiết bị này.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return <AppContent />;
 }
 
