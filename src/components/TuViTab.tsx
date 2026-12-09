@@ -1,7 +1,7 @@
 import { handleAIError } from '../utils/aiErrorHandler';
 import { sanitizeApiContents } from '../utils/aiHelpers';
 import React, { useState, useEffect, useRef } from 'react';
-import { calculateTuVi, ZODIACS, getStarBrightness } from '../lib/tuviLogic';
+import { calculateTuVi, ZODIACS, getStarBrightness, solarToLunarVN, lunarToSolarVN } from '../lib/tuviLogic';
 import { TuViCell } from './TuViCell';
 import { Compass, Calendar, Save, List, Trash2, X, Maximize, Settings, Sparkles, BrainCircuit, UserCircle, Send, MessageSquareShare, Copy, Check, RefreshCw, Volume2, Square, Zap, BookOpen, RotateCcw, FileDown, Download, Loader2, ZoomIn } from 'lucide-react';
 import { TransformWrapper, TransformComponent } from "./common/ZoomPanView";
@@ -21,7 +21,6 @@ import { KHAM_THIEN_TU_HOA_THEORY_3 } from '../constants/khamThienTuHoaTheory3';
 import { KHAM_THIEN_TU_HOA_THEORY_4 } from '../constants/khamThienTuHoaTheory4';
 import { KHAM_THIEN_TU_HOA_THEORY_5 } from '../constants/khamThienTuHoaTheory5';
 import { CopyableMarkdown } from './CopyableMarkdown';
-import { Solar, Lunar } from 'lunar-javascript';
 import { setupSpeechSynthesis, cancelSpeech, speakText } from '../lib/speech';
 
 interface SavedChart {
@@ -119,7 +118,7 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
   const [showLuuTieuVan, setShowLuuTieuVan] = useState(true);
   const [showLuuNienKhac, setShowLuuNienKhac] = useState(true); 
   const [showCungTieuVan, setShowCungTieuVan] = useState(false);
-  const [showLuuTuHoa, setShowLuuTuHoa] = useState(false); // Lưu niên tứ hóa tiểu vận
+  const [showLuuTuHoa, setShowLuuTuHoa] = useState(true); // Lưu niên tứ hóa (theo Can năm xem)
   const [showLuuDaiVan, setShowLuuDaiVan] = useState(false);
   const [showCungDaiVan, setShowCungDaiVan] = useState(false);
   const [analysisLength, setAnalysisLength] = useState<'fast' | 'comprehensive'>(() => {
@@ -181,27 +180,42 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
       if (!contentToExport || !contentToExport.trim()) return;
 
       const userName = chartName.trim() || 'Đương số';
+      const effectiveGender = chartData?.gender || gender;
+      const effectiveViewingYear = chartData?.viewingYear ? String(chartData.viewingYear) : viewingYear;
       const metadataItems: { label: string; value: string }[] = [
         { label: "Họ tên", value: userName },
-        { label: "Giới tính", value: gender === 'M' ? 'Nam Mạng' : 'Nữ Mạng' },
+        { label: "Giới tính", value: effectiveGender === 'M' ? 'Nam Mạng' : 'Nữ Mạng' },
       ];
 
-      if (day && month && year) {
+      if (chartData?.solarDate) {
+        metadataItems.push({
+          label: "Dương Lịch",
+          value: `${chartData.solarDate} (${chartData.gioSinh || `Giờ ${chartData.hourNum ?? (hourStr || '0')}:00`})`
+        });
+      } else if (day && month && year) {
         metadataItems.push({
           label: "Dương Lịch",
           value: `${day}/${month}/${year} (Giờ ${hourStr || '0'}:00)`
         });
       }
 
-      if (lDay && lMonth && lYear) {
+      if (chartData?.lunarDate) {
+        metadataItems.push({
+          label: "Âm Lịch",
+          value: `${chartData.lunarDate}${chartData.lunarYearName ? ` (${chartData.lunarYearName})` : ''}`
+        });
+      } else if (lDay && lMonth && lYear) {
         metadataItems.push({
           label: "Âm Lịch",
           value: `${lDay}/${lMonth}/${lYear} ${lIsLeap ? '(Nhuận)' : ''}`
         });
       }
 
-      if (viewingYear) {
-        metadataItems.push({ label: "Năm xem hạn", value: `Năm ${viewingYear}` });
+      if (effectiveViewingYear) {
+        metadataItems.push({
+          label: "Năm xem hạn",
+          value: `Năm ${effectiveViewingYear}${chartData?.viewingYearName ? ` (${chartData.viewingYearName})` : ''}`
+        });
       }
 
       if (chartData) {
@@ -213,7 +227,10 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
       }
 
       const safeName = userName.replace(/[^a-zA-Z0-9\u00C0-\u024F\u1EA0-\u1EF9]/g, '_');
-      const fileName = `LuanGiai_TuVi_${safeName}_${day || lDay || 'Ngay'}_${month || lMonth || 'Thang'}_${year || lYear || 'Nam'}`;
+      const fileDay = chartData?.solarDay || day || lDay || 'Ngay';
+      const fileMonth = chartData?.solarMonth || month || lMonth || 'Thang';
+      const fileYear = chartData?.solarYear || year || lYear || 'Nam';
+      const fileName = `LuanGiai_TuVi_${safeName}_${fileDay}_${fileMonth}_${fileYear}`;
 
       await exportAnalysisToPDF({
         title: "LUẬN GIẢI TỬ VI ĐẨU SỐ TOÀN THƯ",
@@ -437,6 +454,26 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
           : `${thanCuLabel} — Cung Thân đóng tại Cung ${thanCell.cung} (${thanCell.canChi})`
         : 'Chưa xác định';
 
+      const daiVanPeriodDesc = activeChartData
+        ? activeChartData.isDongHan
+          ? `Đồng Hạn (${activeChartData.viewingAge} tuổi — chưa vào Đại Vận ${activeChartData.cucVal} tuổi)`
+          : `từ ${daiVanCell?.daiHan || ''} đến ${(daiVanCell?.daiHan || 0) + 9} tuổi`
+        : 'Chưa xác định';
+
+      const luuDaiVanScheduleStr = activeChartData?.luuDaiVanSchedule?.length
+        ? activeChartData.luuDaiVanSchedule
+            .map((item: any) => `${item.age}t (${item.year}): ${item.palaceName} [${item.zodiac}]`)
+            .join(' | ')
+        : activeChartData?.isDongHan
+          ? `Đang trong Đồng Hạn (${activeChartData.viewingAge} tuổi — chưa bước vào Đại Vận ${activeChartData.cucVal} tuổi)`
+          : 'Chưa xác định';
+
+      const luuNguyetListStr = activeChartData?.luuNguyetList?.length
+        ? activeChartData.luuNguyetList
+            .map((m: any) => `Th.${m.monthNum} (${m.canChi}): Cung ${m.palaceName} [${m.palaceZodiac}]`)
+            .join(' | ')
+        : 'Chưa xác định';
+
       const cungsInfos = activeChartData ? activeChartData.cells.map((c: any, idx: number) => {
         const rawPhu: string[] = Array.isArray(c.phuTinh) ? c.phuTinh : [];
         const phu = rawPhu.map((s: string) => formatStar(s, idx));
@@ -452,7 +489,16 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
             labels.push(`CUNG THÂN — THÂN CƯ CUNG ${c.cung.toUpperCase()} TẠI ${c.canChi}`);
           }
         }
-        if (activeChartData.cungDaiVanIndex === idx) labels.push(`ĐẠI VẬN HIỆN TẠI (${c.daiHan}-${c.daiHan + 9} TUỔI)`);
+        if (activeChartData.laiNhanCungIndex === idx) {
+          labels.push(`LAI NHÂN CUNG`);
+        }
+        if (activeChartData.cungDaiVanIndex === idx) {
+          labels.push(
+            activeChartData.isDongHan
+              ? `ĐỒNG HẠN HIỆN TẠI (${activeChartData.viewingAge} TUỔI — CHƯA VÀO ĐẠI VẬN ${activeChartData.cucVal} TUỔI)`
+              : `ĐẠI VẬN HIỆN TẠI (${c.daiHan}-${c.daiHan + 9} TUỔI)`
+          );
+        }
         if (activeChartData.cungTieuVanIndex === idx) labels.push(`TIỂU VẬN NĂM ${activeChartData.viewingYear || viewingYear}`);
         if (activeChartData.luuDaiVanIndex === idx) labels.push(`LƯU ĐẠI VẬN NĂM ${activeChartData.viewingYear || viewingYear}`);
         
@@ -493,12 +539,34 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
         const nhAllPhu = [...nhPhu, ...nhTt];
         const nhiHopStr = `Cung Nhị Hợp là Cung ${nhCell.cung} (Địa chi: ${nhCell.canChi}, Chính tinh: ${nhChinh.join(', ') || 'Vô Chính Diệu'}, Phụ tinh: ${nhAllPhu.join(', ') || 'Không'})`;
 
+        // 4. Hai cung Giáp biên (kề trước & kề sau)
+        const gp1Idx = (idx + 11) % 12;
+        const gp2Idx = (idx + 1) % 12;
+        const gp1Cell = activeChartData.cells[gp1Idx];
+        const gp2Cell = activeChartData.cells[gp2Idx];
+        const gp1Stars = [
+          ...(Array.isArray(gp1Cell.chinhTinh) ? gp1Cell.chinhTinh : []).map((s: string) => formatStar(s, gp1Idx)),
+          ...(Array.isArray(gp1Cell.phuTinh) ? gp1Cell.phuTinh : []).filter((s: string) => !s.startsWith('Lưu ')).map((s: string) => formatStar(s, gp1Idx)),
+          ...(Array.isArray(gp1Cell.tuanTriet) ? gp1Cell.tuanTriet : []),
+        ];
+        const gp2Stars = [
+          ...(Array.isArray(gp2Cell.chinhTinh) ? gp2Cell.chinhTinh : []).map((s: string) => formatStar(s, gp2Idx)),
+          ...(Array.isArray(gp2Cell.phuTinh) ? gp2Cell.phuTinh : []).filter((s: string) => !s.startsWith('Lưu ')).map((s: string) => formatStar(s, gp2Idx)),
+          ...(Array.isArray(gp2Cell.tuanTriet) ? gp2Cell.tuanTriet : []),
+        ];
+        const giapCungStr = `Giáp Cung ${gp1Cell.cung} (${gp1Cell.canChi}: ${gp1Stars.join(', ') || 'Không'}) và Cung ${gp2Cell.cung} (${gp2Cell.canChi}: ${gp2Stars.join(', ') || 'Không'})`;
+
+        // 5. Phi Hóa Tứ Hóa từ Can cung này
+        const phiHoaSummary = activeChartData.phiHoaByPalace?.[idx]?.summary || 'Chưa xác định';
+
         return `[Cung ${c.cung} (Địa chi: ${c.canChi})]${labelStr}:
-   - Bản cung: Hành ${c.cungHanh}, Vòng Trường Sinh: ${c.trangSinh}, Chính tinh: ${chinh.join(', ') || 'Vô Chính Diệu'}, Phụ tinh: ${[...phu, ...tt].join(', ') || 'Không'}.
+   - Bản cung: Hành ${c.cungHanh}, Vòng Trường Sinh: ${c.trangSinh}, Đại Hạn: ${c.daiHan}-${c.daiHan + 9} tuổi, Tiểu Hạn Chi: ${c.tieuHanChi || ''}, Lưu Nguyệt năm ${activeChartData.viewingYear || viewingYear}: ${c.nguyetHan || ''}, Chính tinh: ${chinh.join(', ') || 'Vô Chính Diệu'}, Phụ tinh: ${[...phu, ...tt].join(', ') || 'Không'}.
+   - Phi Hóa Tứ Hóa từ Can cung này: ${phiHoaSummary}.
    - Sao Lưu Niên năm ${activeChartData.viewingYear || viewingYear} đóng trực tiếp tại cung này: ${luuStars.join(', ') || 'Không có sao Lưu đóng trực tiếp (chịu tác động từ sao Lưu hội chiếu ở Xung Chiếu & Tam Hợp)'}.
    - Xung Chiếu: ${xungChieuStr}.
    - Tam Hợp: ${tamHopStr}.
-   - Nhị Hợp: ${nhiHopStr}.`;
+   - Nhị Hợp: ${nhiHopStr}.
+   - Giáp Cung (Nhị Giáp): ${giapCungStr}.`;
       }).join('\n\n') : "(Đương số chưa lập lá số cụ thể trên ứng dụng)";
 
       const methodSpecificTheory = `${TU_VI_HAM_SO_THEORY}\n\n${THIEN_LUONG_THEORY}\n\n${NGUYEN_HUY_BINH_THEORY}\n\n${KHAM_THIEN_TU_HOA_THEORY}\n\n${KHAM_THIEN_TU_HOA_THEORY_2}\n\n${KHAM_THIEN_TU_HOA_THEORY_3}\n\n${KHAM_THIEN_TU_HOA_THEORY_4}\n\n${KHAM_THIEN_TU_HOA_THEORY_5}\n\nPHƯƠNG PHÁP KHẢO LUẬN HOÀN TOÀN NHẤT THỂ (GỘP TỬ VI THỰC HÀNH & KHOA HỌC THỰC CHỨNG):\n- ĐƯƠNG SỐ LÀ CHỦ THỂ CẢI MỆNH: Bắt buộc coi lá số tử vi như tấm bản đồ tiềm năng, hàm số đa biến phức tạp dưới góc độ tâm lý xã hội học thực chứng. Bác bỏ triệt để chuyện dâng sao cúng giải mê tín, chỉ dạy đương số rèn giũa rèn sửa mình.\n- TÍCH HỢP ĐỒNG THỜI TAM HỢP, NHỊ HỢP, XUNG CHIẾU: Phải kết hợp linh hoạt, rành mạch và có nhịp điệu giữa các cung vị khác nhau.`;
@@ -523,9 +591,14 @@ THÔNG TIN CỦA ĐƯƠNG SỐ CẦN LƯU Ý KHI LUẬN GIẢI:
 - Vị trí Cung Thân (BẮT BUỘC GHI ĐÚNG 100%, TUYỆT ĐỐI KHÔNG NHẦM SANG CUNG KHÁC): ${thanPositionDetail}
 - Chủ Mệnh: ${activeChartData?.chuMenh || 'Chưa xác định'} | Chủ Thân: ${activeChartData?.chuThan || 'Chưa xác định'}
 - Năm xem hạn / lưu niên được chọn: NĂM ${activeChartData?.viewingYear || viewingYear} (${activeChartData?.viewingYearName || ''} - ${activeChartData?.viewingAge || ''} tuổi). BẮT BUỘC ghi đúng năm ${activeChartData?.viewingYear || viewingYear} (${activeChartData?.viewingYearName || ''}) cho toàn bộ các phần luận về lưu niên/hiện quản năm nay. TUYỆT ĐỐI KHÔNG ghi nhầm sang năm cũ hay các năm khác như 2024 hay 2025.
-- Đại Vận 10 năm hiện tại (${activeChartData?.viewingAge || ''} tuổi): Cung ${daiVanCell?.cung || 'Chưa xác định'} (${daiVanCell?.canChi || ''}, từ ${daiVanCell?.daiHan || ''} đến ${(daiVanCell?.daiHan || 0) + 9} tuổi)
+- Đại Vận 10 năm hiện tại (${activeChartData?.viewingAge || ''} tuổi): Cung ${daiVanCell?.cung || 'Chưa xác định'} (${daiVanCell?.canChi || ''}, ${daiVanPeriodDesc})
 - Tiểu Vận năm ${activeChartData?.viewingYear || viewingYear}: Cung ${tieuVanCell?.cung || 'Chưa xác định'} (${tieuVanCell?.canChi || ''})
 - Lưu Đại Vận năm ${activeChartData?.viewingYear || viewingYear}: Cung ${luuDaiVanCell?.cung || 'Chưa xác định'} (${luuDaiVanCell?.canChi || ''})
+- Lai Nhân Cung (Bắc Phái Khâm Thiên): ${activeChartData?.laiNhanCungInfo || 'Chưa xác định'}
+- Sinh Niên Tứ Hóa (${activeChartData?.lunarYearName || ''}): ${activeChartData?.yearTuHoaInfo || 'Chưa xác định'}
+- Lưu Tứ Hóa năm ${activeChartData?.viewingYear || viewingYear} (${activeChartData?.viewingYearName || ''}): ${activeChartData?.luuTuHoaInfo || 'Chưa xác định'}
+- Lịch Lưu Đại Vận 10 năm: ${luuDaiVanScheduleStr}
+- Lưu Nguyệt Hạn 12 tháng năm ${activeChartData?.viewingYear || viewingYear}: ${luuNguyetListStr}
 
 [QUY TẮC BẮT BUỘC VỀ VỊ TRÍ CUNG THÂN (CỰC KỲ QUAN TRỌNG - CẤM SAI SÓT)]:
 ${isThanMenhDongCung
@@ -864,7 +937,7 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
 Đọc kỹ phần cuối bài trước. Nếu bị ngắt quãng, PHẢI VIẾT NỐI TIẾP câu/ý dang dở lập tức để hoàn thiện. Sau đó mới xuống dòng kép (\`\n\n\`) bắt đầu "### 13.".
 
 - **Nhận định chung**: Sự hợp khắc ngũ hành giữa bản mệnh (${activeChartData.menh}) và năm ${activeChartData.viewingYear} (${activeChartData.viewingYearName}).
-- **Đại Vận chuyển mình**: Luận Đại Vận ${daiVanCell?.daiHan || ''} - ${(daiVanCell?.daiHan || 0) + 9} tuổi đóng tại Cung ${daiVanCell?.cung || ''} (${daiVanCell?.canChi || ''}).
+- **Đại Vận chuyển mình**: Luận ${activeChartData.isDongHan ? `Đồng Hạn ${activeChartData.viewingAge} tuổi (chưa vào Đại Vận ${activeChartData.cucVal} tuổi)` : `Đại Vận ${daiVanCell?.daiHan || ''} - ${(daiVanCell?.daiHan || 0) + 9} tuổi`} đóng tại Cung ${daiVanCell?.cung || ''} (${daiVanCell?.canChi || ''}).
 - **Tiểu Vận & Lưu Đại Vận**: Luận Tiểu Vận năm ${activeChartData.viewingYear} đóng tại Cung ${tieuVanCell?.cung || ''} (${tieuVanCell?.canChi || ''}) và Lưu Đại Vận năm ${activeChartData.viewingYear} đóng tại Cung ${luuDaiVanCell?.cung || ''} (${luuDaiVanCell?.canChi || ''}).
 - **Sự chuyển dịch của Lưu Diệu năm mới**: Tác động của Lưu Thái Tuế, Lộc Tồn, Kình, Đà, Lưu Tứ Hóa...
 - **3 Điểm khuyên răn vàng**: Hướng đi thiết thực.
@@ -1024,7 +1097,7 @@ YÊU CẦU BẮT BUỘC TỐI CAO:
           userPrompt = trimmedQuestion;
           displayUserMsg = trimmedQuestion;
         } else {
-          userPrompt = `Hãy luận đoán tóm tắt, bao quát siêu tốc TOÀN BỘ 12 CUNG trên lá số của tôi (Bắt buộc phải đi qua đủ 12 cung: Mệnh (${thanCuLabel} tại ${menhCell?.canChi || ''}), Phụ Mẫu, Phúc Đức, Điền Trạch, Quan Lộc, Nô Bộc, Thiên Di, Tật Ách, Tài Bạch, Tử Tức, Phu Thê, Huynh Đệ, cộng với mục Cung Thân: BẮT BUỘC ghi chính xác vị trí Thân là "${thanPositionDetail}", tuyệt đối không nhầm sang cung khác) và phân tích diễn biến năm ${activeChartData?.viewingYear || viewingYear} (${activeChartData?.viewingYearName || ''}, Đại vận tại Cung ${daiVanCell?.cung || ''}, Tiểu vận tại Cung ${tieuVanCell?.cung || ''}, Lưu đại vận tại Cung ${luuDaiVanCell?.cung || ''}). ĐẶC BIỆT Ở PHẦN CUỐI CÙNG CỦA BÀI LUẬN: Bắt buộc lập mục "### **ĐÁNH GIÁ TỐT - XẤU 12 CUNG TRONG NĂM ${activeChartData?.viewingYear || viewingYear} (${activeChartData?.viewingYearName || ''}) & CÁCH HÓA GIẢI**" để rà soát từng cung trong 12 cung xem trong năm ${activeChartData?.viewingYear || viewingYear} cung nào TỐT, cung nào XẤU, giải thích rõ lý do vì sao tốt, vì sao xấu một cách dễ hiểu nhất (dựa vào sao gốc kết hợp sao Lưu Niên và vận hạn năm ${activeChartData?.viewingYear || viewingYear}), và nếu cung nào XẤU thì chỉ rõ cần làm gì thực tế để hóa giải hoặc giảm bớt cái xấu.`;
+          userPrompt = `Hãy luận đoán tóm tắt, bao quát siêu tốc TOÀN BỘ 12 CUNG trên lá số của tôi (Bắt buộc phải đi qua đủ 12 cung: Mệnh (${thanCuLabel} tại ${menhCell?.canChi || ''}), Phụ Mẫu, Phúc Đức, Điền Trạch, Quan Lộc, Nô Bộc, Thiên Di, Tật Ách, Tài Bạch, Tử Tức, Phu Thê, Huynh Đệ, cộng với mục Cung Thân: BẮT BUỘC ghi chính xác vị trí Thân là "${thanPositionDetail}", tuyệt đối không nhầm sang cung khác) và phân tích diễn biến năm ${activeChartData?.viewingYear || viewingYear} (${activeChartData?.viewingYearName || ''}, ${activeChartData?.isDongHan ? `Đồng Hạn ${activeChartData.viewingAge} tuổi tại Cung ${daiVanCell?.cung || ''}` : `Đại vận tại Cung ${daiVanCell?.cung || ''}`}, Tiểu vận tại Cung ${tieuVanCell?.cung || ''}, Lưu đại vận tại Cung ${luuDaiVanCell?.cung || ''}). ĐẶC BIỆT Ở PHẦN CUỐI CÙNG CỦA BÀI LUẬN: Bắt buộc lập mục "### **ĐÁNH GIÁ TỐT - XẤU 12 CUNG TRONG NĂM ${activeChartData?.viewingYear || viewingYear} (${activeChartData?.viewingYearName || ''}) & CÁCH HÓA GIẢI**" để rà soát từng cung trong 12 cung xem trong năm ${activeChartData?.viewingYear || viewingYear} cung nào TỐT, cung nào XẤU, giải thích rõ lý do vì sao tốt, vì sao xấu một cách dễ hiểu nhất (dựa vào sao gốc kết hợp sao Lưu Niên và vận hạn năm ${activeChartData?.viewingYear || viewingYear}), và nếu cung nào XẤU thì chỉ rõ cần làm gì thực tế để hóa giải hoặc giảm bớt cái xấu.`;
           displayUserMsg = `Luận trọn vẹn 12 cung & hạn năm ${activeChartData?.viewingYear || viewingYear} [Siêu tốc]`;
         }
         
@@ -1188,12 +1261,10 @@ Người dùng đã tải lên hình ảnh có kèm câu hỏi trong đó (chữ
       const lm = parseInt(lMonth, 10);
       const ld = parseInt(lDay, 10);
       if (ly && lm && ld) {
-        const lMonthVal = lIsLeap ? -lm : lm;
-        const lunar = Lunar.fromYmd(ly, lMonthVal, ld);
-        const solar = lunar.getSolar();
-        setYear(String(solar.getYear()));
-        setMonth(String(solar.getMonth()));
-        setDay(String(solar.getDay()));
+        const converted = lunarToSolarVN(ly, lm, ld, lIsLeap);
+        setYear(String(converted.solarYear));
+        setMonth(String(converted.solarMonth));
+        setDay(String(converted.solarDay));
       }
     } catch (e) {
       console.warn("Could not convert Lunar to Solar", e);
@@ -1208,12 +1279,11 @@ Người dùng đã tải lên hình ảnh có kèm câu hỏi trong đó (chữ
       const sm = parseInt(month, 10);
       const sd = parseInt(day, 10);
       if (sy && sm && sd) {
-        const solar = Solar.fromYmd(sy, sm, sd);
-        const lunar = solar.getLunar();
-        setLYear(String(lunar.getYear()));
-        setLMonth(String(Math.abs(lunar.getMonth())));
-        setLDay(String(lunar.getDay()));
-        setLIsLeap(lunar.getMonth() < 0);
+        const converted = solarToLunarVN(sy, sm, sd);
+        setLYear(String(converted.lunarYear));
+        setLMonth(String(converted.lunarMonth));
+        setLDay(String(converted.lunarDay));
+        setLIsLeap(converted.isLeapMonth);
       }
     } catch (e) {
       console.warn("Could not convert Solar to Lunar", e);
@@ -1256,13 +1326,11 @@ Người dùng đã tải lên hình ảnh có kèm câu hỏi trong đó (chữ
           viewingYear: vy
         });
 
-        // Also sync solar inputs
-        const lMonthVal = lIsLeap ? -lm : lm;
-        const lunar = Lunar.fromYmd(ly, lMonthVal, ld);
-        const solar = lunar.getSolar();
-        setYear(String(solar.getYear()));
-        setMonth(String(solar.getMonth()));
-        setDay(String(solar.getDay()));
+        // Also sync solar inputs theo lịch Việt Nam (UTC+7)
+        const converted = lunarToSolarVN(ly, lm, ld, lIsLeap);
+        setYear(String(converted.solarYear));
+        setMonth(String(converted.solarMonth));
+        setDay(String(converted.solarDay));
       } else {
         const sy = parseInt(year, 10);
         const sm = parseInt(month, 10);
@@ -1283,21 +1351,24 @@ Người dùng đã tải lên hình ảnh có kèm câu hỏi trong đó (chữ
           viewingYear: vy
         });
 
-        // Also sync lunar inputs
-        const solar = Solar.fromYmd(sy, sm, sd);
-        const lunar = solar.getLunar();
-        setLYear(String(lunar.getYear()));
-        setLMonth(String(Math.abs(lunar.getMonth())));
-        setLDay(String(lunar.getDay()));
-        setLIsLeap(lunar.getMonth() < 0);
+        // Also sync lunar inputs theo lịch Việt Nam (UTC+7)
+        const converted = solarToLunarVN(sy, sm, sd);
+        setLYear(String(converted.lunarYear));
+        setLMonth(String(converted.lunarMonth));
+        setLDay(String(converted.lunarDay));
+        setLIsLeap(converted.isLeapMonth);
       }
 
-      // If birth chart identity changed, clear old AI chat so old context doesn't mix with the new chart
+      // If birth chart identity or viewing year changed, clear old AI chat so old context doesn't mix with the new chart
       if (
         chartData &&
         (chartData.solarDate !== data.solarDate ||
+          chartData.lunarDate !== data.lunarDate ||
           chartData.hourIndex !== data.hourIndex ||
-          chartData.gender !== data.gender)
+          chartData.isLateRatHour !== data.isLateRatHour ||
+          chartData.isLeapMonth !== data.isLeapMonth ||
+          chartData.gender !== data.gender ||
+          chartData.viewingYear !== data.viewingYear)
       ) {
         setTuviChat([]);
       }
@@ -1318,17 +1389,23 @@ Người dùng đã tải lên hình ảnh có kèm câu hỏi trong đó (chữ
     let saveMonth = parseInt(month, 10);
     let saveYear = parseInt(year, 10);
 
-    if ((!saveDay || !saveMonth || !saveYear) && activeInput === 'lunar') {
+    if (activeInput === 'lunar') {
       try {
         const ly = parseInt(lYear, 10);
         const lm = parseInt(lMonth, 10);
         const ld = parseInt(lDay, 10);
         if (ly && lm && ld) {
-          const lunar = Lunar.fromYmd(ly, lIsLeap ? -lm : lm, ld);
-          const solar = lunar.getSolar();
-          saveDay = solar.getDay();
-          saveMonth = solar.getMonth();
-          saveYear = solar.getYear();
+          const converted = lunarToSolarVN(ly, lm, ld, lIsLeap);
+          saveDay = converted.solarDay;
+          saveMonth = converted.solarMonth;
+          saveYear = converted.solarYear;
+          setDay(String(saveDay));
+          setMonth(String(saveMonth));
+          setYear(String(saveYear));
+        } else {
+          saveDay = NaN;
+          saveMonth = NaN;
+          saveYear = NaN;
         }
       } catch (_) {}
     }
@@ -1376,12 +1453,11 @@ Người dùng đã tải lên hình ảnh có kèm câu hỏi trong đó (chữ
       setMonth(String(targetMonth));
       setYear(String(targetYear));
       try {
-        const solar = Solar.fromYmd(targetYear, targetMonth, targetDay);
-        const lunar = solar.getLunar();
-        setLYear(String(lunar.getYear()));
-        setLMonth(String(Math.abs(lunar.getMonth())));
-        setLDay(String(lunar.getDay()));
-        setLIsLeap(lunar.getMonth() < 0);
+        const converted = solarToLunarVN(targetYear, targetMonth, targetDay);
+        setLYear(String(converted.lunarYear));
+        setLMonth(String(converted.lunarMonth));
+        setLDay(String(converted.lunarDay));
+        setLIsLeap(converted.isLeapMonth);
       } catch (_) {}
     }
     
@@ -1433,6 +1509,10 @@ Người dùng đã tải lên hình ảnh có kèm câu hỏi trong đó (chữ
           zodiac={ZODIACS[idx]} 
           canChi={cell.canChi}
           daiHan={cell.daiHan}
+          tieuHanChi={cell.tieuHanChi}
+          nguyetHan={cell.nguyetHan}
+          luuDaiHanAges={cell.luuDaiHanAges}
+          viewingAge={chartData.viewingAge}
           trangSinh={cell.trangSinh}
           chinhTinh={cell.chinhTinh} 
           phuTinh={cell.phuTinh} 
@@ -1686,14 +1766,14 @@ Người dùng đã tải lên hình ảnh có kèm câu hỏi trong đó (chữ
                   <div className={`w-3.5 h-3.5 md:w-4 md:h-4 rounded-[4px] flex items-center justify-center border transition-colors ${showLuuTieuVan ? 'bg-indigo-500 border-indigo-500' : 'bg-white border-slate-300 group-hover:border-slate-400'}`}>
                     {showLuuTieuVan && <span className="text-white text-[8px] md:text-[10px] font-bold">✓</span>}
                   </div>
-                  <span className="text-slate-600 whitespace-nowrap overflow-hidden text-ellipsis inline-block w-full">Lộc/Kình/Đà tiểu vận</span>
+                  <span className="text-slate-600 whitespace-nowrap overflow-hidden text-ellipsis inline-block w-full">Lưu Lộc/Kình/Đà (Lưu niên)</span>
                   <input type="checkbox" className="hidden" checked={showLuuTieuVan} onChange={e => setShowLuuTieuVan(e.target.checked)} />
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer group">
                   <div className={`w-3.5 h-3.5 md:w-4 md:h-4 rounded-[4px] flex items-center justify-center border transition-colors ${showLuuTuHoa ? 'bg-indigo-500 border-indigo-500' : 'bg-white border-slate-300 group-hover:border-slate-400'}`}>
                     {showLuuTuHoa && <span className="text-white text-[8px] md:text-[10px] font-bold">✓</span>}
                   </div>
-                  <span className="text-slate-600 whitespace-nowrap overflow-hidden text-ellipsis inline-block w-full">Lưu tứ hóa tiểu vận</span>
+                  <span className="text-slate-600 whitespace-nowrap overflow-hidden text-ellipsis inline-block w-full">Lưu Tứ Hóa (Lưu niên)</span>
                   <input type="checkbox" className="hidden" checked={showLuuTuHoa} onChange={e => setShowLuuTuHoa(e.target.checked)} />
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer group">
