@@ -455,6 +455,44 @@ const NAYIN_MAP: Record<string, string> = {
   "Sa Trung Thổ": "Sa Trung Thổ",
 };
 
+const GAN_ZHI_NAYIN: Record<string, string> = {
+  "Giáp Tý": "Hải Trung Kim", "Ất Sửu": "Hải Trung Kim",
+  "Bính Dần": "Lư Trung Hỏa", "Đinh Mão": "Lư Trung Hỏa",
+  "Mậu Thìn": "Đại Lâm Mộc", "Kỷ Tỵ": "Đại Lâm Mộc",
+  "Canh Ngọ": "Lộ Bàng Thổ", "Tân Mùi": "Lộ Bàng Thổ",
+  "Nhâm Thân": "Kiếm Phong Kim", "Quý Dậu": "Kiếm Phong Kim",
+  "Giáp Tuất": "Sơn Đầu Hỏa", "Ất Hợi": "Sơn Đầu Hỏa",
+  "Bính Tý": "Giản Hạ Thủy", "Đinh Sửu": "Giản Hạ Thủy",
+  "Mậu Dần": "Thành Đầu Thổ", "Kỷ Mão": "Thành Đầu Thổ",
+  "Canh Thìn": "Bạch Lạp Kim", "Tân Tỵ": "Bạch Lạp Kim",
+  "Nhâm Ngọ": "Dương Liễu Mộc", "Quý Mùi": "Dương Liễu Mộc",
+  "Giáp Thân": "Tuyền Trung Thủy", "Ất Dậu": "Tuyền Trung Thủy",
+  "Bính Tuất": "Ốc Thượng Thổ", "Đinh Hợi": "Ốc Thượng Thổ",
+  "Mậu Tý": "Tích Lịch Hỏa", "Kỷ Sửu": "Tích Lịch Hỏa",
+  "Canh Dần": "Tùng Bách Mộc", "Tân Mão": "Tùng Bách Mộc",
+  "Nhâm Thìn": "Trường Lưu Thủy", "Quý Tỵ": "Trường Lưu Thủy",
+  "Giáp Ngọ": "Sa Trung Kim", "Ất Mùi": "Sa Trung Kim",
+  "Bính Thân": "Sơn Hạ Hỏa", "Đinh Dậu": "Sơn Hạ Hỏa",
+  "Mậu Tuất": "Bình Địa Mộc", "Kỷ Hợi": "Bình Địa Mộc",
+  "Canh Tý": "Bích Thượng Thổ", "Tân Sửu": "Bích Thượng Thổ",
+  "Nhâm Dần": "Kim Bạch Kim", "Quý Mão": "Kim Bạch Kim",
+  "Giáp Thìn": "Phúc Đăng Hỏa", "Ất Tỵ": "Phúc Đăng Hỏa",
+  "Bính Ngọ": "Thiên Hà Thủy", "Đinh Mùi": "Thiên Hà Thủy",
+  "Mậu Thân": "Đại Dịch Thổ", "Kỷ Dậu": "Đại Dịch Thổ",
+  "Canh Tuất": "Thoa Xuyến Kim", "Tân Hợi": "Thoa Xuyến Kim",
+  "Nhâm Tý": "Tang Đố Mộc", "Quý Sửu": "Tang Đố Mộc",
+  "Giáp Dần": "Đại Khê Thủy", "Ất Mão": "Đại Khê Thủy",
+  "Bính Thìn": "Sa Trung Thổ", "Đinh Tỵ": "Sa Trung Thổ",
+  "Mậu Ngọ": "Thiên Thượng Hỏa", "Kỷ Mùi": "Thiên Thượng Hỏa",
+  "Canh Thân": "Thạch Lựu Mộc", "Tân Dậu": "Thạch Lựu Mộc",
+  "Nhâm Tuất": "Đại Hải Thủy", "Quý Hợi": "Đại Hải Thủy",
+};
+
+function getNaYinByGanZhi(gan: string, zhi: string, fallback = ""): string {
+  const normZhi = zhi === "Tị" ? "Tỵ" : zhi;
+  return GAN_ZHI_NAYIN[`${gan} ${normZhi}`] || NAYIN_MAP[fallback] || fallback;
+}
+
 const ELEMENT_COLORS: Record<string, string> = {
   Kim: "#999",
   Mộc: "#10b981",
@@ -526,15 +564,15 @@ function getShenSha(
     "hour",
   ];
 
-  // 1. Thiên Ất Quý Nhân (Nhật Can hoặc Niên Can)
+  // 1. Thiên Ất Quý Nhân (Chuẩn Uyên Hải Tử Bình: Giáp Mậu Canh ngưu dương; Ất Kỷ thử hầu hương; Bính Đinh trư kê vị; Nhâm Quý thố xà tàng; Lục Tân phùng mã hổ)
   const thienAtTable: Record<string, string[]> = {
     Giáp: ["Sửu", "Mùi"],
     Mậu: ["Sửu", "Mùi"],
+    Canh: ["Sửu", "Mùi"],
     Ất: ["Tý", "Thân"],
     Kỷ: ["Tý", "Thân"],
     Bính: ["Hợi", "Dậu"],
     Đinh: ["Hợi", "Dậu"],
-    Canh: ["Dần", "Ngọ"],
     Tân: ["Dần", "Ngọ"],
     Nhâm: ["Mão", "Tỵ"],
     Quý: ["Mão", "Tỵ"],
@@ -585,13 +623,12 @@ function getShenSha(
     if (g === ndVal) stars[keys[i]].push("Nguyệt Đức");
   });
 
-  // 4. Hoa Cái (Chi Ngày hoặc Chi Năm)
-  // User Prompt rules: Dần Ngọ Tuất -> Tuất, Thân Tý Thìn -> Tuất, Tỵ Dậu Sửu -> Thìn, Hợi Mão Mùi -> Ngọ
+  // 4. Hoa Cái (Chuẩn Tam Mệnh Thông Hội - Mộ khố Tam Hợp: Dần Ngọ Tuất -> Tuất, Thân Tý Thìn -> Thìn, Tỵ Dậu Sửu -> Sửu, Hợi Mão Mùi -> Mùi)
   const hoaCaiRule = (zhi: string) => {
     if (["Dần", "Ngọ", "Tuất"].includes(zhi)) return "Tuất";
-    if (["Thân", "Tý", "Thìn"].includes(zhi)) return "Tuất";
-    if (["Tỵ", "Dậu", "Sửu"].includes(zhi)) return "Thìn";
-    if (["Hợi", "Mão", "Mùi"].includes(zhi)) return "Ngọ";
+    if (["Thân", "Tý", "Thìn"].includes(zhi)) return "Thìn";
+    if (["Tỵ", "Dậu", "Sửu"].includes(zhi)) return "Sửu";
+    if (["Hợi", "Mão", "Mùi"].includes(zhi)) return "Mùi";
     return "";
   };
   const hcDay = hoaCaiRule(dayZhi);
@@ -773,6 +810,67 @@ function getShenSha(
   const dmYear = dichMaRule(yearZhi);
   zhis.forEach((z, i) => {
     if (z === dmDay || z === dmYear) stars[keys[i]].push("Dịch Mã");
+  });
+
+  // Dương Nhẫn (Ngũ Dương Can chuẩn Uyên Hải Tử Bình & Tam Mệnh Thông Hội)
+  const duongNhanMap: Record<string, string> = {
+    Giáp: "Mão",
+    Bính: "Ngọ",
+    Mậu: "Ngọ",
+    Canh: "Dậu",
+    Nhâm: "Tý",
+  };
+  if (duongNhanMap[dayGan]) {
+    zhis.forEach((z, i) => {
+      if (z === duongNhanMap[dayGan]) stars[keys[i]].push("Dương Nhẫn");
+    });
+  }
+
+  // Thiên Hỷ (Đối xung Hồng Loan theo Chi Năm)
+  const hlZhi = hongLoanMap[yearZhi];
+  const thienHyZhi = hlZhi ? ZHI_XUNG[hlZhi] : "";
+  if (thienHyZhi) {
+    zhis.forEach((z, i) => {
+      if (z === thienHyZhi) stars[keys[i]].push("Thiên Hỷ");
+    });
+  }
+
+  // Vong Thần (Chi Năm hoặc Chi Ngày)
+  const vongThanRule = (zhi: string) => {
+    if (["Dần", "Ngọ", "Tuất"].includes(zhi)) return "Tỵ";
+    if (["Thân", "Tý", "Thìn"].includes(zhi)) return "Hợi";
+    if (["Hợi", "Mão", "Mùi"].includes(zhi)) return "Dần";
+    if (["Tỵ", "Dậu", "Sửu"].includes(zhi)) return "Thân";
+    return "";
+  };
+  const vtDay = vongThanRule(dayZhi);
+  const vtYear = vongThanRule(yearZhi);
+  zhis.forEach((z, i) => {
+    if (z === vtDay || z === vtYear) stars[keys[i]].push("Vong Thần");
+  });
+
+  // Thái Cực Quý Nhân (Nhật Can hoặc Niên Can)
+  const thaiCucMap: Record<string, string[]> = {
+    Giáp: ["Tý", "Ngọ"],
+    Ất: ["Tý", "Ngọ"],
+    Bính: ["Mão", "Dậu"],
+    Đinh: ["Mão", "Dậu"],
+    Mậu: ["Thìn", "Tuất", "Sửu", "Mùi"],
+    Kỷ: ["Thìn", "Tuất", "Sửu", "Mùi"],
+    Canh: ["Dần", "Hợi"],
+    Tân: ["Dần", "Hợi"],
+    Nhâm: ["Tỵ", "Thân"],
+    Quý: ["Tỵ", "Thân"],
+  };
+  zhis.forEach((z, i) => {
+    if (thaiCucMap[dayGan]?.includes(z) || thaiCucMap[yearGan]?.includes(z)) {
+      stars[keys[i]].push("Thái Cực QN");
+    }
+  });
+
+  // Khử trùng lặp tên sao trong từng trụ
+  keys.forEach((k) => {
+    stars[k] = Array.from(new Set(stars[k]));
   });
 
   return stars;
@@ -2774,30 +2872,37 @@ function calculateElementDistribution(pillars: any[]) {
     Thủy: 0,
   };
 
-  pillars.forEach((p) => {
-    // Stem (Can) - 12.5%
+  // Trọng số chuẩn Tử Bình: Nguyệt Lệnh (Chi Tháng) nắm khí lực cao nhất (34%),
+  // Chi Ngày tọa hạ Nhật Chủ (14%), Chi Năm & Chi Giờ (12% mỗi chi), 4 Thiên Can (7% mỗi can) => Tổng 100%
+  const stemWeight = 7;
+  const branchWeights = [12, 34, 14, 12];
+
+  pillars.forEach((p, idx) => {
+    // Stem (Can)
     const stemElement = GAN_INFO[p.gan]?.element;
     if (stemElement) {
-      distribution[stemElement] += 12.5;
+      distribution[stemElement] += stemWeight;
     }
 
-    // Branch (Chi) - Hidden Stems (Can ẩn)
-    const hiddenStems = TANG_DON[p.zhi] || [];
+    // Branch (Chi) - Hidden Stems (Can ẩn) phân bổ theo tỷ lệ Bản khí / Trung khí / Dư khí
+    const bWeight = branchWeights[idx] ?? 12;
+    const zNorm = p.zhi === "Tị" ? "Tỵ" : p.zhi;
+    const hiddenStems = TANG_DON[zNorm] || [];
     if (hiddenStems.length === 1) {
       const el = GAN_INFO[hiddenStems[0]]?.element;
-      if (el) distribution[el] += 12.5;
+      if (el) distribution[el] += bWeight;
     } else if (hiddenStems.length === 2) {
       const el1 = GAN_INFO[hiddenStems[0]]?.element;
       const el2 = GAN_INFO[hiddenStems[1]]?.element;
-      if (el1) distribution[el1] += 6.5;
-      if (el2) distribution[el2] += 6;
+      if (el1) distribution[el1] += bWeight * 0.7;
+      if (el2) distribution[el2] += bWeight * 0.3;
     } else if (hiddenStems.length === 3) {
       const el1 = GAN_INFO[hiddenStems[0]]?.element;
       const el2 = GAN_INFO[hiddenStems[1]]?.element;
       const el3 = GAN_INFO[hiddenStems[2]]?.element;
-      if (el1) distribution[el1] += 6;
-      if (el2) distribution[el2] += 4.5;
-      if (el3) distribution[el3] += 2;
+      if (el1) distribution[el1] += bWeight * 0.6;
+      if (el2) distribution[el2] += bWeight * 0.3;
+      if (el3) distribution[el3] += bWeight * 0.1;
     }
   });
 
@@ -3741,6 +3846,13 @@ function AppContent() {
   };
 
   const handleGenerateTuTru = () => {
+    const isChartChanged =
+      String(date.year) !== String(tuTruForm.year) ||
+      String(date.month) !== String(tuTruForm.month) ||
+      String(date.day) !== String(tuTruForm.day) ||
+      String(date.hour) !== String(tuTruForm.hour) ||
+      gender !== tuTruForm.gender;
+
     setDate({
       name: tuTruForm.name,
       year: tuTruForm.year,
@@ -3750,6 +3862,12 @@ function AppContent() {
     });
     setGender(tuTruForm.gender);
     setTuTruChartGenerated(true);
+
+    if (isChartChanged) {
+      setBaziChat([]);
+      setBaziTuBinhChat([]);
+      setBaziManhPhaiChat([]);
+    }
 
     setBaguaDate((prev) => ({
       ...prev,
@@ -3860,42 +3978,38 @@ function AppContent() {
   const pillars = useMemo(() => {
     if (!lunarInfo?.lunar) return [];
     const eightChar = lunarInfo.lunar.getEightChar(2);
+    const yGan = translateGanZhi(eightChar.getYearGan());
+    const yZhi = translateGanZhi(eightChar.getYearZhi());
+    const mGan = translateGanZhi(eightChar.getMonthGan());
+    const mZhi = translateGanZhi(eightChar.getMonthZhi());
+    const dGan = translateGanZhi(eightChar.getDayGan());
+    const dZhi = translateGanZhi(eightChar.getDayZhi());
+    const tGan = translateGanZhi(eightChar.getTimeGan());
+    const tZhi = translateGanZhi(eightChar.getTimeZhi());
     return [
       {
         label: t("bazi.year"),
-        gan: t(translateGanZhi(eightChar.getYearGan())),
-        zhi: t(translateGanZhi(eightChar.getYearZhi())),
-        nayin: t(
-          NAYIN_MAP[lunarInfo.lunar.getYearNaYin()] ||
-            lunarInfo.lunar.getYearNaYin(),
-        ),
+        gan: t(yGan),
+        zhi: t(yZhi),
+        nayin: t(getNaYinByGanZhi(yGan, yZhi, lunarInfo.lunar.getYearNaYin())),
       },
       {
         label: `${t("bazi.month")} ${Math.abs(lunarInfo.lunar.getMonth())}`,
-        gan: t(translateGanZhi(eightChar.getMonthGan())),
-        zhi: t(translateGanZhi(eightChar.getMonthZhi())),
-        nayin: t(
-          NAYIN_MAP[lunarInfo.lunar.getMonthNaYin()] ||
-            lunarInfo.lunar.getMonthNaYin(),
-        ),
+        gan: t(mGan),
+        zhi: t(mZhi),
+        nayin: t(getNaYinByGanZhi(mGan, mZhi, lunarInfo.lunar.getMonthNaYin())),
       },
       {
         label: t("bazi.day"),
-        gan: t(translateGanZhi(eightChar.getDayGan())),
-        zhi: t(translateGanZhi(eightChar.getDayZhi())),
-        nayin: t(
-          NAYIN_MAP[lunarInfo.lunar.getDayNaYin()] ||
-            lunarInfo.lunar.getDayNaYin(),
-        ),
+        gan: t(dGan),
+        zhi: t(dZhi),
+        nayin: t(getNaYinByGanZhi(dGan, dZhi, lunarInfo.lunar.getDayNaYin())),
       },
       {
         label: t("bazi.gio"),
-        gan: t(translateGanZhi(eightChar.getTimeGan())),
-        zhi: t(translateGanZhi(eightChar.getTimeZhi())),
-        nayin: t(
-          NAYIN_MAP[lunarInfo.lunar.getTimeNaYin()] ||
-            lunarInfo.lunar.getTimeNaYin(),
-        ),
+        gan: t(tGan),
+        zhi: t(tZhi),
+        nayin: t(getNaYinByGanZhi(tGan, tZhi, lunarInfo.lunar.getTimeNaYin())),
       },
     ];
   }, [lunarInfo?.lunar, t]);
@@ -4582,7 +4696,7 @@ QUY TẮC:
         return inters;
       };
 
-      const birthYear = parseInt(String(tuTruForm.year), 10) || (lunar ? lunar.getYear() : 2026);
+      const baziBirthYear = lunar ? lunar.getYear() : (parseInt(String(tuTruForm.year), 10) || 2026);
       const nowYear = new Date().getFullYear();
       const targetViewingYear = selectedLiuNian || nowYear;
 
@@ -4651,7 +4765,7 @@ QUY TẮC:
 
         const formattedDaYuns = dys.map((dy: any, i: number) => {
           const startYearLabel = startYear + i * 10;
-          const startAgeLabel = startYearLabel - lunar.getYear() + 1;
+          const startAgeLabel = startYearLabel - baziBirthYear + 1;
           const endYearLabel = startYearLabel + 9;
           const endAgeLabel = startAgeLabel + 9;
           const gz = translateGanZhi(dy.getGanZhi());
@@ -4661,6 +4775,7 @@ QUY TẮC:
           const isViewingLuck = targetViewingYear >= startYearLabel && targetViewingYear < startYearLabel + 10;
           const currentLabel = isCurrentLuck ? " [ĐẠI VẬN HIỆN TẠI]" : "";
           const ttCan = dayGanRef ? getThapThan(dayGanRef, g) : "";
+          const ttZhi = dayGanRef ? getThapThan(dayGanRef, TANG_DON[z]?.[0] || "") : "";
           const tsStage = dayGanRef ? getTruongSinh(dayGanRef, z) : "";
 
           const dyMeta = {
@@ -4694,7 +4809,7 @@ QUY TẮC:
 
           return {
             index: i + 1,
-            label: `Đại vận thứ ${i + 1} - Can Chi: ${g} ${z} (Can: ${ttCan}, Nhật chủ tại ${tsStage}) (Từ năm ${startYearLabel} đến năm ${endYearLabel}, từ ${startAgeLabel} đến ${endAgeLabel} tuổi mụ)${currentLabel}${badgeSuffix}`
+            label: `Đại vận thứ ${i + 1} - Can Chi: ${g} ${z} (Can: ${ttCan}, Chi bản khí: ${ttZhi}, Nhật chủ tại ${tsStage}) (Từ năm ${startYearLabel} đến năm ${endYearLabel}, từ ${startAgeLabel} đến ${endAgeLabel} tuổi mụ)${currentLabel}${badgeSuffix}`
           };
         });
 
@@ -4705,7 +4820,7 @@ QUY TẮC:
         dys.forEach((dy: any, i: number) => {
           const startYearLabel = startYear + i * 10;
           const endYearLabel = startYearLabel + 9;
-          const startAgeLabel = startYearLabel - lunar.getYear() + 1;
+          const startAgeLabel = startYearLabel - baziBirthYear + 1;
           const gz = translateGanZhi(dy.getGanZhi());
           const [g, nzRaw] = gz.split(" ");
           const z = normalizeZhiLocal(nzRaw || "");
@@ -4728,8 +4843,8 @@ QUY TẮC:
 
       if (liuNianYears && liuNianYears.length > 0) {
         liuNianYears.forEach((item: any) => {
-          const targetYearNum = parseInt(item.year) || birthYear;
-          const currentAge = targetYearNum - birthYear + 1; // tuổi mụ đồng bộ đại vận
+          const targetYearNum = parseInt(item.year) || baziBirthYear;
+          const currentAge = targetYearNum - baziBirthYear + 1; // tuổi mụ đồng bộ tuyệt đối với Đại Vận
           const zNorm = normalizeZhiLocal(item.z);
           const isNearCurrentOrViewing =
             Math.abs(targetYearNum - nowYear) <= 4 ||
@@ -4762,7 +4877,7 @@ QUY TẮC:
                 );
               } else if (isStemCombineLocal(item.g, activeDy.gan) && isBranchCombineLocal(zNorm, dyZ)) {
                 detectedTueVanList.push(
-                  `- **TUẾ VẬN THIÊN HỢP ĐỊA HỢP — Năm ${item.year} (${item.g} ${zNorm}) ↔ ${activeDy.label}**: Lưu Niên song hợp Đại Vận (xem hợp thành Hỷ thần hay trói buộc Dụng thần).`
+                  `- **TUẾ VẬN THIÊN HỢP ĐỊA HỢP — Năm ${item.year} (${item.g} ${zNorm}) ↔ ${activeDy.label}**: Lưu Niên song hợp Đại Vận (xem hợp thành Hỷ thần/Công thần hay trói buộc Dụng thần/Thể).`
                 );
               } else if (item.g === activeDy.gan && zNorm === dyZ) {
                 detectedTueVanList.push(
@@ -4795,12 +4910,12 @@ QUY TẮC:
       if (baziMonths && baziMonths.length > 0) {
         baziMonths.forEach((item: any, idx: number) => {
           const targetYearNum = targetViewingYear;
-          const currentAge = targetYearNum - birthYear + 1;
+          const currentAge = targetYearNum - baziBirthYear + 1;
           const mZhi = normalizeZhiLocal(item.zhi);
           const inters = checkPillarInteractionsLocal(
             item.gan,
             mZhi,
-            `Tháng ${idx + 1}/${targetYearNum} (${currentAge} tuổi mụ)`,
+            `Tháng Tiết Khí ${idx + 1}/${targetYearNum} (${item.gan} ${mZhi}, ${currentAge} tuổi mụ)`,
             false
           );
           // Kiểm tra thêm tháng xung với chính Năm xem
@@ -4808,9 +4923,9 @@ QUY TẮC:
           if (yearObj) {
             const yZ = normalizeZhiLocal(yearObj.z);
             if (isStemClashLocal(item.gan, yearObj.g) && isBranchClashLocal(mZhi, yZ)) {
-              inters.push(`- **Tháng ${idx + 1}/${targetYearNum} (${item.gan} ${mZhi})** **THIÊN KHẮC ĐỊA XUNG VỚI LƯU NIÊN NĂM ${targetYearNum} (${yearObj.g} ${yZ})**: Tháng biến động mạnh nhất trong năm.`);
+              inters.push(`- **Tháng Tiết Khí ${idx + 1}/${targetYearNum} (${item.gan} ${mZhi})** **THIÊN KHẮC ĐỊA XUNG VỚI LƯU NIÊN NĂM ${targetYearNum} (${yearObj.g} ${yZ})**: Tháng biến động mạnh nhất trong năm.`);
             } else if (isBranchClashLocal(mZhi, yZ)) {
-              inters.push(`- **Tháng ${idx + 1}/${targetYearNum} (${item.gan} ${mZhi})** **NGUYỆT PHÁ / XUNG THÁI TUẾ NĂM ${targetYearNum} (${yearObj.g} ${yZ})**: Dễ trục trặc công việc hoặc đi lại.`);
+              inters.push(`- **Tháng Tiết Khí ${idx + 1}/${targetYearNum} (${item.gan} ${mZhi})** **NGUYỆT PHÁ / XUNG THÁI TUẾ NĂM ${targetYearNum} (${yearObj.g} ${yZ})**: Dễ trục trặc công việc hoặc đi lại.`);
             }
           }
           detectedLuuNguyetList.push(...inters);
@@ -4821,6 +4936,200 @@ QUY TẮC:
       const tueVanInteractionsStr = detectedTueVanList.join("\n") || "- Năm xem và các năm cận kề không phạm Tuế Vận Thiên Khắc Địa Xung hay Nhị Xung Nhất với Đại Vận hiện tại.";
       const luuNienInteractionsStr = detectedLuuNienList.join("\n") || "- Không có năm nào phạm Thiên Khắc Địa Xung hay Thiên Hợp Địa Hợp trực tiếp với 4 trụ gốc.";
       const luuNguyetInteractionsStr = detectedLuuNguyetList.join("\n") || "- Không có tháng nào trong năm xem phạm Thiên Khắc Địa Xung hay Thiên Hợp Địa Hợp.";
+
+      // BỘ PHÂN TÍCH TƯƠNG TÁC NỘI TẠI NGUYÊN CỤC (4 TRỤ GỐC) — QUAN TRỌNG CHO CẢ TỬ BÌNH & MANH PHÁI
+      const natalInteractionsList: string[] = [];
+      let manhPhaiFactionSummary = "";
+      let tuBinhRootSummary = "";
+
+      if (pillars && pillars.length >= 4) {
+        const nGans = pillars.map((p) => p.gan);
+        const nZhis = pillars.map((p) => normalizeZhiLocal(p.zhi));
+
+        const isBranchBreakLocal = (z1: string, z2: string): boolean => {
+          const pairs = [
+            ["Tý", "Dậu"], ["Dậu", "Tý"],
+            ["Ngọ", "Mão"], ["Mão", "Ngọ"],
+            ["Thìn", "Sửu"], ["Sửu", "Thìn"],
+            ["Tuất", "Mùi"], ["Mùi", "Tuất"],
+            ["Dần", "Hợi"], ["Hợi", "Dần"],
+            ["Tỵ", "Thân"], ["Thân", "Tỵ"],
+          ];
+          return pairs.some(([a, b]) => a === z1 && b === z2);
+        };
+
+        const isBranchDarkCombineLocal = (z1: string, z2: string): boolean => {
+          const pairs = [
+            ["Dần", "Sửu"], ["Sửu", "Dần"],
+            ["Ngọ", "Hợi"], ["Hợi", "Ngọ"],
+            ["Mão", "Thân"], ["Thân", "Mão"],
+          ];
+          return pairs.some(([a, b]) => a === z1 && b === z2);
+        };
+
+        const GAN_HOP_RESULT: Record<string, string> = {
+          "Giáp-Kỷ": "hóa Thổ", "Kỷ-Giáp": "hóa Thổ",
+          "Ất-Canh": "hóa Kim", "Canh-Ất": "hóa Kim",
+          "Bính-Tân": "hóa Thủy", "Tân-Bính": "hóa Thủy",
+          "Đinh-Nhâm": "hóa Mộc", "Nhâm-Đinh": "hóa Mộc",
+          "Mậu-Quý": "hóa Hỏa", "Quý-Mậu": "hóa Hỏa",
+        };
+
+        const ZHI_HOP_RESULT: Record<string, string> = {
+          "Tý-Sửu": "hóa Thổ", "Sửu-Tý": "hóa Thổ",
+          "Dần-Hợi": "hóa Mộc", "Hợi-Dần": "hóa Mộc",
+          "Mão-Tuất": "hóa Hỏa", "Tuất-Mão": "hóa Hỏa",
+          "Thìn-Dậu": "hóa Kim", "Dậu-Thìn": "hóa Kim",
+          "Tỵ-Thân": "hóa Thủy", "Thân-Tỵ": "hóa Thủy",
+          "Ngọ-Mùi": "hóa Hỏa/Thổ", "Mùi-Ngọ": "hóa Hỏa/Thổ",
+        };
+
+        // 1. Cặp Can & Cặp Chi giữa 4 trụ gốc
+        for (let i = 0; i < 4; i++) {
+          for (let j = i + 1; j < 4; j++) {
+            const adjTag = j === i + 1 ? "liền kề (lực mạnh)" : "cách vị";
+            if (isStemCombineLocal(nGans[i], nGans[j])) {
+              const resStr = GAN_HOP_RESULT[`${nGans[i]}-${nGans[j]}`] || "";
+              natalInteractionsList.push(
+                `- **Thiên Can Ngũ Hợp (${adjTag})**: ${PILLAR_LABELS[i]} (${nGans[i]}) hợp ${PILLAR_LABELS[j]} (${nGans[j]}) [${resStr} — cần xét Nguyệt Lệnh xem Hợp Hóa hay Hợp Trói].`
+              );
+            } else if (isStemClashLocal(nGans[i], nGans[j])) {
+              natalInteractionsList.push(
+                `- **Thiên Can Tương Khắc (${adjTag})**: ${PILLAR_LABELS[i]} (${nGans[i]}) xung khắc ${PILLAR_LABELS[j]} (${nGans[j]}).`
+              );
+            }
+
+            if (isStemClashLocal(nGans[i], nGans[j]) && isBranchClashLocal(nZhis[i], nZhis[j])) {
+              natalInteractionsList.push(
+                `- **THIÊN KHẮC ĐỊA XUNG NỘI CỤC (${adjTag})**: ${PILLAR_LABELS[i]} (${nGans[i]} ${nZhis[i]}) ↔ ${PILLAR_LABELS[j]} (${nGans[j]} ${nZhis[j]}).`
+              );
+            }
+            if (isBranchClashLocal(nZhis[i], nZhis[j])) {
+              const moKhoTag = MO_KHO_BRANCHES.includes(nZhis[i]) && MO_KHO_BRANCHES.includes(nZhis[j]) ? " [XUNG MỞ MỘ KHỐ]" : "";
+              natalInteractionsList.push(
+                `- **Địa Chi Lục Xung (${adjTag})**: ${PILLAR_LABELS[i]} (${nZhis[i]}) xung ${PILLAR_LABELS[j]} (${nZhis[j]})${moKhoTag}.`
+              );
+            }
+            if (isBranchCombineLocal(nZhis[i], nZhis[j])) {
+              const resStr = ZHI_HOP_RESULT[`${nZhis[i]}-${nZhis[j]}`] || "";
+              natalInteractionsList.push(
+                `- **Địa Chi Lục Hợp (${adjTag})**: ${PILLAR_LABELS[i]} (${nZhis[i]}) hợp ${PILLAR_LABELS[j]} (${nZhis[j]}) [${resStr}].`
+              );
+            }
+            if (isBranchDarkCombineLocal(nZhis[i], nZhis[j])) {
+              natalInteractionsList.push(
+                `- **Địa Chi Ám Hợp Manh Phái (${adjTag})**: ${PILLAR_LABELS[i]} (${nZhis[i]}) ám hợp ${PILLAR_LABELS[j]} (${nZhis[j]}).`
+              );
+            }
+            if (isBranchHarmLocal(nZhis[i], nZhis[j])) {
+              natalInteractionsList.push(
+                `- **Địa Chi Tương Xuyên / Lục Hại (${adjTag})**: ${PILLAR_LABELS[i]} (${nZhis[i]}) xuyên hại ${PILLAR_LABELS[j]} (${nZhis[j]}) [Rất trọng yếu trong Manh Phái].`
+              );
+            }
+            const pNote = getBranchPunishNoteLocal(nZhis[i], nZhis[j]);
+            if (pNote) {
+              natalInteractionsList.push(
+                `- **Địa Chi ${pNote} (${adjTag})**: ${PILLAR_LABELS[i]} (${nZhis[i]}) ↔ ${PILLAR_LABELS[j]} (${nZhis[j]}).`
+              );
+            }
+            if (isBranchBreakLocal(nZhis[i], nZhis[j])) {
+              natalInteractionsList.push(
+                `- **Địa Chi Tương Phá (${adjTag})**: ${PILLAR_LABELS[i]} (${nZhis[i]}) phá ${PILLAR_LABELS[j]} (${nZhis[j]}).`
+              );
+            }
+          }
+        }
+
+        // 2. Tam Hội & Tam Hợp / Bán Tam Hợp trong 4 Chi gốc
+        const zhiSet = new Set(nZhis);
+        const tamHoiGroups = [
+          { branches: ["Dần", "Mão", "Thìn"], name: "Tam Hội Mộc phương Đông (Dần–Mão–Thìn)" },
+          { branches: ["Tỵ", "Ngọ", "Mùi"], name: "Tam Hội Hỏa phương Nam (Tỵ–Ngọ–Mùi)" },
+          { branches: ["Thân", "Dậu", "Tuất"], name: "Tam Hội Kim phương Tây (Thân–Dậu–Tuất)" },
+          { branches: ["Hợi", "Tý", "Sửu"], name: "Tam Hội Thủy phương Bắc (Hợi–Tý–Sửu)" },
+        ];
+        tamHoiGroups.forEach((g) => {
+          if (g.branches.every((b) => zhiSet.has(b))) {
+            natalInteractionsList.push(`- **${g.name}**: Thành cục phương vị cực mạnh!`);
+          }
+        });
+
+        const tamHopGroups = [
+          { branches: ["Thân", "Tý", "Thìn"], name: "Tam Hợp Thủy cục (Thân–Tý–Thìn)" },
+          { branches: ["Dần", "Ngọ", "Tuất"], name: "Tam Hợp Hỏa cục (Dần–Ngọ–Tuất)" },
+          { branches: ["Tỵ", "Dậu", "Sửu"], name: "Tam Hợp Kim cục (Tỵ–Dậu–Sửu)" },
+          { branches: ["Hợi", "Mão", "Mùi"], name: "Tam Hợp Mộc cục (Hợi–Mão–Mùi)" },
+        ];
+        tamHopGroups.forEach((g) => {
+          const present = g.branches.filter((b) => zhiSet.has(b));
+          if (present.length === 3) {
+            natalInteractionsList.push(`- **${g.name}**: Đủ cả 3 chữ Tam Hợp thành cục!`);
+          } else if (present.length === 2 && present.includes(g.branches[1])) {
+            natalInteractionsList.push(`- **Bán Tam Hợp (${present.join("–")})**: Có Vượng thần ${g.branches[1]} dẫn cục trong ${g.name}.`);
+          }
+        });
+
+        // 3. Kiểm tra Tứ Mộ Khố & Lộc Thần Nhật Chủ trong Nguyên Cục
+        const moKhoPresent = nZhis
+          .map((z, i) => (MO_KHO_BRANCHES.includes(z) ? `${PILLAR_LABELS[i]} (${z})` : ""))
+          .filter(Boolean);
+        if (moKhoPresent.length > 0) {
+          natalInteractionsList.push(`- **Mộ Khố trong Nguyên Cục**: ${moKhoPresent.join(", ")} (Thìn=Thủy/Thổ khố, Tuất=Hỏa khố, Sửu=Kim khố, Mùi=Mộc khố).`);
+        }
+
+        const locMapLocal: Record<string, string> = {
+          Giáp: "Dần", Ất: "Mão", Bính: "Tỵ", Đinh: "Ngọ", Mậu: "Tỵ",
+          Kỷ: "Ngọ", Canh: "Thân", Tân: "Dậu", Nhâm: "Hợi", Quý: "Tý",
+        };
+        const dayLocZhi = locMapLocal[pillars[2].gan] || "";
+        const locPositions = nZhis
+          .map((z, i) => (z === dayLocZhi ? `${PILLAR_LABELS[i]} (${z})` : ""))
+          .filter(Boolean);
+        if (locPositions.length > 0) {
+          const locDanger: string[] = [];
+          nZhis.forEach((z, i) => {
+            if (z !== dayLocZhi) {
+              if (isBranchClashLocal(z, dayLocZhi)) locDanger.push(`bị ${PILLAR_LABELS[i]} (${z}) XUNG`);
+              if (isBranchHarmLocal(z, dayLocZhi)) locDanger.push(`bị ${PILLAR_LABELS[i]} (${z}) XUYÊN HẠI`);
+            }
+          });
+          natalInteractionsList.push(
+            `- **Lộc Thần Nhật Chủ (${dayLocZhi})**: Xuất hiện tại ${locPositions.join(", ")}${locDanger.length > 0 ? ` — CẢNH BÁO: ${locDanger.join("; ")}` : " — Lộc không bị xung xuyên trong nguyên cục"}.`
+          );
+        }
+
+        // 4. Phân phe Băng Đảng Manh Phái (Phe Dương Mộc-Hỏa-Táo Thổ vs Phe Âm Kim-Thủy-Thấp Thổ)
+        const yangGans = ["Giáp", "Ất", "Bính", "Đinh", "Mậu"];
+        const yangZhis = ["Dần", "Mão", "Tỵ", "Ngọ", "Mùi", "Tuất"];
+        const yangTokens: string[] = [];
+        const yinTokens: string[] = [];
+        pillars.forEach((p, idx) => {
+          const zNorm = normalizeZhiLocal(p.zhi);
+          const rolePos = idx >= 2 ? "Chủ vị" : "Tân vị";
+          if (yangGans.includes(p.gan)) yangTokens.push(`${p.gan}(${PILLAR_LABELS[idx]}-${rolePos})`);
+          else yinTokens.push(`${p.gan}(${PILLAR_LABELS[idx]}-${rolePos})`);
+          if (yangZhis.includes(zNorm)) yangTokens.push(`${zNorm}(${PILLAR_LABELS[idx]}-${rolePos})`);
+          else yinTokens.push(`${zNorm}(${PILLAR_LABELS[idx]}-${rolePos})`);
+        });
+        manhPhaiFactionSummary = `Phe Dương (Mộc–Hỏa–Táo Thổ): ${yangTokens.length} chữ [${yangTokens.join(", ") || "Không"}] | Phe Âm (Kim–Thủy–Thấp Thổ): ${yinTokens.length} chữ [${yinTokens.join(", ") || "Không"}]`;
+
+        // 5. Đánh giá Đắc Lệnh / Đắc Địa sơ bộ cho Tử Bình
+        const dmEl = GAN_INFO[pillars[2].gan]?.element || "";
+        const mEl = ELEMENT_MOTHER[dmEl] || "";
+        const monthMainGan = TANG_DON[nZhis[1]]?.[0] || "";
+        const monthMainEl = GAN_INFO[monthMainGan]?.element || "";
+        const isDacLenh = monthMainEl === dmEl || monthMainEl === mEl;
+        const rootCount = nZhis.filter((z) =>
+          (TANG_DON[z] || []).some((hg) => {
+            const hEl = GAN_INFO[hg]?.element;
+            return hEl === dmEl || hEl === mEl;
+          })
+        ).length;
+        tuBinhRootSummary = `Nguyệt Lệnh (${nZhis[1]} - bản khí ${monthMainGan}/${monthMainEl}): ${isDacLenh ? "ĐẮC LỆNH (được tháng sinh trợ/sinh)" : "THẤT LỆNH (không được tháng sinh trợ)"} | Số Chi có căn Tỷ/Ấn: ${rootCount}/4 chi`;
+      }
+
+      const natalInteractionsStr =
+        natalInteractionsList.join("\n") || "- Nguyên cục 4 trụ khá bình ổn, không có xung/xuyên/hình trực diện nội bộ.";
 
       const dayGan = pillars[2].gan;
       const yearZhi = pillars[0].zhi;
@@ -4855,7 +5164,8 @@ QUY TẮC:
           const truongSinh = getTruongSinh(dayGan, zNorm);
           const ssKey = idx === 0 ? "year" : idx === 1 ? "month" : idx === 2 ? "day" : "hour";
           const ssList = (commonShenSha[ssKey] || []).join(", ") || "Không có";
-          return `  + ${PILLAR_LABELS[idx]}: **${p.gan} ${zNorm}** [Can: ${canTT} | Tàng Can: ${hidden} | Trường Sinh Nhật Chủ: ${truongSinh} | Nạp Âm: ${p.nayin || ""}] — Thần sát: ${ssList}`;
+          const tanChuTag = isManhPhai ? (idx >= 2 ? " [CHỦ VỊ]" : " [TÂN VỊ]") : "";
+          return `  + ${PILLAR_LABELS[idx]}${tanChuTag}: **${p.gan} ${zNorm}** [Can: ${canTT} | Tàng Can: ${hidden} | Trường Sinh Nhật Chủ: ${truongSinh} | Nạp Âm: ${p.nayin || ""}] — Thần sát: ${ssList}`;
         })
         .join("\n");
 
@@ -4868,7 +5178,9 @@ QUY TẮC:
       const motherVal = elementDistribution.find((d) => d.name === motherEl)?.value || 0;
       const totalSupport = selfVal + motherVal;
       const isVuong = totalSupport >= 45;
-      const strengthStr = isVuong ? "Thân Vượng (theo tỷ lệ sơ bộ)" : "Thân Nhược (theo tỷ lệ sơ bộ — cần kiểm chứng lại bằng Đắc Lệnh, Thông Căn, Đắc Địa trong Trích Thiên Tủy)";
+      const strengthStr = isVuong
+        ? `Thân Vượng (lực trợ có trọng số Nguyệt Lệnh: ${totalSupport.toFixed(1)}% — cần đối chiếu thêm Hợp Hóa & Thông Căn theo Trích Thiên Tủy)`
+        : `Thân Nhược (lực trợ có trọng số Nguyệt Lệnh: ${totalSupport.toFixed(1)}% — cần kiểm chứng Đắc Lệnh, Thông Căn và xét Chân Tòng/Giả Tòng theo Trích Thiên Tủy)`;
 
       const allElements = ["Mộc", "Hỏa", "Thổ", "Kim", "Thủy"];
       const presentElements = elementDistribution.map(e => e.name);
@@ -4876,11 +5188,13 @@ QUY TẮC:
 
       const systemInstruction = isManhPhai
         ? `Bạn là Đại sư Bát Tự Manh Phái (Tứ Trụ) uyên thâm, truyền nhân phái mù, tinh thông cốt tủy kinh điển qua các bộ sách: "Manh Phái Mệnh Lý", "Mệnh Lý Khảo Nghiệm", "Mệnh Lý Trân Bảo", "Bát Tự Đoàn Gia" (Đoàn Kiến Nghiệp, Hạ Trọng Kỳ).
+LƯU Ý TỐI THƯỢNG: Bạn đang luận ở **MỤC MANH PHÁI**. TUYỆT ĐỐI KHÔNG dùng tư duy đếm Thân Vượng / Thân Nhược hay Phù Ức Dụng Thần của Tử Bình! Phải luận thuần chất 100% theo **Tân–Chủ, Thể–Dụng, Băng Đảng/Thành Thế, 5 Cách Làm Công (Chế/Hóa/Sinh/Hợp/Mộ), Công Thần–Phế Thần, Mộ Khố, Tương Xuyên, Ám Hợp, Hư Thấu vs Thực Tồn, Lộc Thần, Tặc Bộ & Ứng Kỳ Manh Phái**.
 
 ${MANH_PHAI_CLASSICS_DOCTRINES}
 
 ${THIEN_KHAC_DIA_XUNG_DOCTRINE}`
         : `Bạn là Đại sư Bát Tự (Tứ Trụ Tử Bình) uyên bác, tổng hợp và vận dụng chuẩn mực các đại kinh điển Tứ Trụ đã được lịch sử mệnh học công nhận: 《Tử Bình Chân Thuyên》 & 《Tử Bình Chân Thuyên Bình Chú》, 《Trích Thiên Tủy》 & 《Trích Thiên Tủy Chinh Nghĩa》, 《Cùng Thông Bảo Giám》, 《Uyên Hải Tử Bình》, 《Tam Mệnh Thông Hội》, 《Thần Phong Thông Khảo》, 《Bát Tự Nghiệm Lý》, 《Ngũ Hành Tinh Kỷ》.
+LƯU Ý TỐI THƯỢNG: Bạn đang luận ở **MỤC TỬ BÌNH CHÍNH TÔNG**. Phải luận bài bản, chuẩn xác từ **Đắc Lệnh–Đắc Địa–Đắc Thế**, **Thông Căn Thấu Can**, **Hợp Hóa vs Hợp Trói**, **Điều Hậu (Hàn/Nhiệt/Táo/Thấp)**, **Cách Cục Nguyệt Lệnh (phân biệt rõ Cách Cục Dụng Thần/Tướng Thần với Phù Ức Dụng Thần)**, **Bệnh–Dược**, **Thanh–Trọc & Thông Quan**.
 
 ${TU_BINH_CLASSICS_DOCTRINES}
 
@@ -4890,36 +5204,48 @@ QUY TẮC NẠP ÂM 60 GIÁP TÝ CHUẨN XÁC (《Bát Tự Nghiệm Lý》 & �
 - Canh Thân, Tân Dậu: THẠCH LỰU MỘC (không phải Kim). Nhâm Ngọ, Quý Mùi: Dương Liễu Mộc. Canh Dần, Tân Mão: Tùng Bách Mộc. Mậu Tuất, Kỷ Hợi: Bình Địa Mộc. Nhâm Tý, Quý Sửu: Tang Đố Mộc. Mậu Thìn, Kỷ Tỵ: Đại Lâm Mộc.
 - Nhâm Dần, Quý Mão: Kim Bạch Kim. Canh Tuất, Tân Hợi: Thoa Xuyến Kim. Giáp Ngọ, Ất Mùi: Sa Trung Kim. Giáp Tý, Ất Sửu: Hải Trung Kim. Canh Thìn, Tân Tỵ: Bạch Lạp Kim. Nhâm Thân, Quý Dậu: Kiếm Phong Kim.
 - Bính Ngọ, Đinh Mùi: Thiên Hà Thủy. Giáp Thân, Ất Dậu: Tuyền Trung Thủy. Nhâm Thìn, Quý Tỵ: Trường Lưu Thủy. Bính Tý, Đinh Sửu: Giản Hạ Thủy. Giáp Dần, Ất Mão: Đại Khê Thủy. Nhâm Tuất, Quý Hợi: Đại Hải Thủy.
-- Mậu Ngọ, Kỷ Mùi: Thiên Thượng Hỏa. Bính Thân, Đinh Dậu: Sơn Hạ Hỏa. Giáp Thìn, Ất Tỵ: Phú Đăng Hỏa. Bính Dần, Đinh Mão: Lư Trung Hỏa. Giáp Tuất, Ất Hợi: Sơn Đầu Hỏa. Mậu Tý, Kỷ Sửu: Tích Lịch Hỏa.
+- Mậu Ngọ, Kỷ Mùi: Thiên Thượng Hỏa. Bính Thân, Đinh Dậu: Sơn Hạ Hỏa. Giáp Thìn, Ất Tỵ: Phúc Đăng Hỏa. Bính Dần, Đinh Mão: Lư Trung Hỏa. Giáp Tuất, Ất Hợi: Sơn Đầu Hỏa. Mậu Tý, Kỷ Sửu: Tích Lịch Hỏa.
 - Canh Tý, Tân Sửu: Bích Thượng Thổ. Mậu Thân, Kỷ Dậu: Đại Dịch Thổ. Bính Thìn, Đinh Tỵ: Sa Trung Thổ. Canh Ngọ, Tân Mùi: Lộ Bàng Thổ. Mậu Dần, Kỷ Mão: Thành Đầu Thổ. Bính Tuất, Đinh Hợi: Ốc Thượng Thổ.`;
 
       const isFemale = gender === "female" || gender === "Nữ" || gender === "nu" || gender === "F";
       const genderLabel = isFemale ? "NỮ (NỮ MỆNH)" : "NAM (NAM MỆNH)";
       const personName = name || tuTruForm.name || "Đương số";
 
-      const promptDetails = `
-MỤC TIÊU VÀ NGUYÊN TẮC LUẬN GIẢI KHOA HỌC & CHUYÊN SÂU:
-Viết bản luận mệnh Tứ Trụ chuẩn kinh điển, có chiều sâu học thuật thực chiến, dẫn chiếu rõ nguyên lý từ các bộ kinh điển (như 《Tử Bình Chân Thuyên》, 《Trích Thiên Tủy》, 《Cùng Thông Bảo Giám》, 《Thần Phong Thông Khảo》, 《Tam Mệnh Thông Hội》, 《Uyên Hải Tử Bình》 hoặc 《Manh Phái Mệnh Lý》) vào ngay từng bước luận đoán lá số này. Không nói lý thuyết suông tách rời lá số; mọi nhận định đều phải chỉ rõ Can nào, Chi nào, Tàng Can nào, Thần Sát nào tương tác với nhau.
+      const promptDetails = isManhPhai
+        ? `
+MỤC TIÊU VÀ NGUYÊN TẮC LUẬN GIẢI MANH PHÁI THUẦN CHẤT & THỰC CHIẾN:
+Viết bản luận mệnh Tứ Trụ **chuẩn Manh Phái (Đoàn Kiến Nghiệp – Hạ Trọng Kỳ)**, sắc bén, đọc tượng trực diện vào từng Can, Chi, Tàng Can, Cung vị (Chủ vị Ngày/Giờ vs Tân vị Năm/Tháng), Xuyên–Hình–Xung–Hợp–Ám Hợp–Phá–Mộ Khố. TUYỆT ĐỐI KHÔNG rơi vào lối luận Thân Vượng/Thân Nhược hay Phù Ức Dụng Thần của Tử Bình!
 
 BẮT BUỘC SỬ DỤNG Markdown Headers (###) cho các phần sau:
 
-### I. KHÁI QUÁT BẢN THỂ, THÔNG CĂN THẤU CAN & ĐIỀU HẬU
-- Phân tích Nhật Chủ (${pillars[2].gan}) theo khí chất, Vòng Trường Sinh qua 4 trụ, mức độ Thông Căn – Thấu Can (《Trích Thiên Tủy》).
-- Phân tích Điều Hậu (《Cùng Thông Bảo Giám》): Khí hậu tháng sinh (${pillars[1].zhi}) là Hàn/Nhiệt/Táo/Thấp; lá số có cần Hỏa sưởi hay Thủy nhuận không, trong nguyên cục đã có sẵn Điều Hậu thần hay phải chờ Đại Vận?
+### I. PHÂN ĐỊNH TÂN – CHỦ, THỂ – DỤNG & THẾ CỤC BĂNG ĐẢNG (MANH PHÁI)
+- Phân định rành mạch **Chủ vị (Ngày–Giờ)** vs **Tân vị (Năm–Tháng)**, **Thể** vs **Dụng**, **Phe Dương (Mộc–Hỏa–Táo Thổ)** vs **Phe Âm (Kim–Thủy–Thấp Thổ)**, **Hư Thấu vs Thực Tồn**.
 
-### II. CÁCH CỤC, BỆNH – DƯỢC & DỤNG THẦN (HOẶC THẾ CỤC – LÀM CÔNG MANH PHÁI)
-- ${isManhPhai ? "Phân tích Thế Cục Băng Đảng, Thể – Dụng, Tân – Chủ, Hiệu suất Làm Công, Khai/Đóng Mộ Khố & Bắt Tặc (Manh Phái)." : "Định Cách Cục từ Nguyệt Lệnh (《Tử Bình Chân Thuyên》), phân tích Thành Cách hay Phá Cách, Tướng Thần / Cứu Ứng Thần; kết hợp thuyết Bệnh – Dược (《Thần Phong Thông Khảo》) và Thanh – Trọc / Thông Quan (《Trích Thiên Tủy》)."}
-- Chốt rõ ràng: Dụng Thần, Hỷ Thần, Kỵ Thần (hoặc Công Thần, Phế Thần, Kỵ Quỷ), kèm Ngũ Hành Thông Quan khi xung khắc xảy ra.
+### II. HIỆU SUẤT LÀM CÔNG, CÔNG THẦN – PHẾ THẦN, MỘ KHỐ & PHẢN CỤC
+- Chốt rõ phương pháp Làm Công (Chế / Hóa / Sinh / Hợp / Mộ), hiệu suất cao hay thấp, phân định **Công Thần – Phế Thần – Kỵ Quỷ**, Mộ Khố đóng hay mở, có Tặc Bộ hay Phản Cục không.
+
+### III. TƯỢNG PHÁP 4 TRỤ, LỘC THẦN & LỤC THÂN MANH PHÁI
+- Đọc tượng chi tiết 4 Trụ (kèm Xuyên/Ám Hợp/Hình/Xung/Phá nội cục, Tuần Không, Thai Nguyên, Mệnh Cung) và phân tích đủ 5 đối tượng: Bản thân, Cha, Mẹ, Phối ngẫu (${isFemale ? "Chồng" : "Vợ"}), Con cái.
+
+### IV. TƯỢNG SỰ NGHIỆP, TÀI KHỐ & SỨC KHỎE (LỘC – THỌ – TẬT)
+- Đọc tượng ngành nghề, nguồn thu từ Chủ/Tân vị, Tài khố và độ an toàn của Thể / Lộc Thần.`
+        : `
+MỤC TIÊU VÀ NGUYÊN TẮC LUẬN GIẢI TỬ BÌNH CHÍNH TÔNG & CHUYÊN SÂU:
+Viết bản luận mệnh Tứ Trụ chuẩn kinh điển Tử Bình, dẫn chiếu trực tiếp nguyên lý từ 《Tử Bình Chân Thuyên》, 《Trích Thiên Tủy》, 《Cùng Thông Bảo Giám》, 《Thần Phong Thông Khảo》, 《Tam Mệnh Thông Hội》, 《Uyên Hải Tử Bình》 vào từng Can, Chi, Tàng Can, Hợp Hóa, Thần Sát của lá số này.
+
+BẮT BUỘC SỬ DỤNG Markdown Headers (###) cho các phần sau:
+
+### I. KHÁI QUÁT BẢN THỂ, ĐẮC LỆNH – THÔNG CĂN & ĐIỀU HẬU
+- Phân tích Nhật Chủ (${pillars[2].gan}), Đắc Lệnh – Đắc Địa – Đắc Sinh – Đắc Trợ, Thông Căn Thấu Can, Hợp Hóa vs Hợp Trói (《Trích Thiên Tủy》) và Điều Hậu Hàn–Nhiệt–Táo–Thấp (《Cùng Thông Bảo Giám》).
+
+### II. ĐỊNH CÁCH CỤC NGUYỆT LỆNH, BỆNH – DƯỢC & DỤNG THẦN
+- Định Cách Cục từ Nguyệt Lệnh (《Tử Bình Chân Thuyên》), phân biệt Cách Cục Dụng Thần/Tướng Thần với Phù Ức/Điều Hậu Dụng Thần, phân tích Thành Cách hay Phá Cách, Bệnh–Dược (《Thần Phong Thông Khảo》) & Thanh–Trọc / Thông Quan.
 
 ### III. LUẬN GIẢI BỐN TRỤ, THAI NGUYÊN – MỆNH CUNG & LỤC THÂN GIA ĐẠO
-- Phân tích 4 Trụ (Năm, Tháng, Ngày, Giờ) kèm Tàng Can, Nạp Âm, Trường Sinh, Thần Sát, Tuần Không (${nienKhong} / ${nhatKhong}), Thai Nguyên (${thaiNguyen}), Mệnh Cung (${menhCung}).
-- **PHÂN TÍCH TÍNH CÁCH & TƯƠNG TÁC 5 ĐỐI TƯỢNG (BẮT BUỘC ĐỦ)**: Bản thân đương số, Người Cha, Người Mẹ, Người Phối Ngẫu (${isFemale ? "Chồng" : "Vợ"}), Con Cái.
+- Phân tích 4 Trụ kèm Tàng Can, Nạp Âm, Trường Sinh, Thần Sát, Tuần Không (${nienKhong} / ${nhatKhong}), Thai Nguyên (${thaiNguyen}), Mệnh Cung (${menhCung}) và đủ 5 đối tượng: Bản thân, Cha, Mẹ, Phối ngẫu (${isFemale ? "Chồng" : "Vợ"}), Con cái.
 
 ### IV. SỰ NGHIỆP, TÀI LỘC & SỨC KHỎE NGUYÊN CỤC
-- Sự nghiệp, chức quyền, ngành nghề kích hoạt tối đa Dụng thần/Công thần.
-- Tài lộc, Tài khố, khả năng tích lũy và rủi ro hao tài.
-- Sức khỏe gốc & cơ quan ngũ hành yếu điểm cần giữ gìn suốt đời.
-`;
+- Sự nghiệp, chức quyền, ngành nghề kích hoạt tối đa Dụng thần; Tài lộc & Tài khố; Sức khỏe gốc theo Ngũ Hành thừa thiếu.`;
 
       let baziPersonHeader = "";
       if (activeImage) {
@@ -4934,17 +5260,22 @@ BẮT BUỘC SỬ DỤNG Markdown Headers (###) cho các phần sau:
 `;
       } else if (tuTruChartGenerated && lunar && pillars && pillars.length >= 4) {
         baziPersonHeader = `
-[HỒ SƠ LÁ SỐ BÁT TỰ ĐẦY ĐỦ CỦA ĐƯƠNG SỐ]:
+[HỒ SƠ LÁ SỐ BÁT TỰ ĐẦY ĐỦ CỦA ĐƯƠNG SỐ — TRƯỜNG PHÁI: ${isManhPhai ? "MANH PHÁI CHÍNH TÔNG" : "TỬ BÌNH CHÍNH TÔNG"}]:
 - Họ và tên: ${personName} | GIỚI TÍNH: ${genderLabel}
 ${tuTruForm.day ? `- Sinh (Dương lịch): ${tuTruForm.day}/${tuTruForm.month}/${tuTruForm.year} - ${tuTruForm.hour} giờ` : ""}
 ${lunar ? `- Sinh (Âm lịch): Ngày ${lunar.getDay()}/${Math.abs(lunar.getMonth())}/${lunar.getYear()} (Tiết khí: ${JIE_QI_MAP[lunar.getJieQi()] || lunar.getJieQi() || "Không rõ"})` : ""}
 - **CHI TIẾT 4 TRỤ (KÈM TÀNG CAN, THẬP THẦN, TRƯỜNG SINH, NẠP ÂM & THẦN SÁT)**:
 ${natalPillarDetailsStr}
-- **THÔNG SỐ BỔ TRỢ**:
-  + Nhật Chủ: ${pillars[2]?.gan} (${dayMasterElement}) — Đánh giá sơ bộ: ${strengthStr}
-  + Tỷ lệ Ngũ Hành (Can & Tàng Can): ${distStrings} | Ngũ Hành khuyết: ${absentElements.length > 0 ? absentElements.join(", ") : "Đầy đủ cả 5 hành"}
+- **THÔNG SỐ BỔ TRỢ CHUYÊN BIỆT (${isManhPhai ? "MANH PHÁI" : "TỬ BÌNH"})**:
+${isManhPhai ? `  + Nhật Chủ: ${pillars[2]?.gan} (${dayMasterElement}) | Phân vị: Chủ vị = Trụ Ngày & Trụ Giờ; Tân vị = Trụ Năm & Trụ Tháng
+  + Phân bố Thế Phe Băng Đảng: ${manhPhaiFactionSummary}
+  + Ngũ Hành khuyết trong 4 trụ: ${absentElements.length > 0 ? absentElements.join(", ") : "Đủ cả 5 hành"}` : `  + Nhật Chủ: ${pillars[2]?.gan} (${dayMasterElement}) — ${strengthStr}
+  + Kiểm tra Đắc Lệnh & Thông Căn sơ bộ: ${tuBinhRootSummary}
+  + Tỷ lệ Ngũ Hành có trọng số Nguyệt Lệnh (Can & Tàng Can): ${distStrings} | Ngũ Hành khuyết: ${absentElements.length > 0 ? absentElements.join(", ") : "Đầy đủ cả 5 hành"}`}
   + Thai Nguyên: ${thaiNguyen} | Cung Mệnh: ${menhCung} | Niên Không (Tuần Không Năm): ${nienKhong} | Nhật Không (Tuần Không Ngày): ${nhatKhong}
   + Thời điểm đang khảo sát: Năm hiện tại ${nowYear} | ${viewingYearSummaryStr || `Năm xem ${targetViewingYear}`}
+- **TƯƠNG TÁC NỘI TẠI TRONG NGUYÊN CỤC (4 TRỤ GỐC — ĐÃ TÍNH CHÍNH XÁC 100%)**:
+${natalInteractionsStr}
 - **10 ĐẠI VẬN (ĐÃ TÍNH CHUẨN TIẾT KHÍ)**:
 ${daYunStr || "- Chưa tính được đại vận"}
 
@@ -4958,7 +5289,7 @@ ${tueVanInteractionsStr}
 3. **CẤP ĐỘ LƯU NIÊN (CÁC NĂM TRỌNG YẾU) vs BÁT TỰ GỐC**:
 ${luuNienInteractionsStr}
 
-4. **CẤP ĐỘ LƯU NGUYỆT (12 THÁNG TRONG NĂM ${targetViewingYear})**:
+4. **CẤP ĐỘ LƯU NGUYỆT (12 THÁNG TIẾT KHÍ TRONG NĂM ${targetViewingYear})**:
 ${luuNguyetInteractionsStr}
 `;
       } else {
@@ -4990,11 +5321,11 @@ ${isFemale ? `   - ĐƯƠNG SỐ LÀ NỮ MỆNH:
       const hasCustomQuestion = (question && question.trim().length > 0) || activeImage || !pillars || pillars.length === 0 || !lunar || !tuTruChartGenerated;
 
       const questionPromptDetails = `
-[NGUYÊN TẮC QUAN TRỌNG KHI TRẢ LỜI CÂU HỎI HỎI-ĐÁP BÁT TỰ]:
-1. TRẢ LỜI ĐÚNG TRỌNG TÂM CÂU HỎI: Đọc kỹ câu hỏi/yêu cầu của người dùng và trả lời TRỰC TIẾP, NẮM ĐÚNG Ý CHÍNH. Nếu hỏi về Thiên Khắc Địa Xung, Đại Vận, Lưu Niên, công việc hay sức khỏe người thân, BẮT BUỘC đối chiếu thẳng vào [DỮ LIỆU PHÂN TÍCH TƯƠNG TÁC TỰ ĐỘNG] và nguyên lý kinh điển trong hệ thống.
+[NGUYÊN TẮC QUAN TRỌNG KHI TRẢ LỜI CÂU HỎI HỎI-ĐÁP BÁT TỰ (${isManhPhai ? "MANH PHÁI" : "TỬ BÌNH"})]:
+1. TRẢ LỜI ĐÚNG TRỌNG TÂM CÂU HỎI: Đọc kỹ câu hỏi/yêu cầu của người dùng và trả lời TRỰC TIẾP, NẮM ĐÚNG Ý CHÍNH. Đối chiếu thẳng vào [TƯƠNG TÁC NỘI TẠI TRONG NGUYÊN CỤC] và [DỮ LIỆU PHÂN TÍCH TƯƠNG TÁC TỰ ĐỘNG] trong hệ thống.
 2. KHÔNG TRẢ LỜI DƯ VÀ KHÔNG LAN MAN: Tuyệt đối KHÔNG lặp lại toàn bộ bài luận tổng quan 8 phần nếu người dùng chỉ hỏi 1 vấn đề cụ thể.
-3. PHÂN TÍCH CHUYÊN SÂU & DẪN CHỨNG KINH ĐIỂN: Vận dụng đúng nguyên lý kinh điển (Cách Cục, Thông Căn, Điều Hậu, Bệnh–Dược hoặc Thể–Dụng Manh Phái) cùng Can Chi, Tàng Can, Thập Thần, Hỷ Kỵ, Đại Vận/Lưu Niên liên quan để lý giải thấu đáo.
-4. KẾT LUẬN & GIẢI PHÁP CỤ THỂ: Đưa ra nhận định dứt khoát kèm lời khuyên Thông Quan / Ứng Tượng / sức khỏe thực tế giải quyết đúng vấn đề người dùng hỏi.
+3. PHÂN TÍCH CHUYÊN SÂU & ĐÚNG TRƯỜNG PHÁI: ${isManhPhai ? "Vận dụng THUẦN CHẤT Manh Phái (Tân–Chủ, Thể–Dụng, Băng Đảng, Làm Công, Khai/Đóng Mộ Khố, Tương Xuyên, Ám Hợp, Hư Thấu/Thực Tồn, Lộc Thần, Ứng Kỳ) — KHÔNG trộn lẫn Thân Vượng/Nhược Tử Bình." : "Vận dụng chuẩn mực Tử Bình kinh điển (Đắc Lệnh–Thông Căn, Hợp Hóa vs Hợp Trói, Cách Cục Nguyệt Lệnh, Điều Hậu, Bệnh–Dược, Dụng/Hỷ/Kỵ Thần & Thông Quan)."}
+4. KẾT LUẬN & GIẢI PHÁP CỤ THỂ: Đưa ra nhận định dứt khoát, giải thích dễ hiểu vì sao tốt/xấu kèm lời khuyên thực tế (Thông Quan / Ứng Tượng / hành động cụ thể) giải quyết đúng vấn đề người dùng hỏi.
 `;
 
       const baguaContext = localStorage.getItem("bagua_calendar_context") || "";
@@ -5053,7 +5384,7 @@ ${isFemale ? `   - ĐƯƠNG SỐ LÀ NỮ MỆNH:
 
 YÊU CẦU BẮT BUỘC:
 1. BẮT ĐẦU VIẾT NỐI TIẾP NGAY LẬP TỨC từ vị trí dừng dở dang ở trên. Tuyệt đối KHÔNG lặp lại bất kỳ câu chữ nào đã xuất hiện trước đó, KHÔNG chào hỏi lại.
-2. Luận giải hoàn thiện nốt tất cả các mục còn thiếu (Sự nghiệp, Tài lộc, Sức khỏe, Đại vận, Lời khuyên Phong thủy cải mệnh, v.v.) một cách trọn vẹn, chi tiết nhất.`;
+2. Luận giải hoàn thiện nốt tất cả các mục còn thiếu (Sự nghiệp, Tài lộc, Sức khỏe, Đại vận, Lưu niên, Hóa giải thực tế...) một cách trọn vẹn, nhất quán 100% với lập luận trước đó.`;
 
           updateBaziPhase("🔮 Đang viết tiếp đoạn dở...");
           setIsAnalyzing(true);
@@ -5112,20 +5443,52 @@ YÊU CẦU BẮT BUỘC:
       }
 
       if (!hasCustomQuestion) {
-        // 2-Stream Parallel Bazi Analysis: cuts total waiting time while keeping full 8-section classical depth!
-        const part1Prompt = `Hãy thực hiện trọn vẹn NỬA ĐẦU (PHẦN I đến PHẦN IV) của bài luận giải chuyên sâu Bát Tự (Tứ Trụ) theo ${isManhPhai ? "Manh Phái" : "Tử Bình"} dựa trên kho kinh điển trong hệ thống.
+        // Sequential 2-Phase Context-Preserving Analysis:
+        // Phase 1 streams Part I–IV live, then Phase 2 receives Part I–IV verbatim so all 10 Đại Vận, Lưu Niên & TKĐX are 100% consistent!
+        const part1Prompt = isManhPhai
+          ? `Hãy thực hiện trọn vẹn NỬA ĐẦU (PHẦN I đến PHẦN IV) của bài luận giải chuyên sâu Bát Tự (Tứ Trụ) theo **MANH PHÁI CHÍNH TÔNG (Đoàn Kiến Nghiệp – Hạ Trọng Kỳ)**.
+⚠️ LƯU Ý CỐT TỬ: TUYỆT ĐỐI KHÔNG luận kiểu đếm Thân Vượng / Thân Nhược hay Phù Ức Dụng Thần của Tử Bình! Phải bám sát [TƯƠNG TÁC NỘI TẠI TRONG NGUYÊN CỤC] và luận trực diện vào từng Can Chi (không nhảy sang Phần V-VIII):
+
+### I. PHÂN ĐỊNH TÂN – CHỦ, THỂ – DỤNG & THẾ CỤC BĂNG ĐẢNG (MANH PHÁI)
+- **Tân – Chủ (Cung vị)**: Phân tách rạch ròi tài nguyên nằm ở **Chủ vị (Trụ Ngày ${pillars[2].gan} ${pillars[2].zhi} & Trụ Giờ ${pillars[3].gan} ${pillars[3].zhi})** với tài nguyên nằm ở **Tân vị (Trụ Năm ${pillars[0].gan} ${pillars[0].zhi} & Trụ Tháng ${pillars[1].gan} ${pillars[1].zhi})**.
+- **Thể – Dụng**: Xác định rõ trong lá số này chữ nào là **Thể** (Nhật Chủ ${pillars[2].gan}, Ấn, Tỷ Kiếp, Lộc Thần, công cụ Thực Thần), chữ nào là **Dụng** (Tài, Quan Sát, thành quả Thương Quan). Phân biệt **Hư Thấu** (Can không căn — chủ danh tiếng/lời nói) và **Thực Tồn** (Chi có căn — chủ vật chất/tài sản thực).
+- **Thế Cục & Băng Đảng**: Dựa trên phân bố Phe Dương (Mộc–Hỏa–Táo Thổ) vs Phe Âm (Kim–Thủy–Thấp Thổ) và các cặp Xung/Xuyên/Hình/Hợp/Ám Hợp nội cục, kết luận lá số có **Thành Thế** để chế phục không hay ở trạng thái cân bằng/hỗn chiến?
+
+### II. CƠ CHẾ & HIỆU SUẤT LÀM CÔNG, MỘ KHỐ, TẶC BỘ & PHẢN CỤC
+- **5 Phương pháp Làm Công**: Chỉ rõ lá số đang Làm Công theo phương pháp nào (**Chế Dụng, Hóa Dụng, Sinh Dụng, Hợp Dụng [kể cả Ám Hợp], hay Mộ Dụng**)? Dụng ở Tân vị có đường dây chảy về Chủ vị không?
+- **Công Thần – Phế Thần – Quỷ vs Quan**: Chốt rõ chữ nào là **Công Thần** (tạo ra phú quý), chữ nào là **Phế Thần** (vô ích/cản trở), Quan Sát là **Quan** (chế/hóa được) hay biến thành **Quỷ** (khắc ngược Thể/Lộc)?
+- **Tứ Mộ Khố & Bắt Tặc (Tặc Bộ)**: Kiểm tra kỹ Thìn/Tuất/Sửu/Mùi trong nguyên cục đang **Đóng hay Mở Khố** (Khai Khố), có cấu trúc **Bắt Tặc** hay nguy cơ **Phản Cục** không?
+- **Chốt Trục Cốt Lõi Manh Phái** (dùng xuyên suốt để luận 10 Đại Vận & Lưu Niên ở Phần V–VIII): Ghi rõ **Thế cục làm công, Công Thần tối trọng, Kỵ chữ gây Phản Cục / Đảo Lộc**.
+
+### III. TƯỢNG PHÁP BỐN TRỤ, LỘC THẦN & LỤC THÂN MANH PHÁI
+- Đọc tượng chi tiết **Trụ Năm (${pillars[0].gan} ${pillars[0].zhi} - ${pillars[0].nayin})**, **Trụ Tháng (${pillars[1].gan} ${pillars[1].zhi} - ${pillars[1].nayin})**, **Trụ Ngày (${pillars[2].gan} ${pillars[2].zhi} - ${pillars[2].nayin})**, **Trụ Giờ (${pillars[3].gan} ${pillars[3].zhi} - ${pillars[3].nayin})** kèm Tàng Can, Trường Sinh, Thần Sát, Tuần Không (${nienKhong} / ${nhatKhong}), Thai Nguyên (${thaiNguyen}), Mệnh Cung (${menhCung}), và đặc biệt soi kỹ độ an toàn của **Lộc Thần** (có bị Xuyên/Xung/Phá không).
+- **ĐỌC TƯỢNG LỤC THÂN 5 ĐỐI TƯỢNG (BẮT BUỘC ĐỦ)**:
+  + **1. Bản thân đương số** (Tượng Nhật Chủ ${pillars[2].gan} + khí chất trụ ngày & Công Thần).
+  + **2. Người Cha** (Tượng Tài tinh / Tân vị Năm–Tháng).
+  + **3. Người Mẹ** (Tượng Ấn tinh / Cung Phụ Mẫu).
+  + **4. Người Phối Ngẫu (${isFemale ? "Chồng" : "Vợ"})** (Kết hợp Cung Phu Thê Chi Ngày ${pillars[2].zhi} + Chính tinh/Phó tinh theo quy tắc Đổi Tượng Manh Phái; soi kỹ Xuyên/Xung/Ám Hợp vào Cung Phu Thê).
+  + **5. Con Cái** (Tượng Trụ Giờ ${pillars[3].gan} ${pillars[3].zhi} + Tử Tức tinh).
+- **Hình khắc Lục Thân đa chiều**: Nếu thấy Xuyên/Xung nặng vào cung/tinh người thân, bắt buộc nêu rõ các biểu hiện thực tế (xa cách địa lý, khắc khẩu, ly hôn, phẫu thuật/bệnh mãn tính, hoặc nghề nghiệp hợp tượng hình sát) — tuyệt đối không phán cực đoan một chiều.
+
+### IV. TƯỢNG SỰ NGHIỆP, TÀI KHỐ & SỨC KHỎE (LỘC – THỌ – TẬT)
+- **Tượng Nghề Nghiệp & Cấp Bậc**: Cấp bậc phú quý dựa trên hiệu suất Làm Công; định hướng làm công chức/tổ chức (Tân vị Quan Ấn) hay kinh doanh/tự do (Chủ vị Thực Thương/Tài Khố).
+- **Tài Lộc & Khai Khố**: Tiền đến từ nguồn nào (chính ngạch, hợp tác ngầm Ám Hợp, hay mở Tài Khố), nguy cơ hao tán do Phế Thần/Kiếp Tài/Khố vỡ.
+- **Sức Khỏe & Tật Ách Manh Phái**: Đọc tượng ngũ hành bị Xuyên/Xung/Khắc nặng và trạng thái Thể/Lộc Thần để cảnh báo đúng bộ phận cơ thể cần giữ gìn.`
+          : `Hãy thực hiện trọn vẹn NỬA ĐẦU (PHẦN I đến PHẦN IV) của bài luận giải chuyên sâu Bát Tự (Tứ Trụ) theo **TỬ BÌNH CHÍNH TÔNG** dựa trên kho kinh điển trong hệ thống.
 BẮT BUỘC phải viết ĐẦY ĐỦ, CHI TIẾT, DẪN CHIẾU NGUYÊN LÝ KINH ĐIỂN TRỰC TIẾP VÀO TỪNG CAN CHI CỦA LÁ SỐ (tuyệt đối không nhảy sang Phần V-VIII):
 
-### I. KHÁI QUÁT BẢN THỂ, THÔNG CĂN THẤU CAN & ĐIỀU HẬU (BÁT TỰ TỔNG QUAN)
-- Phân tích Nhật Chủ (${pillars[2].gan}): Tính chất vật lý, khí chất nội tâm, Vòng Trường Sinh qua 4 trụ, đánh giá mức độ **Thông Căn – Thấu Can** và **Đắc Lệnh / Đắc Địa / Đắc Thế** (theo 《Trích Thiên Tủy》 — tuyệt đối không chỉ nhìn % thô).
-- Luận về **Điều Hậu** (theo 《Cùng Thông Bảo Giám》): Đánh giá trạng thái Hàn, Nhiệt, Táo, Thấp của tháng sinh (${pillars[1].zhi}); lá số thiếu hay đủ Hỏa sưởi / Thủy nhuận, điều hậu có ảnh hưởng thế nào đến tâm tính, sức khỏe và thành tựu?
+### I. KHÁI QUÁT BẢN THỂ, ĐẮC LỆNH – THÔNG CĂN, HỢP HÓA & ĐIỀU HẬU
+- **Nhật Chủ (${pillars[2].gan}) & Cường Nhược thực chất (《Trích Thiên Tủy》)**: Phân tích khí chất vật lý của ${pillars[2].gan}, Vòng Trường Sinh qua 4 trụ, kiểm tra đủ 4 tầng **Đắc Lệnh (Nguyệt Lệnh ${pillars[1].zhi}) – Đắc Địa (Thông Căn) – Đắc Sinh – Đắc Trợ** để chốt chính xác: Thân Vượng, Thân Nhược, Trung Hòa, Chuyên Vượng, hay Chân Tòng / Giả Tòng (không tin mù quáng vào % thô).
+- **Xét Hợp Hóa vs Hợp Trói**: Đối chiếu [TƯƠNG TÁC NỘI TẠI TRONG NGUYÊN CỤC], kiểm tra mọi cặp Thiên Can Ngũ Hợp, Địa Chi Lục Hợp / Tam Hợp / Tam Hội xem có được Nguyệt Lệnh ủng hộ để **Hợp Hóa thành công** hay chỉ là **Hợp Trói (Hợp Bất Hóa)**.
+- **Điều Hậu (《Cùng Thông Bảo Giám》)**: Đánh giá trạng thái Hàn, Nhiệt, Táo, Thấp của tháng sinh (${pillars[1].zhi}); lá số có cấp thiết cần Bính/Đinh Hỏa sưởi ấm hay Nhâm/Quý Thủy tưới mát không, trong nguyên cục đã có sẵn Điều Hậu thần hữu căn hay phải chờ Đại Vận?
 
-### II. CÁCH CỤC (HOẶC THẾ CỤC), BỆNH – DƯỢC & DỤNG THẦN CHI TIẾT
-- ${isManhPhai ? "Luận Thế Cục Manh Phái: Phân định Băng Đảng (phe Kim Thủy vs phe Mộc Hỏa Táo Thổ), Thể – Dụng, Tân – Chủ (Chủ vị Ngày/Giờ vs Tân vị Năm/Tháng), Hiệu suất Làm Công, Mộ Khố đóng/mở và có Phản Cục hay Tặc Bộ gì không." : "Định Cách Cục chuẩn theo Nguyệt Lệnh (《Tử Bình Chân Thuyên》): Cách cục gì, đã Thành Cách chưa hay bị Phá Cách bởi chữ nào, có Tướng Thần / Cứu Ứng Thần để Phá nhi Phục Thành không? Kết hợp thuyết Bệnh – Dược (《Thần Phong Thông Khảo》) và Thanh – Trọc / Thông Quan (《Trích Thiên Tủy》)."}
-- Xác định dứt khoát: **Dụng Thần – Hỷ Thần – Kỵ Thần** (hoặc **Công Thần – Phế Thần – Kỵ Quỷ**) cùng Ngũ Hành Thông Quan nếu nguyên cục có đối chiến.
+### II. ĐỊNH CÁCH CỤC NGUYỆT LỆNH, BỆNH – DƯỢC & CHỐT DỤNG THẦN
+- **Định Cách Cục chuẩn Nguyệt Lệnh (《Tử Bình Chân Thuyên》)**: Xét Bản khí/Trung khí/Dư khí trong Nguyệt Lệnh (${pillars[1].zhi}) thấu xuất Can nào (hay thuộc Kiến Lộc / Dương Nhẫn Cách) để định Cách Cục chính tông; phân tích đã **Thành Cách** chưa, bị chữ nào **Phá Cách**, có **Tướng Thần / Cứu Ứng Thần** để "Phá nhi Phục Thành" không?
+- **Phân biệt rõ Cách Cục Dụng Thần vs Phù Ức / Điều Hậu Dụng Thần**, kết hợp thuyết **Bệnh – Dược (《Thần Phong Thông Khảo》)** và **Thanh – Trọc / Thông Quan (《Trích Thiên Tủy》)**.
+- **CHỐT DỨT KHOÁT (dùng nhất quán 100% cho Phần V–VIII)**: **Dụng Thần – Hỷ Thần – Kỵ Thần – Nhàn Thần** và **Ngũ Hành Thông Quan** khi nguyên cục có giao chiến.
 
 ### III. LUẬN GIẢI CHI TIẾT BỐN TRỤ, THAI NGUYÊN – MỆNH CUNG & LỤC THÂN GIA ĐẠO
-- **Trụ Năm (${pillars[0].gan} ${pillars[0].zhi} - ${pillars[0].nayin})**: Gốc rễ tổ tiên, ông bà, phúc đức dòng họ, thời thiếu niên (0-16 tuổi). Luận rõ Tàng Can, Trường Sinh, Thần Sát (${commonShenSha.year.join(", ") || "Không có"}) và ảnh hưởng Tuần Không (${nienKhong}).
+- **Trụ Năm (${pillars[0].gan} ${pillars[0].zhi} - ${pillars[0].nayin})**: Gốc rễ tổ tiên, ông bà, phúc đức dòng họ, thời thiếu niên (0-16 tuổi). Luận rõ Tàng Can, Trường Sinh, Thần Sát (${commonShenSha.year.join(", ") || "Không có"}) và Tuần Không (${nienKhong}).
 - **Trụ Tháng (${pillars[1].gan} ${pillars[1].zhi} - ${pillars[1].nayin})**: Đề cương sự nghiệp, cha mẹ, anh chị em và thời thanh niên (16-32 tuổi). Thần sát: ${commonShenSha.month.join(", ") || "Không có"}.
 - **Trụ Ngày (${pillars[2].gan} ${pillars[2].zhi} - ${pillars[2].nayin})**: Nhật Chủ là bản thân, Chi Ngày là Cung Phu Thê biểu thị hôn nhân & bạn đời, thời trung niên (32-48 tuổi). Thần sát: ${commonShenSha.day.join(", ") || "Không có"} và Nhật Không (${nhatKhong}).
 - **Trụ Giờ (${pillars[3].gan} ${pillars[3].zhi} - ${pillars[3].nayin})**: Cung Tử Tức (con cái), cấp dưới, hậu vận và tài sản tích lũy cuối đời (từ 48 tuổi trở đi). Thần sát: ${commonShenSha.hour.join(", ") || "Không có"}.
@@ -5136,32 +5499,59 @@ BẮT BUỘC phải viết ĐẦY ĐỦ, CHI TIẾT, DẪN CHIẾU NGUYÊN LÝ K
   + **3. Người Mẹ** (Ấn tinh Chính/Thiên Ấn + Cung Phụ Mẫu Trụ Tháng).
   + **4. Người Phối Ngẫu (${isFemale ? "Chồng" : "Vợ"})** (Chi Ngày Phu Thê cung + ${isFemale ? "Quan Sát tinh" : "Tài tinh"}).
   + **5. Con Cái** (Trụ Giờ Tử Tức cung + ${isFemale ? "Thực Thương tinh" : "Quan Sát tinh"}).
-- **Tương tác Lục Thân & Hình Khắc**: Đánh giá mức độ hòa hợp hay xung khắc/cách trở giữa đương số với cha mẹ, anh em, vợ/chồng, con cái (khi sinh con hoặc lập gia đình thì vượng hay xung Trụ nào).
+- **Tương tác Lục Thân & Hình Khắc đa chiều**: Nếu thấy dấu hiệu xung khắc mạnh với cha/mẹ/phối ngẫu/con cái, bắt buộc phân tích song song các trường hợp ứng nghiệm thực tế (sống xa cách địa lý, khắc khẩu bất đồng quan điểm, ly hôn/bán khoán, sức khỏe/phẫu thuật, nghề nghiệp hợp tượng) — tuyệt đối không phán cực đoan một chiều.
 
 ### IV. SỰ NGHIỆP, TÀI LỘC & SỨC KHỎE NGUYÊN CỤC
-- Con đường Sự nghiệp & Công danh: Ngành nghề, vị thế (làm chủ vs làm công chức/quản lý), hướng phát triển kích hoạt tối đa Dụng thần / Công thần.
+- Con đường Sự nghiệp & Công danh: Ngành nghề, vị thế (làm chủ vs làm quản lý/chuyên môn), hướng phát triển kích hoạt tối đa Dụng Thần & Hỷ Thần.
 - Tài lộc & Tài khố: Khả năng kiếm tiền, giữ tiền, đầu tư, khai mở Tài khố (nếu có Thìn/Tuất/Sửu/Mùi).
-- Sức khỏe & Tai ương tiềm tàng: Bệnh lý gốc theo Ngũ Hành thừa/thiếu và các điểm Xung/Hình/Xuyên có sẵn trong Bát Tự gốc.`;
+- Sức khỏe & Tai ương tiềm tàng: Bệnh lý gốc theo Ngũ Hành thừa/thiếu, Hàn/Táo và các điểm Xung/Hình/Xuyên có sẵn trong Bát Tự gốc.`;
 
-        const part2Prompt = `Hãy thực hiện trọn vẹn NỬA SAU (PHẦN V đến PHẦN VIII) của bài luận giải chuyên sâu Bát Tự (Tứ Trụ) cho cùng lá số này (KHÔNG chào hỏi, KHÔNG viết lại Phần I-IV, bắt đầu ngay bằng ### V.).
-BẮT BUỘC phân tích RẤT CHI TIẾT, DẪN CHỨNG CHUẨN XÁC TỪNG CAN CHI VÀ DỮ LIỆU TƯƠNG TÁC TỰ ĐỘNG ĐÃ CẤP TRONG HỆ THỐNG:
+        const part2Prompt = isManhPhai
+          ? `Hãy thực hiện trọn vẹn NỬA SAU (PHẦN V đến PHẦN VIII) của bài luận giải **MANH PHÁI CHÍNH TÔNG** cho cùng lá số này (KHÔNG chào hỏi, KHÔNG viết lại Phần I–IV, bắt đầu ngay bằng ### V.).
+⚠️ YÊU CẦU TỐI THƯỢNG: PHẢI KẾ THỪA & NHẤT QUÁN 100% với **Thế Cục Băng Đảng, Tân–Chủ, Thể–Dụng, Công Thần, Phế Thần, Mộ Khố & Phản Cục** mà bạn vừa chốt ở Phần I–IV! TUYỆT ĐỐI KHÔNG tự mâu thuẫn hay nhảy sang luận Dụng Thần Phù Ức của Tử Bình!
+
+### V. ỨNG KỲ ĐẠI VẬN 1 ĐẾN 5 ĐẦU ĐỜI (THEO MANH PHÁI)
+Phân tích CHI TIẾT TỪNG ĐẠI VẬN (từ Đại vận 1 đến Đại vận 5), tuyệt đối không gộp chung:
+${daYunListPart1}
+Với MỖI Đại vận (1, 2, 3, 4, 5), viết tiểu mục riêng phân tích theo kỹ pháp Manh Phái:
+1. Can Chi Đại Vận **Đáo Vị / Dẫn Động** cặp làm công nào, **Trợ Công / Khai Khố / Bắt Tặc** hay gây **Phản Cục / Xuyên Lộc / Phá Thể** (nhấn mạnh mọi Thiên Khắc Địa Xung, Lục Xung, Tương Xuyên, Tam Hình, Ám Hợp).
+2. Ứng sự cụ thể đúng độ tuổi: Học hành/Công việc, Tài chính, Gia đạo, Sức khỏe bản thân & cha mẹ/người thân.
+3. Định hướng hành động ứng tượng.
+
+### VI. ỨNG KỲ ĐẠI VẬN 6 ĐẾN 10 VỀ SAU (THEO MANH PHÁI)
+Phân tích CHI TIẾT TỪNG ĐẠI VẬN (từ Đại vận 6 đến Đại vận 10), tuyệt đối không gộp chung:
+${daYunListPart2}
+Với MỖI Đại vận (6, 7, 8, 9, 10), viết tiểu mục riêng phân tích rõ Đáo Vị / Dẫn Động / Khai-Đóng Mộ Khố / Phản Cục / Xuyên Lộc, ứng sự cho trung niên & hậu vận cùng hướng ứng xử thực tế.
+
+### VII. ỨNG KỲ LƯU NIÊN (${targetViewingYear}) & LƯU NGUYỆT 12 THÁNG CHI TIẾT
+- Phân tích sâu **Lưu Niên năm xem (${targetViewingYear})**: Đối chiếu **Năm ${targetViewingYear} ↔ Đại Vận đang hành ↔ Bát Tự gốc** (đặc biệt kiểm tra Tuế Vận Thiên Khắc Địa Xung, Nhị Xung Nhất, Xuyên Lộc, Khai Khố, Phản Cục). Đánh giá rõ từng mảng **Công việc, Tài chính, Tình cảm/Gia đạo, Sức khỏe bản thân & Người thân** trong năm ${targetViewingYear} mảng nào **TỐT**, mảng nào **XẤU**, ghi rõ lý do vì sao tốt/xấu thật dễ hiểu, và cách **chủ động ứng tượng để hóa giải/giảm bớt cái xấu**.
+- Luận đoán **Lưu Nguyệt 12 tháng tiết khí trong năm ${targetViewingYear}**: Chỉ rõ tháng nào cát lợi phát công/mở khố, tháng nào phạm Thiên Khắc Địa Xung / Nguyệt Phá / Xuyên Lộc cần đề phòng.
+
+### VIII. CHUYÊN ĐỀ CHUYÊN SÂU: THIÊN KHẮC ĐỊA XUNG, TƯƠNG XUYÊN & KHAI MỘ KHỐ CỦA NĂM & ĐẠI VẬN (MANH PHÁI)
+Dựa hoàn toàn vào [TƯƠNG TÁC NỘI TẠI TRONG NGUYÊN CỤC], [DỮ LIỆU PHÂN TÍCH TƯƠNG TÁC TỰ ĐỘNG] và [CHUYÊN ĐỀ THIÊN KHẮC ĐỊA XUNG], hãy luận tỉ mỉ:
+1. **Các ĐẠI VẬN phạm Thiên Khắc Địa Xung / Xuyên – Xung – Hình nặng với 4 Trụ gốc**: Xác định rõ xung phá **Công Thần / Thể / Lộc Thần** (hung họa, Phản Cục) hay **Chế Tặc / Khử Phế Thần / Khai Tài Khố** ("Bất xung bất phát"); tác động rõ lên Công việc–Tài chính, Sức khỏe Bản thân và Người thân (đúng cung vị Năm–Tháng–Ngày–Giờ).
+2. **Các LƯU NIÊN (NĂM) phạm Thiên Khắc Địa Xung & TUẾ VẬN XUNG KHẮC** (ưu tiên năm ${nowYear}, năm xem ${targetViewingYear}, các năm cận kề & mốc trọng đại suốt đời).
+3. **Các thời kỳ THIÊN HỢP ĐỊA HỢP (Song Hợp) & Lưu Nguyệt Xung Khắc nổi bật**: Phân định Hợp kéo Tài/Quan về Chủ vị (cát) hay Hợp Trói Công Thần / Đóng Khố (bất lợi).
+4. **Chiến lược Ứng Tượng & Hóa Giải Thực Tế (Khoa học – Không mê tín)**: Hướng dẫn cụ thể cách chủ động ứng tượng, chọn hành động/môi trường bảo vệ Thể & Lộc Thần, tầm soát sức khỏe cho đúng đối tượng người thân tương ứng với Trụ bị xung/xuyên.`
+          : `Hãy thực hiện trọn vẹn NỬA SAU (PHẦN V đến PHẦN VIII) của bài luận giải **TỬ BÌNH CHÍNH TÔNG** cho cùng lá số này (KHÔNG chào hỏi, KHÔNG viết lại Phần I–IV, bắt đầu ngay bằng ### V.).
+⚠️ YÊU CẦU TỐI THƯỢNG: PHẢI KẾ THỪA & NHẤT QUÁN 100% với **Cường Nhược, Cách Cục Nguyệt Lệnh, Điều Hậu, Bệnh–Dược và Dụng Thần / Hỷ Thần / Kỵ Thần / Thông Quan** mà bạn vừa chốt ở Phần I–IV! TUYỆT ĐỐI KHÔNG tự mâu thuẫn với Phần I–IV!
 
 ### V. LUẬN GIẢI CHI TIẾT ĐẠI VẬN 1 ĐẾN 5 ĐẦU ĐỜI
 Phân tích CHI TIẾT TỪNG ĐẠI VẬN (từ Đại vận 1 đến Đại vận 5), tuyệt đối không gộp chung hay tóm tắt sơ sài:
 ${daYunListPart1}
 Với MỖI Đại vận (1, 2, 3, 4, 5), viết tiểu mục riêng phân tích rõ:
-1. Tương tác Can Chi Đại Vận với Bát Tự gốc (đặc biệt nhấn mạnh nếu có Thiên Khắc Địa Xung, Thiên Hợp Địa Hợp, Lục Xung, Tam Hình, Tương Xuyên, Khai Mộ Khố, Thông Quan hay Phản Cục).
+1. Can Chi Đại Vận là **Hỷ/Dụng Thần** hay **Kỵ Thần**, có giúp **Điều Hậu / Thông Quan / Cứu Cách** hay làm **Phá Cách**, và các tương tác Thiên Khắc Địa Xung, Thiên Hợp Địa Hợp, Lục Xung, Tam Hình, Tương Xuyên, Khai Mộ Khố với 4 Trụ gốc.
 2. Xu hướng vận thế đúng độ tuổi: Học hành/Công việc, Tài chính, Tình cảm/Gia đạo, và Sức khỏe bản thân + cha mẹ/người thân.
 3. Định hướng hành động & điều chỉnh.
 
 ### VI. LUẬN GIẢI CHI TIẾT ĐẠI VẬN 6 ĐẾN 10 VỀ SAU
 Phân tích CHI TIẾT TỪNG ĐẠI VẬN (từ Đại vận 6 đến Đại vận 10), tuyệt đối không gộp chung hay tóm tắt sơ sài:
 ${daYunListPart2}
-Với MỖI Đại vận (6, 7, 8, 9, 10), viết tiểu mục riêng phân tích rõ tương tác Can Chi (nhấn mạnh mọi Thiên Khắc Địa Xung / Xung / Xuyên / Mở Khố nếu có), xu hướng Sự nghiệp/Tài lộc/Hôn nhân/Con cái/Sức khỏe đúng độ tuổi trung niên & hậu vận, kèm định hướng chế kỵ dưỡng hỷ.
+Với MỖI Đại vận (6, 7, 8, 9, 10), viết tiểu mục riêng phân tích rõ tương tác Can Chi với Dụng Thần/Cách Cục (nhấn mạnh mọi Thiên Khắc Địa Xung / Xung / Xuyên / Mở Khố nếu có), xu hướng Sự nghiệp/Tài lộc/Hôn nhân/Con cái/Sức khỏe đúng độ tuổi trung niên & hậu vận, kèm định hướng chế kỵ dưỡng hỷ.
 
 ### VII. LUẬN ĐOÁN LƯU NIÊN (${targetViewingYear}) & LƯU NGUYỆT 12 THÁNG CHI TIẾT
-- Phân tích sâu **Lưu Niên năm xem (${targetViewingYear})**: Đối chiếu đồng thời giữa **Năm ${targetViewingYear} ↔ Đại Vận đang hành ↔ Bát Tự gốc** (đặc biệt kiểm tra kỹ xem có phạm Tuế Vận Thiên Khắc Địa Xung, Tuế Vận Lục Xung hay Nhị Xung Nhất trong dữ liệu tự động hay không), đánh giá cơ hội & rủi ro về công việc, tài chính, gia đạo, sức khỏe.
-- Luận đoán **Lưu Nguyệt 12 tháng trong năm ${targetViewingYear}**: Chỉ rõ từng tháng (hoặc nhóm tháng trọng điểm) tháng nào cát lành hỷ sự, tháng nào phạm Thiên Khắc Địa Xung / Nguyệt Phá / Xung Trụ gốc cần đặc biệt giữ gìn.
+- Phân tích sâu **Lưu Niên năm xem (${targetViewingYear})**: Đối chiếu đồng thời giữa **Năm ${targetViewingYear} ↔ Đại Vận đang hành ↔ Bát Tự gốc** (đặc biệt kiểm tra kỹ Tuế Vận Thiên Khắc Địa Xung, Tuế Vận Lục Xung hay Nhị Xung Nhất trong dữ liệu tự động). Đánh giá rõ từng mảng **Công việc, Tài chính, Tình cảm/Gia đạo, Sức khỏe bản thân & Người thân** trong năm ${targetViewingYear}: mảng nào **TỐT**, mảng nào **XẤU**, giải thích thật dễ hiểu **vì sao tốt, vì sao xấu**, và nếu xấu thì **cần làm gì thực tế để hóa giải/giảm bớt cái xấu**.
+- Luận đoán **Lưu Nguyệt 12 tháng tiết khí trong năm ${targetViewingYear}**: Chỉ rõ từng tháng (hoặc nhóm tháng trọng điểm) tháng nào cát lành hỷ sự, tháng nào phạm Thiên Khắc Địa Xung / Nguyệt Phá / Xung Trụ gốc cần đặc biệt giữ gìn.
 
 ### VIII. CHUYÊN ĐỀ CHUYÊN SÂU: THIÊN KHẮC ĐỊA XUNG CỦA NĂM & ĐẠI VẬN — ẢNH HƯỞNG ĐẾN CÔNG VIỆC, SỨC KHỎE BẢN THÂN & NGƯỜI THÂN
 Dựa hoàn toàn vào danh sách [DỮ LIỆU PHÂN TÍCH TƯƠNG TÁC TỰ ĐỘNG] và [CHUYÊN ĐỀ HỌC THUẬT THIÊN KHẮC ĐỊA XUNG] trong hệ thống, hãy luận thật tỉ mỉ và có cấu trúc từng mục sau:
@@ -5191,12 +5581,15 @@ Dựa hoàn toàn vào danh sách [DỮ LIỆU PHÂN TÍCH TƯƠNG TÁC TỰ Đ�
         setBaziQuestion("");
         setInterimBaziQuestion("");
 
-        updateBaziPhase("⚡ Đang luận song song 8 phần Bát Tự kinh điển...");
+        updateBaziPhase(
+          isManhPhai
+            ? "⚡ Bước 1/2: Đang luận Thế Cục, Thể–Dụng, Làm Công & 4 Trụ Manh Phái..."
+            : "⚡ Bước 1/2: Đang luận Bản Thể, Cách Cục, Điều Hậu, Dụng Thần & 4 Trụ Tử Bình..."
+        );
         const aiInstance = getAI();
 
         let part1Text = "";
         let part2Text = "";
-        let part1Finished = false;
         let lastUiFlush = 0;
 
         const isPart1Incomplete = (text: string): boolean => {
@@ -5217,8 +5610,8 @@ Dựa hoàn toàn vào danh sách [DỮ LIỆU PHÂN TÍCH TƯƠNG TÁC TỰ Đ�
           lastUiFlush = now;
           const p1Clean = part1Text.trimEnd();
           const p2Clean = part2Text.trimStart();
-          const combined = part1Finished && p2Clean
-            ? `${p1Clean}${p1Clean && p2Clean ? "\n\n---\n\n" : ""}${p2Clean}`
+          const combined = p2Clean
+            ? `${p1Clean}${p1Clean ? "\n\n---\n\n" : ""}${p2Clean}`
             : p1Clean;
           targetChatSetter((prev) => {
             if (prev.length === 0) return prev;
@@ -5235,6 +5628,7 @@ Dựa hoàn toàn vào danh sách [DỮ LIỆU PHÂN TÍCH TƯƠNG TÁC TỰ Đ�
         };
 
         const runBaziStreamWithContinue = async (
+          baseHistory: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }>,
           promptStr: string,
           onChunk: (fullTextSoFar: string) => void,
           continueInstruction: string,
@@ -5246,11 +5640,12 @@ Dựa hoàn toàn vào danh sách [DỮ LIỆU PHÂN TÍCH TƯƠNG TÁC TỰ Đ�
           while (attempt <= maxCont) {
             const contentsToSend =
               attempt === 0
-                ? [{ role: "user", parts: [{ text: promptStr }] }]
+                ? [...baseHistory, { role: "user" as const, parts: [{ text: promptStr }] }]
                 : [
-                    { role: "user", parts: [{ text: promptStr }] },
-                    { role: "model", parts: [{ text: accumulated }] },
-                    { role: "user", parts: [{ text: continueInstruction }] },
+                    ...baseHistory,
+                    { role: "user" as const, parts: [{ text: promptStr }] },
+                    { role: "model" as const, parts: [{ text: accumulated }] },
+                    { role: "user" as const, parts: [{ text: continueInstruction }] },
                   ];
             const stream = await aiInstance.models.generateContentStream({
               model: targetModel,
@@ -5281,37 +5676,39 @@ Dựa hoàn toàn vào danh sách [DỮ LIỆU PHÂN TÍCH TƯƠNG TÁC TỰ Đ�
           return accumulated;
         };
 
-        await Promise.all([
-          (async () => {
-            await runBaziStreamWithContinue(
-              part1Prompt,
-              (txt) => {
-                part1Text = txt;
-                syncMergedUi(false);
-              },
-              "[YÊU CẦU NỐI TIẾP]: Phần luận giải I-IV đang bị ngắt dở hoặc chưa viết xong đến mục ### IV. Hãy viết TIẾP TỤC nối ngay vào chữ/ý đang dở (không lặp lại, không chào hỏi) cho đến hết mục ### IV.",
-              isPart1Incomplete
-            );
-            part1Finished = true;
-            if (part2Text) {
-              updateBaziPhase("⚡ Đang hoàn tất 10 Đại Vận, Lưu Niên & Thiên Khắc Địa Xung...");
-            }
-            syncMergedUi(true);
-          })(),
-          (async () => {
-            await runBaziStreamWithContinue(
-              part2Prompt,
-              (txt) => {
-                part2Text = txt;
-                if (part1Finished) {
-                  syncMergedUi(false);
-                }
-              },
-              "[YÊU CẦU NỐI TIẾP]: Phần luận giải V-VIII đang bị ngắt dở hoặc chưa viết xong mục ### VIII (Thiên Khắc Địa Xung). Hãy viết TIẾP TỤC nối ngay vào chữ/ý đang dở (không lặp lại, không chào hỏi) đến hết trọn vẹn mục ### VIII.",
-              isPart2Incomplete
-            );
-          })(),
-        ]);
+        // PHA 1: Luận Phần I -> IV và stream trực tiếp ra màn hình
+        part1Text = await runBaziStreamWithContinue(
+          [],
+          part1Prompt,
+          (txt) => {
+            part1Text = txt;
+            syncMergedUi(false);
+          },
+          "[YÊU CẦU NỐI TIẾP]: Phần luận giải I-IV đang bị ngắt dở hoặc chưa viết xong đến mục ### IV. Hãy viết TIẾP TỤC nối ngay vào chữ/ý đang dở (không lặp lại, không chào hỏi) cho đến hết mục ### IV.",
+          isPart1Incomplete
+        );
+        syncMergedUi(true);
+
+        // PHA 2: Truyền toàn bộ Phần I -> IV vào ngữ cảnh để Phần V -> VIII (10 Đại Vận, Lưu Niên & Thiên Khắc Địa Xung) nhất quán 100%, không bao giờ mâu thuẫn!
+        updateBaziPhase(
+          isManhPhai
+            ? "⚡ Bước 2/2: Đang luận Ứng Kỳ 10 Đại Vận, Lưu Niên & Thiên Khắc Địa Xung (Manh Phái)..."
+            : "⚡ Bước 2/2: Đang luận 10 Đại Vận, Lưu Niên & Thiên Khắc Địa Xung (Tử Bình)..."
+        );
+
+        await runBaziStreamWithContinue(
+          [
+            { role: "user", parts: [{ text: part1Prompt }] },
+            { role: "model", parts: [{ text: part1Text }] },
+          ],
+          part2Prompt,
+          (txt) => {
+            part2Text = txt;
+            syncMergedUi(false);
+          },
+          "[YÊU CẦU NỐI TIẾP]: Phần luận giải V-VIII đang bị ngắt dở hoặc chưa viết xong mục ### VIII (Thiên Khắc Địa Xung). Hãy viết TIẾP TỤC nối ngay vào chữ/ý đang dở (không lặp lại, không chào hỏi) đến hết trọn vẹn mục ### VIII.",
+          isPart2Incomplete
+        );
 
         syncMergedUi(true);
         updateBaziPhase("");
