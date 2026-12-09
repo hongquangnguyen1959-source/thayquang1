@@ -438,7 +438,9 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
         : 'Chưa xác định';
 
       const cungsInfos = activeChartData ? activeChartData.cells.map((c: any, idx: number) => {
-        const phu = (Array.isArray(c.phuTinh) ? c.phuTinh : []).map((s: string) => formatStar(s, idx));
+        const rawPhu: string[] = Array.isArray(c.phuTinh) ? c.phuTinh : [];
+        const phu = rawPhu.map((s: string) => formatStar(s, idx));
+        const luuStars = rawPhu.filter((s: string) => s.startsWith('Lưu ')).map((s: string) => formatStar(s, idx));
         const tt = Array.isArray(c.tuanTriet) ? c.tuanTriet : [];
         const chinh = (Array.isArray(c.chinhTinh) ? c.chinhTinh : []).map((s: string) => formatStar(s, idx));
         
@@ -451,8 +453,8 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
           }
         }
         if (activeChartData.cungDaiVanIndex === idx) labels.push(`ĐẠI VẬN HIỆN TẠI (${c.daiHan}-${c.daiHan + 9} TUỔI)`);
-        if (activeChartData.cungTieuVanIndex === idx) labels.push('TIỂU VẬN NĂM NAY');
-        if (activeChartData.luuDaiVanIndex === idx) labels.push('LƯU ĐẠI VẬN NĂM NAY');
+        if (activeChartData.cungTieuVanIndex === idx) labels.push(`TIỂU VẬN NĂM ${activeChartData.viewingYear || viewingYear}`);
+        if (activeChartData.luuDaiVanIndex === idx) labels.push(`LƯU ĐẠI VẬN NĂM ${activeChartData.viewingYear || viewingYear}`);
         
         const labelStr = labels.length > 0 ? ` [${labels.join(' & ')}]` : '';
 
@@ -493,6 +495,7 @@ export const TuViTab: React.FC<TuViProps> = ({ onRequireApiKey }) => {
 
         return `[Cung ${c.cung} (Địa chi: ${c.canChi})]${labelStr}:
    - Bản cung: Hành ${c.cungHanh}, Vòng Trường Sinh: ${c.trangSinh}, Chính tinh: ${chinh.join(', ') || 'Vô Chính Diệu'}, Phụ tinh: ${[...phu, ...tt].join(', ') || 'Không'}.
+   - Sao Lưu Niên năm ${activeChartData.viewingYear || viewingYear} đóng trực tiếp tại cung này: ${luuStars.join(', ') || 'Không có sao Lưu đóng trực tiếp (chịu tác động từ sao Lưu hội chiếu ở Xung Chiếu & Tam Hợp)'}.
    - Xung Chiếu: ${xungChieuStr}.
    - Tam Hợp: ${tamHopStr}.
    - Nhị Hợp: ${nhiHopStr}.`;
@@ -852,9 +855,9 @@ Luận giải chi tiết, sâu sắc phần tổng kết, tuyệt đối dồn t
           },
           {
             phaseIndex: 7,
-            phaseLabelText: `✨ Mệnh Hạn Lưu Niên Năm ${activeChartData.viewingYear}...`,
-            prompt: `Hãy thực hiện PHẦN 7 cuối cùng.
-PHẦN 7 tập trung vào vận hạn (Trình bày súc tích, tránh dông dài):
+            phaseLabelText: `✨ Mệnh Hạn & Đánh Giá Tốt Xấu 12 Cung Năm ${activeChartData.viewingYear}...`,
+            prompt: `Hãy thực hiện PHẦN 7 cuối cùng của bài luận giải lá số.
+PHẦN 7 tập trung vào vận hạn năm đang xem và bảng tổng kết đánh giá Tốt - Xấu toàn bộ 12 cung trong năm ${activeChartData.viewingYear} (${activeChartData.viewingYearName}):
 - ### **13. MỆNH HẠN VÀ DIỄN BIẾN LƯU NIÊN CHI TIẾT NĂM ${activeChartData.viewingYear} (${activeChartData.viewingYearName} - ${activeChartData.viewingAge} TUỔI)**
 
 LƯU Ý CỰC KỲ QUAN TRỌNG:
@@ -870,7 +873,17 @@ LƯU Ý CỰC KỲ QUAN TRỌNG:
 Dự đoán chi tiết thực tế năm ${activeChartData.viewingYear} (${activeChartData.viewingYearName}) của từng người dựa vào các sao lưu động, Tiểu Vận năm ${activeChartData.viewingYear} và các hung tinh/cát tinh biến động:
   + **Đương số**: Tình trạng tinh thần, tai ách sức khỏe, tài lộc đang diễn ra.
   + **Cha Mẹ**: Sức khỏe, nạn ách, biến cố hoặc tình hình của phụ mẫu năm nay.
-  + **Anh Chị Em**: Sức khỏe, gia đạo, biến cố hoặc tình hình của anh em ruột năm nay.`
+  + **Anh Chị Em**: Sức khỏe, gia đạo, biến cố hoặc tình hình của anh em ruột năm nay.
+
+- ### **15. ĐÁNH GIÁ TỐT - XẤU TOÀN BỘ 12 CUNG TRONG NĂM ${activeChartData.viewingYear} (${activeChartData.viewingYearName}) & CÁCH HÓA GIẢI / GIẢM BỚT CÁI XẤU (DỄ HIỂU, THỰC TẾ)**
+Đây là phần tổng kết cuối cùng CỰC KỲ QUAN TRỌNG. Bạn BẮT BUỘC phải rà soát đầy đủ **tất cả 12 cung** trong năm đang xem là **NĂM ${activeChartData.viewingYear} (${activeChartData.viewingYearName})** (bao gồm đủ 12 cung: **1. Mệnh, 2. Phụ Mẫu, 3. Phúc Đức, 4. Điền Trạch, 5. Quan Lộc, 6. Nô Bộc, 7. Thiên Di, 8. Tật Ách, 9. Tài Bạch, 10. Tử Tức, 11. Phu Thê, 12. Huynh Đệ** — không được bỏ sót bất kỳ cung nào).
+Với **TỪNG CUNG trong 12 cung**, bạn phải trình bày rõ ràng, mạch lạc và thật dễ hiểu cho người đọc theo cấu trúc sau:
+  1. **Đánh giá trạng thái trong năm ${activeChartData.viewingYear}**: Ghi rõ ngay đầu dòng cung đó năm nay là **[TỐT - CÁT LỢI]**, **[XẤU - CẦN ĐỀ PHÒNG]**, hay **[TRUNG BÌNH / TỐT XẤU ĐAN XEN]**.
+  2. **Lý do VÌ SAO TỐT hoặc VÌ SAO XẤU (Giải thích thật dễ hiểu)**:
+     - Chỉ rõ căn cứ từ các sao gốc tại cung đó kết hợp với các **Sao Lưu Niên năm ${activeChartData.viewingYear}** (Lưu Thái Tuế, Lưu Lộc Tồn, Lưu Kình Dương, Lưu Đà La, Lưu Tang Môn, Lưu Bạch Hổ, Lưu Thiên Khốc, Lưu Thiên Hư, Lưu Thiên Mã, Lưu Hóa Lộc, Lưu Hóa Quyền, Lưu Hóa Khoa, Lưu Hóa Kỵ) đóng trực tiếp hoặc hội chiếu từ Xung Chiếu / Tam Hợp, và đánh giá nếu cung đó trùng với Cung Đại Vận (${daiVanCell?.cung || ''}), Cung Tiểu Vận (${tieuVanCell?.cung || ''}) hoặc Lưu Đại Vận (${luuDaiVanCell?.cung || ''}) năm nay.
+     - Diễn giải sang **ngôn ngữ đời sống bình dân, cực kỳ dễ hiểu**: nói rõ sự kết hợp sao đó tạo ra điều tốt gì (ví dụ: dễ có lộc bất ngờ, thăng tiến, quý nhân giúp đỡ, gia đạo có tin vui, mua sắm đất đai...) hoặc gây ra rủi ro/cái xấu gì trong năm ${activeChartData.viewingYear} (ví dụ: dễ hao hụt tiền bạc, bị tiểu nhân nói xấu, nóng nảy cãi vã với người phối ngẫu, cha mẹ hay bản thân dễ đau ốm bộ phận nào, đi lại cẩn thận va quệt hay giấy tờ rắc rối...).
+  3. **Cách hóa giải hoặc giảm bớt cái xấu (BẮT BUỘC ghi rõ đối với mọi cung bị đánh giá là XẤU hoặc có điểm bất lợi trong năm ${activeChartData.viewingYear})**:
+     - Hướng dẫn đương số **cần làm gì cụ thể, thiết thực trong năm ${activeChartData.viewingYear}** để hóa giải hoặc giảm nhẹ tối đa cái xấu tại cung đó (dựa trên nguyên lý "chủ động ứng tượng" và điều chỉnh hành vi thực tế, tuyệt đối không mê tín cúng bái: ví dụ cung Tài Bạch xấu do Lưu Hao/Kình/Đà thì chủ động mua sắm tài sản hữu ích, khám sức khỏe hoặc làm từ thiện đầu năm để ứng tượng xuất tiền chính đáng, không cho vay mượn bảo lãnh; cung Tật Ách/Phụ Mẫu có Lưu Bạch Hổ/Kình Dương/Tang Môn thì chủ động đi xét nghiệm máu, lấy cao răng, khám tổng quát định kỳ; cung Phu Thê/Quan Lộc có Lưu Kỵ/Khốc Hư thì nhẫn nhịn lời ăn tiếng nói, rà soát kỹ hợp đồng văn bản, dùng các cung đang TỐT trong năm nay làm điểm tựa để kéo lại cung XẤU).`
           }
         ];
 
@@ -1011,7 +1024,7 @@ YÊU CẦU BẮT BUỘC TỐI CAO:
           userPrompt = trimmedQuestion;
           displayUserMsg = trimmedQuestion;
         } else {
-          userPrompt = `Hãy luận đoán tóm tắt, bao quát siêu tốc TOÀN BỘ 12 CUNG trên lá số của tôi (Bắt buộc phải đi qua đủ 12 cung: Mệnh (${thanCuLabel} tại ${menhCell?.canChi || ''}), Phụ Mẫu, Phúc Đức, Điền Trạch, Quan Lộc, Nô Bộc, Thiên Di, Tật Ách, Tài Bạch, Tử Tức, Phu Thê, Huynh Đệ, cộng với mục Cung Thân: BẮT BUỘC ghi chính xác vị trí Thân là "${thanPositionDetail}", tuyệt đối không nhầm sang cung khác) và phân tích diễn biến năm ${activeChartData?.viewingYear || viewingYear} (${activeChartData?.viewingYearName || ''}, Đại vận tại Cung ${daiVanCell?.cung || ''}, Tiểu vận tại Cung ${tieuVanCell?.cung || ''}, Lưu đại vận tại Cung ${luuDaiVanCell?.cung || ''}). BẮT BUỘC luận giải không được bỏ sót bất kỳ cung nào, viết súc tích, ngắn gọn, ghi rõ đắc hãm của các sao tọa thủ.`;
+          userPrompt = `Hãy luận đoán tóm tắt, bao quát siêu tốc TOÀN BỘ 12 CUNG trên lá số của tôi (Bắt buộc phải đi qua đủ 12 cung: Mệnh (${thanCuLabel} tại ${menhCell?.canChi || ''}), Phụ Mẫu, Phúc Đức, Điền Trạch, Quan Lộc, Nô Bộc, Thiên Di, Tật Ách, Tài Bạch, Tử Tức, Phu Thê, Huynh Đệ, cộng với mục Cung Thân: BẮT BUỘC ghi chính xác vị trí Thân là "${thanPositionDetail}", tuyệt đối không nhầm sang cung khác) và phân tích diễn biến năm ${activeChartData?.viewingYear || viewingYear} (${activeChartData?.viewingYearName || ''}, Đại vận tại Cung ${daiVanCell?.cung || ''}, Tiểu vận tại Cung ${tieuVanCell?.cung || ''}, Lưu đại vận tại Cung ${luuDaiVanCell?.cung || ''}). ĐẶC BIỆT Ở PHẦN CUỐI CÙNG CỦA BÀI LUẬN: Bắt buộc lập mục "### **ĐÁNH GIÁ TỐT - XẤU 12 CUNG TRONG NĂM ${activeChartData?.viewingYear || viewingYear} (${activeChartData?.viewingYearName || ''}) & CÁCH HÓA GIẢI**" để rà soát từng cung trong 12 cung xem trong năm ${activeChartData?.viewingYear || viewingYear} cung nào TỐT, cung nào XẤU, giải thích rõ lý do vì sao tốt, vì sao xấu một cách dễ hiểu nhất (dựa vào sao gốc kết hợp sao Lưu Niên và vận hạn năm ${activeChartData?.viewingYear || viewingYear}), và nếu cung nào XẤU thì chỉ rõ cần làm gì thực tế để hóa giải hoặc giảm bớt cái xấu.`;
           displayUserMsg = `Luận trọn vẹn 12 cung & hạn năm ${activeChartData?.viewingYear || viewingYear} [Siêu tốc]`;
         }
         
@@ -1043,7 +1056,7 @@ Người dùng đã tải lên hình ảnh có kèm câu hỏi trong đó (chữ
         } else if (hasQuestion) {
           finalSystemInstruction += `\n\nQUY TẮC HOẠT ĐỘNG QUAN TRỌNG NHẤT:\nNgười dùng đang gửi câu hỏi cụ thể: "${trimmedQuestion}". Bạn hãy trả lời trực tiếp, chính xác, ĐÚNG TRỌNG TÂM câu hỏi này dựa trên các dữ liệu tử vi ở bên dưới. TUYỆT ĐỐI KHÔNG tự động luận giải cả lá số, luận giải 12 cung, không viết dài dòng hời hợt hoặc lan man những nội dung người dùng không hỏi. Không giả định người dùng muốn nhận lại bài luận giải đầy đủ của cả lá số. Chỉ tập trung trả lời đúng thắc mắc được đặt ra.`;
         } else {
-          finalSystemInstruction += `\n\nQUY TẮC SIÊU TỐC 12 CUNG:\nBạn BẮT BUỘC phải luận giải ĐẦY ĐỦ mặt tốt và xấu của toàn bộ 12 CUNG (không được phép bỏ quên cung nào). Do yêu cầu siêu tốc, mỗi cung nên súc tích nhưng phải đủ sâu sắc để thấy được bản chất. Tại Cung Phụ Mẫu và Cung Huynh Đệ, nếu có dấu hiệu hình khắc/nguy cơ mất sớm trên lá số, BẮT BUỘC phải nêu rõ cả những trường hợp thực tế KHÔNG xảy ra mất sớm giống lá số (như sống xa nhau từ sớm, khắc khẩu, cha mẹ ly hôn/bán khoán, ứng vào phẫu thuật/bệnh mãn tính/hao tài, nghề nghiệp Hình-Sát, hoặc có sao cứu giải). Đặc biệt, VỚI MỖI CUNG VỊ, bạn phải có kết luận tổng quát "👉 **TỔNG KẾT CUNG...**" với lời nhận xét thật sự sâu sắc và thấu hiểu.`;
+          finalSystemInstruction += `\n\nQUY TẮC SIÊU TỐC 12 CUNG:\nBạn BẮT BUỘC phải luận giải ĐẦY ĐỦ mặt tốt và xấu của toàn bộ 12 CUNG (không được phép bỏ quên cung nào). Do yêu cầu siêu tốc, mỗi cung nên súc tích nhưng phải đủ sâu sắc để thấy được bản chất. Tại Cung Phụ Mẫu và Cung Huynh Đệ, nếu có dấu hiệu hình khắc/nguy cơ mất sớm trên lá số, BẮT BUỘC phải nêu rõ cả những trường hợp thực tế KHÔNG xảy ra mất sớm giống lá số (như sống xa nhau từ sớm, khắc khẩu, cha mẹ ly hôn/bán khoán, ứng vào phẫu thuật/bệnh mãn tính/hao tài, nghề nghiệp Hình-Sát, hoặc có sao cứu giải). Đặc biệt, VỚI MỖI CUNG VỊ, bạn phải có kết luận tổng quát "👉 **TỔNG KẾT CUNG...**" với lời nhận xét thật sự sâu sắc và thấu hiểu.\n- BẮT BUỘC Ở PHẦN CUỐI BÀI LUẬN: Phải có mục "### **ĐÁNH GIÁ TỐT - XẤU 12 CUNG TRONG NĂM ${activeChartData?.viewingYear || viewingYear} (${activeChartData?.viewingYearName || ''}) & CÁCH HÓA GIẢI / GIẢM BỚT CÁI XẤU**", đi qua đủ 12 cung trong năm ${activeChartData?.viewingYear || viewingYear} để chỉ rõ: (1) Cung đó năm nay TỐT hay XẤU (hay Tốt xấu đan xen), (2) Lý do VÌ SAO TỐT, VÌ SAO XẤU được giải thích thật dễ hiểu dựa trên sao gốc + các sao Lưu Niên năm ${activeChartData?.viewingYear || viewingYear} + Tiểu vận/Lưu đại vận, và (3) Với mỗi cung XẤU hoặc có rủi ro, chỉ rõ CẦN LÀM GÌ thực tế để hóa giải hoặc giảm bớt cái xấu.`;
         }
 
         let retryCount = 0;
