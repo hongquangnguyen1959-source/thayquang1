@@ -6,7 +6,7 @@ import {
   RefreshCw, Zap, Home, CheckCircle2, UserX, Activity, Heart, 
   Droplet, AlertTriangle, AlertCircle, Share2, Bookmark, ShieldAlert,
   ChevronDown, BrainCircuit, Sparkles, Send, Copy, Check, MessageSquareShare,
-  Volume2, Square
+  Volume2, Square, BookOpen
 } from 'lucide-react';
 import { Solar, Lunar, LunarUtil } from 'lunar-javascript';
 import { motion, AnimatePresence } from 'motion/react';
@@ -16,6 +16,7 @@ import { getGeminiModel } from '../constants/ai';
 import { CopyableMarkdown } from './CopyableMarkdown';
 import remarkGfm from 'remark-gfm';
 import { setupSpeechSynthesis, cancelSpeech, speakText as speakTextHelper } from '../lib/speech';
+import { TrachNhatLucSection } from './TrachNhatLuc/TrachNhatLucSection';
 
 // --- Types ---
 type Quality = 'Good' | 'Bad' | 'Neutral';
@@ -484,6 +485,7 @@ const SectionHeader: React.FC<{ icon: any, title: string, isOpen?: boolean, onTo
 );
 
 export const XemNgayTab: React.FC<XemNgayTabProps> = ({ onSwitchToKyMon, onRequireApiKey, baguaDateStr, onDateChange }) => {
+  const [subTab, setSubTab] = useState<'lichVanNien' | 'trachNhatLuc'>('lichVanNien');
   const [dateStr, setDateStr] = useState(() => baguaDateStr || new Date().toISOString().split('T')[0]);
   const [birthYear, setBirthYear] = useState('');
   const [isTimesOpen, setIsTimesOpen] = useState(true);
@@ -888,31 +890,74 @@ ${info}`;
   return (
     <div className="flex flex-col h-full bg-slate-50 text-slate-800 overflow-y-auto custom-scrollbar pb-20 font-sans">
       {/* Header Sticky */}
-      <section className="px-2 pt-1 pb-1 lg:py-0.5 bg-gradient-to-b from-slate-100 via-slate-50 to-slate-50 sticky top-0 z-40 backdrop-blur-xl border-b border-slate-200">
-        <div className="flex items-center justify-between mb-1 max-w-5xl mx-auto w-full">
+      <section className="px-2 pt-1.5 pb-1.5 lg:py-1 bg-gradient-to-b from-slate-100 via-slate-50 to-slate-50 sticky top-0 z-40 backdrop-blur-xl border-b border-slate-200">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-1 max-w-5xl mx-auto w-full">
           <div className="flex items-center gap-1.5 focus-mode-compact-header">
-             <div className="p-1 bg-gradient-to-br from-amber-400 to-amber-600 rounded-md shadow-sm">
-                <CalendarDays className="w-3.5 h-3.5 lg:w-3 lg:h-3 text-white" />
+             <div className={`p-1 rounded-md shadow-sm ${subTab === 'trachNhatLuc' ? 'bg-gradient-to-br from-[#9F2B2B] to-[#7F1D1D]' : 'bg-gradient-to-br from-amber-400 to-amber-600'}`}>
+                {subTab === 'trachNhatLuc' ? (
+                  <BookOpen className="w-3.5 h-3.5 lg:w-3 lg:h-3 text-white" />
+                ) : (
+                  <CalendarDays className="w-3.5 h-3.5 lg:w-3 lg:h-3 text-white" />
+                )}
              </div>
              <div>
-                <h1 className="text-sm lg:text-xs font-black text-slate-800 tracking-tight uppercase">Lịch Vạn Niên</h1>
-                <p className="text-[8px] lg:text-[7px] font-black text-amber-600 uppercase tracking-widest leading-none">PHONG THỦY & TIÊN TRÍ</p>
+                <h1 className="text-sm lg:text-xs font-black text-slate-800 tracking-tight uppercase">
+                  {subTab === 'trachNhatLuc' ? 'Trạch Nhật Lục' : 'Lịch Vạn Niên'}
+                </h1>
+                <p className={`text-[8px] lg:text-[7px] font-black uppercase tracking-widest leading-none ${subTab === 'trachNhatLuc' ? 'text-[#9F2B2B]' : 'text-amber-600'}`}>
+                  {subTab === 'trachNhatLuc' ? '83 VỤ VIỆC · CHẤM ĐIỂM NGÀY GIỜ TỐT' : 'PHONG THỦY & TIÊN TRÍ'}
+                </p>
              </div>
           </div>
-          <button 
-            onClick={() => {
-              const today = new Date().toISOString().split('T')[0];
-              setDateStr(today);
-              if (onDateChange) {
-                onDateChange(today);
-              }
-            }}
-            className="p-1 lg:p-0.5 bg-slate-100 hover:bg-amber-100 border border-slate-200 rounded-md transition-all cursor-pointer"
-          >
-            <RefreshCw className="w-3 h-3 lg:w-2.5 lg:h-2.5 text-amber-600" />
-          </button>
+
+          <div className="flex items-center gap-1.5">
+            <div className="inline-flex items-center p-0.5 bg-slate-200/80 rounded-lg border border-slate-300/70">
+              <button
+                type="button"
+                onClick={() => setSubTab('lichVanNien')}
+                className={`px-2.5 py-1 rounded-md text-[11px] lg:text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                  subTab === 'lichVanNien'
+                    ? 'bg-white text-amber-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <CalendarDays className="w-3 h-3" />
+                <span>Lịch Vạn Niên</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubTab('trachNhatLuc')}
+                className={`px-2.5 py-1 rounded-md text-[11px] lg:text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                  subTab === 'trachNhatLuc'
+                    ? 'bg-[#9F2B2B] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <BookOpen className="w-3 h-3" />
+                <span>Trạch Nhật Lục</span>
+              </button>
+            </div>
+
+            {subTab === 'lichVanNien' && (
+              <button 
+                type="button"
+                onClick={() => {
+                  const today = new Date().toISOString().split('T')[0];
+                  setDateStr(today);
+                  if (onDateChange) {
+                    onDateChange(today);
+                  }
+                }}
+                className="p-1.5 lg:p-1 bg-slate-100 hover:bg-amber-100 border border-slate-200 rounded-md transition-all cursor-pointer"
+                title="Về ngày hôm nay"
+              >
+                <RefreshCw className="w-3 h-3 lg:w-2.5 lg:h-2.5 text-amber-600" />
+              </button>
+            )}
+          </div>
         </div>
 
+        {subTab === 'lichVanNien' && (
         <div className="flex items-center justify-between p-1 lg:py-0.5 bg-white rounded-xl border border-slate-200 shadow-sm max-w-lg lg:max-w-sm mx-auto backdrop-blur-sm relative">
           <button 
             type="button"
@@ -963,9 +1008,14 @@ ${info}`;
             <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 lg:w-3.5 lg:h-3.5" />
           </button>
         </div>
+        )}
       </section>
 
-      <div className="px-1.5 mt-1.5 lg:mt-1 space-y-1.5 lg:space-y-1 max-w-5xl mx-auto w-full focus-mode-compact-container">
+      <div className={subTab === 'trachNhatLuc' ? 'block flex-1' : 'hidden'}>
+        <TrachNhatLucSection sharedBirthYear={birthYear} />
+      </div>
+
+      <div className={`${subTab === 'lichVanNien' ? 'block' : 'hidden'} px-1.5 mt-1.5 lg:mt-1 space-y-1.5 lg:space-y-1 max-w-5xl mx-auto w-full focus-mode-compact-container`}>
         {/* Main Info Card */}
         <motion.section 
           initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
